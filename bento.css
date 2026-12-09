@@ -679,6 +679,11 @@ button {
   padding: 10px 0 16px;
 }
 
+/* an entry that runs across both columns */
+.entry-wide {
+  grid-column: 1 / -1;
+}
+
 .entry-head {
   display: flex;
   justify-content: space-between;
