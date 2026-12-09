@@ -504,6 +504,86 @@
     });
   }
 
+  // ---------- experience stage ----------
+
+  const stage = document.querySelector(".stage");
+  if (stage) {
+    const track = stage.querySelector(".stage-track");
+    const items = [...track.querySelectorAll(".stage-item")];
+    const dots = [...stage.querySelectorAll(".stage-dot")];
+    let frame = 0;
+    stage.classList.add("is-live");
+
+    // A role chosen from a dot or a click stays in focus until the visitor
+    // scrolls again, even if the list can't scroll it all the way up.
+    let chosen = -1;
+
+    const focus = () => {
+      frame = 0;
+      const max = track.scrollHeight - track.clientHeight;
+      const atEnd = track.scrollTop >= max - 2;
+      track.classList.toggle("is-scrolled", track.scrollTop > 2);
+      track.classList.toggle("at-end", atEnd);
+      const line = track.getBoundingClientRect().top + 24;
+      let best = 0;
+      let bestDistance = Infinity;
+      items.forEach((item, i) => {
+        const d = Math.abs(item.getBoundingClientRect().top - line);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = i;
+        }
+      });
+      if (chosen >= 0) best = chosen;
+      else if (atEnd && max > 0) best = items.length - 1;
+      items.forEach((item, i) => item.classList.toggle("is-focus", i === best));
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("is-on", i === best);
+        dot.setAttribute("aria-current", String(i === best));
+      });
+    };
+
+    const centre = (i) => {
+      const item = items[i];
+      chosen = i;
+      focus();
+      track.scrollTo({
+        top: item.offsetTop - 4,
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+      });
+    };
+
+    track.addEventListener("scroll", () => {
+      if (!frame) frame = requestAnimationFrame(focus);
+    }, { passive: true });
+    // The box shows two and a half roles: the first two in full and half of
+    // the third, so there is always a visible cue that the list scrolls.
+    const wide = window.matchMedia("(min-width: 701px)");
+    const sizeTrack = () => {
+      if (!wide.matches || items.length < 3) {
+        track.style.height = "";
+        return;
+      }
+      const h = items[0].offsetHeight + items[1].offsetHeight + items[2].offsetHeight / 2;
+      track.style.height = `${Math.round(h)}px`;
+    };
+    sizeTrack();
+    if (document.fonts) document.fonts.ready.then(() => { sizeTrack(); focus(); });
+    window.addEventListener("resize", () => { sizeTrack(); focus(); });
+    // the visitor's own scrolling hands focus back to the list
+    ["wheel", "touchstart", "keydown"].forEach((type) =>
+      track.addEventListener(type, () => (chosen = -1), { passive: true })
+    );
+    dots.forEach((dot, i) => dot.addEventListener("click", () => centre(i)));
+    // a dimmed role steps to centre stage when clicked
+    items.forEach((item, i) =>
+      item.addEventListener("click", (e) => {
+        if (!item.classList.contains("is-focus") && !e.target.closest("a")) centre(i);
+      })
+    );
+    focus();
+  }
+
   // ---------- name rise ----------
 
   const riseName = () => {

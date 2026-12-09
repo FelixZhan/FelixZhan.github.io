@@ -56,7 +56,7 @@ html {
 }
 
 body {
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.45;
 }
 
@@ -235,6 +235,11 @@ button {
   margin-bottom: 18px;
 }
 
+/* the two-line figures heading: a little more air between its lines */
+.honors > .title {
+  line-height: 1.18;
+}
+
 .meta {
   color: var(--forest);
 }
@@ -306,6 +311,20 @@ button {
   display: none;
 }
 
+/* each research card has a short note for the small slot and a longer one,
+   written like a page from a book, for the tall slot */
+.slot-feat .short-only {
+  display: none;
+}
+
+.area-long {
+  max-width: 44ch;
+}
+
+.area-long p + p {
+  margin-top: 0.7em;
+}
+
 .slot-feat .feature-only {
   display: block;
 }
@@ -313,7 +332,7 @@ button {
 .projects {
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.35;
 }
 
@@ -329,7 +348,7 @@ button {
 
 .projects .where {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   margin-top: 2px;
 }
 
@@ -389,14 +408,14 @@ button {
 }
 
 .pose {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.35;
   max-width: 34ch;
 }
 
 .pose-name {
   display: block;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 500;
 }
 
@@ -443,6 +462,16 @@ button {
   align-items: start;
 }
 
+/* Experience's scroll box ends the left column; keep the room below it tight */
+.exp.ruled {
+  padding-bottom: 10px;
+}
+
+/* the news list ends the intro, so it needs less room below */
+.intro.ruled {
+  padding-bottom: 14px;
+}
+
 .intro-text {
   min-width: 0;
 }
@@ -453,6 +482,28 @@ button {
   letter-spacing: -0.028em;
   text-wrap: balance;
   margin-bottom: 18px;
+}
+
+/* news: a few dated lines under the intro */
+.news {
+  list-style: none;
+  padding: 0;
+  margin-top: 30px;
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.news li {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  gap: 0 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.news .when {
+  padding-top: 0.1em;
 }
 
 .intro .meta {
@@ -560,7 +611,7 @@ button {
 
 .contact-links {
   margin-top: 10px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   text-align: center;
 }
 
@@ -584,7 +635,7 @@ button {
 
 .plain-list .meta {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   margin-top: 2px;
 }
 
@@ -619,7 +670,7 @@ button {
 }
 
 .when {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 400;
   color: var(--forest);
   white-space: nowrap;
@@ -628,6 +679,183 @@ button {
 
 .exp-list .meta {
   grid-column: 1 / -1;
+}
+
+/* ---------- experience: a scrolling stage ----------
+   Roles scroll inside a fixed-height box; the one nearest the middle is in
+   full ink, the rest wait in the wings. On phones it is a plain list. */
+
+/* the stage: roles scroll in a fixed-height box, the one at the top in focus */
+.stage {
+  --track-h: clamp(400px, 34vw, 520px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+}
+
+.stage-track {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  height: var(--track-h);
+  overflow-y: auto;
+  scrollbar-width: none;
+  --fade-top: #000;
+  --fade-bottom: transparent;
+  -webkit-mask-image: linear-gradient(to bottom, var(--fade-top), #000 10%, #000 90%, var(--fade-bottom));
+  mask-image: linear-gradient(to bottom, var(--fade-top), #000 10%, #000 90%, var(--fade-bottom));
+}
+
+/* fade an edge only while there is more to scroll that way */
+.stage-track.is-scrolled {
+  --fade-top: transparent;
+}
+
+.stage-track.at-end {
+  --fade-bottom: #000;
+}
+
+.stage-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* the focus line sits near the top; room above the first role
+   and below the last lets each one reach it */
+/* scrolling stops when the last role reaches the bottom of the card */
+.stage-track::after {
+  content: "";
+  display: block;
+  height: 10px;
+}
+
+.stage-track:focus-visible {
+  outline-offset: 6px;
+}
+
+.stage-item {
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--rule);
+  transition: opacity 280ms var(--move);
+}
+
+.stage-item:first-child {
+  border-top: 0;
+}
+
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.stage-role {
+  font-size: 0.9375rem;
+  color: var(--forest);
+  margin: 2px 0 6px;
+}
+
+.stage-points {
+  padding-left: 1.05em;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition: opacity 280ms var(--move);
+}
+
+.stage-points li + li {
+  margin-top: 4px;
+}
+
+.stage-points li::marker {
+  color: var(--fern);
+}
+
+/* the keypoint path: one dot per role, the current one filled */
+.stage-dots {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.stage-dots::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.5px;
+  height: calc(100% - 140px);
+  max-height: 150px;
+  translate: -50% -50%;
+  background: var(--fern);
+}
+
+.stage-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.stage-dot::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--fern);
+  transition: background 200ms, box-shadow 200ms, scale 200ms;
+}
+
+.stage-dot:hover::after {
+  box-shadow: inset 0 0 0 1.5px var(--forest);
+}
+
+.stage-dot.is-on::after {
+  background: var(--forest);
+  box-shadow: inset 0 0 0 1.5px var(--forest), 0 0 0 3px var(--lime);
+}
+
+@media (min-width: 701px) {
+  .stage.is-live .stage-item:not(.is-focus) {
+    opacity: 0.42;
+    cursor: pointer;
+  }
+
+  .stage.is-live .stage-item:not(.is-focus) .stage-points {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 700px) {
+  .stage {
+    display: block;
+  }
+
+
+  .stage-track {
+    height: auto;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .stage-track::after,
+  .stage-dots {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-item,
+  .stage-points,
+  .stage-dot::after {
+    transition: none;
+  }
 }
 
 /* ---------- publications ---------- */
@@ -655,14 +883,14 @@ button {
 
 .pub-meta {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--forest);
   line-height: 1.35;
 }
 
 .pub-note {
   margin-top: 6px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--forest);
 }
 
@@ -684,19 +912,24 @@ button {
   grid-column: 1 / -1;
 }
 
+/* a full-width entry's lines run to the right edge, like its neighbours */
+.entry-wide .entry-points {
+  max-width: none;
+}
+
 .entry-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.3;
   margin-bottom: 6px;
 }
 
 .entry-points {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.4;
   padding-left: 1.05em;
   max-width: 60ch;
@@ -718,7 +951,7 @@ p.entry-points {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--rule);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-style: italic;
   color: var(--ash);
 }
@@ -782,7 +1015,7 @@ html:has(.detail[open]) {
   padding: 0 14px;
   margin: -8px -10px 0 0;
   border-radius: 999px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   cursor: pointer;
 }
 
@@ -804,14 +1037,14 @@ html:has(.detail[open]) {
 }
 
 .role-where {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--forest);
   margin-bottom: 8px;
 }
 
 .role ul {
   padding-left: 1.05em;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -898,7 +1131,7 @@ html:has(.detail[open]) {
 
 .og-type-sub {
   margin-top: 6px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--lime);
 }
 
@@ -908,7 +1141,7 @@ html:has(.detail[open]) {
 
 .og-site {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--forest);
   margin-bottom: 2px;
 }
@@ -918,7 +1151,7 @@ html:has(.detail[open]) {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.25;
 }
