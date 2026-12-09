@@ -12,9 +12,118 @@
 
   // COCO keypoint order: nose, eyes (L, R), ears (L, R), shoulders, elbows,
   // wrists, hips, knees, ankles. Coordinates sit in a 100 x 150 viewBox.
-  const POSES = [{"name": "Arabesque", "pts": [[28, 30], [30.5, 28], [26, 28.5], [33, 29.5], [24, 31], [41, 47], [25, 43], [56, 43], [12, 33], [71, 39], [3, 22], [49, 81], [38, 82], [71, 71], [39, 109], [93, 59], [40, 137]]}, {"name": "Passé", "pts": [[51, 27], [53.5, 25], [48.5, 25], [56, 26], [46, 26], [60, 41], [42, 40], [67, 24], [31, 53], [73, 8], [40, 68], [57, 80], [45, 80], [58, 108], [30, 98], [58, 136], [55, 106]]}, {"name": "Fifth position, arms up", "pts": [[50, 26], [52.5, 24], [47.5, 24], [55, 25], [45, 25], [59, 40], [41, 40], [65, 23], [35, 23], [54, 9], [46, 9], [56, 80], [44, 80], [54, 108], [46, 108], [52, 136], [48, 136]]}, {"name": "First position", "pts": [[50, 26], [52.5, 24], [47.5, 24], [55, 25], [45, 25], [59, 40], [41, 40], [64, 58], [36, 58], [56, 72], [44, 72], [56, 80], [44, 80], [57, 108], [43, 108], [55, 136], [45, 136]]}];
+  const POSES = [
+    {
+      name: "Arabesque",
+      pts: [
+        [28, 30],
+        [30.5, 28],
+        [26, 28.5],
+        [33, 29.5],
+        [24, 31],
+        [41, 47],
+        [25, 43],
+        [56, 43],
+        [12, 33],
+        [71, 39],
+        [3, 22],
+        [49, 81],
+        [38, 82],
+        [71, 71],
+        [39, 109],
+        [93, 59],
+        [40, 137],
+      ],
+    },
+    {
+      name: "Passé",
+      pts: [
+        [51, 27],
+        [53.5, 25],
+        [48.5, 25],
+        [56, 26],
+        [46, 26],
+        [60, 41],
+        [42, 40],
+        [67, 24],
+        [31, 53],
+        [73, 8],
+        [40, 68],
+        [57, 80],
+        [45, 80],
+        [58, 108],
+        [30, 98],
+        [58, 136],
+        [55, 106],
+      ],
+    },
+    {
+      name: "Fifth position, arms up",
+      pts: [
+        [50, 26],
+        [52.5, 24],
+        [47.5, 24],
+        [55, 25],
+        [45, 25],
+        [59, 40],
+        [41, 40],
+        [65, 23],
+        [35, 23],
+        [54, 9],
+        [46, 9],
+        [56, 80],
+        [44, 80],
+        [54, 108],
+        [46, 108],
+        [52, 136],
+        [48, 136],
+      ],
+    },
+    {
+      name: "First position",
+      pts: [
+        [50, 26],
+        [52.5, 24],
+        [47.5, 24],
+        [55, 25],
+        [45, 25],
+        [59, 40],
+        [41, 40],
+        [64, 58],
+        [36, 58],
+        [56, 72],
+        [44, 72],
+        [56, 80],
+        [44, 80],
+        [57, 108],
+        [43, 108],
+        [55, 136],
+        [45, 136],
+      ],
+    },
+  ];
 
-  const EDGES = [[15, 13], [13, 11], [16, 14], [14, 12], [11, 12], [5, 11], [6, 12], [5, 6], [5, 7], [6, 8], [7, 9], [8, 10], [1, 2], [0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6]];
+  const EDGES = [
+    [15, 13],
+    [13, 11],
+    [16, 14],
+    [14, 12],
+    [11, 12],
+    [5, 11],
+    [6, 12],
+    [5, 6],
+    [5, 7],
+    [6, 8],
+    [7, 9],
+    [8, 10],
+    [1, 2],
+    [0, 1],
+    [0, 2],
+    [1, 3],
+    [2, 4],
+    [3, 5],
+    [4, 6],
+  ];
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,13 +155,17 @@
     let index = 0;
     let current = POSES[0].pts.map((p) => p.slice());
     let frame = 0;
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const ease = (t) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     poseButton.addEventListener("click", () => {
       index = (index + 1) % POSES.length;
       const next = POSES[index];
       poseName.textContent = next.name;
-      poseButton.setAttribute("aria-label", `Change the dancer’s pose. Now: ${next.name}`);
+      poseButton.setAttribute(
+        "aria-label",
+        `Change the dancer's pose. Now: ${next.name}`,
+      );
       cancelAnimationFrame(frame);
 
       if (reduceMotion.matches) {
@@ -95,7 +208,9 @@
       const card = cards[area];
       card.classList.remove("slot-feat", "slot-side1", "slot-side2");
       card.classList.add(`slot-${slot}`);
-      card.querySelector(".area-toggle").setAttribute("aria-expanded", String(slot === "feat"));
+      card
+        .querySelector(".area-toggle")
+        .setAttribute("aria-expanded", String(slot === "feat"));
     });
   };
 
@@ -121,7 +236,9 @@
     slots.feat = area;
 
     if (document.startViewTransition && !reduceMotion.matches) {
-      document.startViewTransition(applySlots).finished.then(() => bringIntoView(area));
+      document
+        .startViewTransition(applySlots)
+        .finished.then(() => bringIntoView(area));
     } else {
       applySlots();
       bringIntoView(area);
@@ -136,7 +253,10 @@
 
   const rotator = document.querySelector(".rotator");
   const words = rotator ? [...rotator.querySelectorAll(".rot-word")] : [];
-  let currentWord = Math.max(0, words.findIndex((w) => w.classList.contains("is-current")));
+  let currentWord = Math.max(
+    0,
+    words.findIndex((w) => w.classList.contains("is-current")),
+  );
   let timer = 0;
   let ticks = 0;
   let paused = false;
@@ -169,8 +289,14 @@
     into.classList.add("is-current");
     if (rotating() && !reduceMotion.matches && into.animate) {
       const timing = { duration: 650, easing: RISE };
-      out.animate([{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }], timing);
-      into.animate([{ transform: "translateY(115%)" }, { transform: "translateY(0)" }], timing);
+      out.animate(
+        [{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }],
+        timing,
+      );
+      into.animate(
+        [{ transform: "translateY(115%)" }, { transform: "translateY(0)" }],
+        timing,
+      );
     }
     currentWord = i;
     syncWords();
@@ -188,7 +314,8 @@
     showWord(next);
     ticks += 1;
     // Two full rounds, then rest on whichever area is in the tall card.
-    if (ticks >= words.length * 2 && words[next].dataset.area === slots.feat) stopRotation();
+    if (ticks >= words.length * 2 && words[next].dataset.area === slots.feat)
+      stopRotation();
   };
 
   const startRotation = () => {
@@ -197,7 +324,9 @@
   };
 
   if (rotator) {
-    words.forEach((word) => word.addEventListener("click", () => feature(word.dataset.area)));
+    words.forEach((word) =>
+      word.addEventListener("click", () => feature(word.dataset.area)),
+    );
     rotator.addEventListener("pointerenter", () => (paused = true));
     rotator.addEventListener("pointerleave", () => (paused = false));
     rotator.addEventListener("focusin", () => (paused = true));
@@ -214,7 +343,8 @@
     const card = document.createElement("div");
     card.className = "og";
     card.setAttribute("aria-hidden", "true");
-    card.innerHTML = '<div class="og-media"></div><div class="og-text"><span class="og-site"></span><span class="og-title"></span></div>';
+    card.innerHTML =
+      '<div class="og-media"></div><div class="og-text"><span class="og-site"></span><span class="og-title"></span></div>';
     document.body.append(card);
     const media = card.querySelector(".og-media");
     const site = card.querySelector(".og-site");
@@ -223,7 +353,8 @@
     const typeCard = (name, sub) => {
       const block = document.createElement("div");
       block.className = "og-type";
-      block.innerHTML = '<span class="og-type-name"></span><span class="og-type-sub"></span>';
+      block.innerHTML =
+        '<span class="og-type-name"></span><span class="og-type-sub"></span>';
       block.firstChild.textContent = name;
       block.lastChild.textContent = sub;
       return block;
@@ -246,7 +377,10 @@
         if (link.dataset.ogFit === "contain") node.classList.add("og-contain");
         // If the publisher's image won't load, fall back to a typographic card.
         node.addEventListener("error", () => {
-          const fallback = typeCard(link.dataset.ogSite || "", "Open the paper");
+          const fallback = typeCard(
+            link.dataset.ogSite || "",
+            "Open the paper",
+          );
           mediaFor.set(link, fallback);
           if (media.firstChild === node) media.replaceChildren(fallback);
         });
@@ -327,11 +461,14 @@
       link.addEventListener("blur", () => close(link));
     });
 
-    window.addEventListener("scroll", () => active && close(active), { passive: true });
+    window.addEventListener("scroll", () => active && close(active), {
+      passive: true,
+    });
 
     // Warm the images once the page is idle so the first hover is instant.
     const warm = () => previewLinks.forEach(getMedia);
-    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 });
+    if ("requestIdleCallback" in window)
+      requestIdleCallback(warm, { timeout: 3000 });
     else setTimeout(warm, 1500);
   }
 
@@ -344,16 +481,24 @@
     document.querySelectorAll(".exp-item").forEach((item) => {
       item.addEventListener("click", () => {
         detailTitle.textContent = item.dataset.org;
-        detailBody.replaceChildren(item.nextElementSibling.content.cloneNode(true));
+        detailBody.replaceChildren(
+          item.nextElementSibling.content.cloneNode(true),
+        );
         detail.showModal();
       });
     });
-    detail.querySelector(".detail-close").addEventListener("click", () => detail.close());
+    detail
+      .querySelector(".detail-close")
+      .addEventListener("click", () => detail.close());
     // a click on the darkened backdrop closes the panel
     detail.addEventListener("click", (e) => {
       if (e.target === detail) {
         const r = detail.getBoundingClientRect();
-        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        const inside =
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom;
         if (!inside) detail.close();
       }
     });
@@ -401,7 +546,10 @@
   });
   const fontsLoaded = document.fonts ? document.fonts.ready : Promise.resolve();
   // The last three dots wait for the page to finish loading (4s at most).
-  const ready = Promise.race([Promise.all([pageLoaded, fontsLoaded]), wait(4000)]);
+  const ready = Promise.race([
+    Promise.all([pageLoaded, fontsLoaded]),
+    wait(4000),
+  ]);
 
   const done = () => {
     root.classList.remove("is-loading");
@@ -443,11 +591,18 @@
           color: "#c3f26b",
         },
       ],
-      { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.1, 1)", fill: "forwards" }
+      {
+        duration: 520,
+        easing: "cubic-bezier(0.2, 0.7, 0.1, 1)",
+        fill: "forwards",
+      },
     );
     const reveal = loader.animate(
-      [{ backgroundColor: "rgba(255, 255, 255, 1)" }, { backgroundColor: "rgba(255, 255, 255, 0)" }],
-      { duration: 380, delay: 60, easing: "ease-out", fill: "forwards" }
+      [
+        { backgroundColor: "rgba(255, 255, 255, 1)" },
+        { backgroundColor: "rgba(255, 255, 255, 0)" },
+      ],
+      { duration: 380, delay: 60, easing: "ease-out", fill: "forwards" },
     );
     await Promise.all([travel.finished, reveal.finished]);
   };
