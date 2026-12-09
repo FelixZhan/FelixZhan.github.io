@@ -1,322 +1,842 @@
-﻿<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Felix Zhan | CV</title>
-    <link rel="stylesheet" href="styles.css" />
+    <title>Felix Zhan</title>
+    <meta
+      name="description"
+      content="Felix Zhan is a PhD student at MIT working on AI safety, human–AI interaction and machine learning for health."
+    />
+    <link rel="canonical" href="https://felixzhan.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://felixzhan.github.io/" />
+    <meta property="og:title" content="Felix Zhan" />
+    <meta
+      property="og:description"
+      content="PhD student at MIT working on AI safety, human–AI interaction and machine learning for health."
+    />
+    <meta property="og:image" content="https://felixzhan.github.io/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5a3a'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23c3f26b'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="fonts/inter-tight-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="bento.css" />
+    <script>
+      // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
+      (function () {
+        var d = document.documentElement;
+        try {
+          var still = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          if (!still) {
+            d.classList.add("motion-ok", "name-hidden");
+            if (!sessionStorage.getItem("fz-intro"))
+              d.classList.add("is-loading");
+          }
+        } catch (e) {}
+        // If the script never arrives, show everything as plain, still content.
+        setTimeout(function () {
+          if (!window.fzIntroStarted)
+            d.classList.remove("is-loading", "name-hidden", "motion-ok");
+        }, 2500);
+      })();
+    </script>
+    <script src="bento.js" defer></script>
   </head>
   <body>
-    <div class="shape shape-1" aria-hidden="true"></div>
-    <div class="shape shape-2" aria-hidden="true"></div>
+    <div class="loader" aria-hidden="true">
+      <svg
+        class="figure"
+        viewBox="0 0 100 150"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <line x1="93" y1="59" x2="71" y2="71" pathLength="1" />
+        <line x1="71" y1="71" x2="49" y2="81" pathLength="1" />
+        <line x1="40" y1="137" x2="39" y2="109" pathLength="1" />
+        <line x1="39" y1="109" x2="38" y2="82" pathLength="1" />
+        <line x1="49" y1="81" x2="38" y2="82" pathLength="1" />
+        <line x1="41" y1="47" x2="49" y2="81" pathLength="1" />
+        <line x1="25" y1="43" x2="38" y2="82" pathLength="1" />
+        <line x1="41" y1="47" x2="25" y2="43" pathLength="1" />
+        <line x1="41" y1="47" x2="56" y2="43" pathLength="1" />
+        <line x1="25" y1="43" x2="12" y2="33" pathLength="1" />
+        <line x1="56" y1="43" x2="71" y2="39" pathLength="1" />
+        <line x1="12" y1="33" x2="3" y2="22" pathLength="1" />
+        <line x1="30.5" y1="28" x2="26" y2="28.5" pathLength="1" />
+        <line x1="28" y1="30" x2="30.5" y2="28" pathLength="1" />
+        <line x1="28" y1="30" x2="26" y2="28.5" pathLength="1" />
+        <line x1="30.5" y1="28" x2="33" y2="29.5" pathLength="1" />
+        <line x1="26" y1="28.5" x2="24" y2="31" pathLength="1" />
+        <line x1="33" y1="29.5" x2="41" y2="47" pathLength="1" />
+        <line x1="24" y1="31" x2="25" y2="43" pathLength="1" />
+        <circle cx="28" cy="30" r="2.2" />
+        <circle cx="30.5" cy="28" r="2.2" />
+        <circle cx="26" cy="28.5" r="2.2" />
+        <circle cx="33" cy="29.5" r="2.2" />
+        <circle cx="24" cy="31" r="2.2" />
+        <circle cx="41" cy="47" r="2.2" />
+        <circle cx="25" cy="43" r="2.2" />
+        <circle cx="56" cy="43" r="2.2" />
+        <circle cx="12" cy="33" r="2.2" />
+        <circle cx="71" cy="39" r="2.2" />
+        <circle cx="3" cy="22" r="2.2" />
+        <circle cx="49" cy="81" r="2.2" />
+        <circle cx="38" cy="82" r="2.2" />
+        <circle cx="71" cy="71" r="2.2" />
+        <circle cx="39" cy="109" r="2.2" />
+        <circle cx="93" cy="59" r="2.2" />
+        <circle cx="40" cy="137" r="2.2" />
+      </svg>
+    </div>
 
-    <div class="site-wrap">
-      <header class="site-header">
-        <div class="brand">Felix Zhan</div>
-        <nav class="nav-links">
-          <a class="is-active" href="index.html">CV</a>
-          <a href="research.html">Research</a>
-          <a href="hobbies.html">Hobbies</a>
-          <a href="contact.html">Contact</a>
-        </nav>
-      </header>
+    <main class="page">
+      <h1 class="name">
+        <span class="rise"><span>Felix</span></span>
+        <span class="rise"><span>Zhan</span></span>
+      </h1>
 
-      <main class="page">
-        <section class="hero">
-          <p class="eyebrow">Curriculum Vitae</p>
-          <h1>Trustworthy AI for cognition and health.</h1>
-          <p>
-            Stanford University B.S. CS (AI) and M.S. CS (HCI), expected June
-            2025.
+      <div class="bento">
+        <div class="col-left">
+          <section class="intro ruled" aria-labelledby="intro-title">
+            <h2 id="intro-title" class="sr-only">About</h2>
+            <div class="intro-text">
+              <p class="statement">
+                <span class="st-line">I’m a PhD student at MIT,</span>
+                <span class="st-line"
+                  >working on
+                  <span class="rotator"
+                    ><button
+                      class="rot-word is-current"
+                      type="button"
+                      data-area="safety"
+                      aria-controls="area-safety"
+                    >
+                      AI safety</button
+                    ><span class="rot-sep">, </span
+                    ><button
+                      class="rot-word"
+                      type="button"
+                      data-area="hai"
+                      aria-controls="area-hai"
+                    >
+                      human–AI interaction</button
+                    ><span class="rot-sep"> and </span
+                    ><button
+                      class="rot-word"
+                      type="button"
+                      data-area="health"
+                      aria-controls="area-health"
+                      aria-label="Machine learning for health"
+                    >
+                      ML for health
+                    </button></span
+                  ></span
+                >
+              </p>
+              <p class="sr-only">
+                Research areas: AI safety, human–AI interaction and machine
+                learning for health. Choose one to open it in the large card.
+              </p>
+              <p class="meta">
+                I'm fortunate to be advised by Prof. Andrew Lo in the Laboratory
+                for Financial Engineering. I received my B.S. and M.S. in
+                Computer Science from Stanford specializing in AI and
+                human-computer interaction, respectively.
+              </p>
+            </div>
+
+            <div class="portrait-col">
+              <div class="portrait">
+                <!-- Your photo: save it as images/felix.jpg (portrait, 4:5, about 800 × 1000 px).
+                   Until that file exists, a keypoint sketch stands in. -->
+                <svg
+                  class="portrait-sketch"
+                  viewBox="0 0 100 125"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <line x1="50" y1="40" x2="54.5" y2="35.5" />
+                  <line x1="50" y1="40" x2="45.5" y2="35.5" />
+                  <line x1="54.5" y1="35.5" x2="60" y2="38" />
+                  <line x1="45.5" y1="35.5" x2="40" y2="38" />
+                  <line x1="60" y1="38" x2="70" y2="64" />
+                  <line x1="40" y1="38" x2="30" y2="64" />
+                  <line x1="70" y1="64" x2="30" y2="64" />
+                  <line x1="70" y1="64" x2="78" y2="96" />
+                  <line x1="30" y1="64" x2="22" y2="96" />
+                  <line x1="70" y1="64" x2="61" y2="118" />
+                  <line x1="30" y1="64" x2="39" y2="118" />
+                  <line x1="61" y1="118" x2="39" y2="118" />
+                  <circle cx="50" cy="40" r="2.4" />
+                  <circle cx="54.5" cy="35.5" r="2.4" />
+                  <circle cx="45.5" cy="35.5" r="2.4" />
+                  <circle cx="60" cy="38" r="2.4" />
+                  <circle cx="40" cy="38" r="2.4" />
+                  <circle cx="70" cy="64" r="2.4" />
+                  <circle cx="30" cy="64" r="2.4" />
+                  <circle cx="78" cy="96" r="2.4" />
+                  <circle cx="22" cy="96" r="2.4" />
+                  <circle cx="61" cy="118" r="2.4" />
+                  <circle cx="39" cy="118" r="2.4" />
+                </svg>
+                <img
+                  src="images/felix.jpg"
+                  alt="Felix Zhan"
+                  width="800"
+                  height="1000"
+                  decoding="async"
+                  onerror="this.remove()"
+                />
+              </div>
+              <p class="contact-links">
+                <a href="mailto:fzhan@mit.edu">Email</a
+                ><span class="dot" aria-hidden="true">·</span
+                ><a
+                  href="https://linkedin.com/in/felix-zhan"
+                  data-og="card"
+                  data-og-site="LinkedIn"
+                  data-og-title="linkedin.com/in/felix-zhan"
+                  >LinkedIn</a
+                >
+              </p>
+            </div>
+          </section>
+          <section class="honors ruled" aria-labelledby="honors-title">
+            <h2 id="honors-title" class="title">
+              18 publications, 350+ citations
+            </h2>
+            <ul class="plain-list">
+              <li>
+                <button
+                  class="exp-item honor-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="NSERC Canada Graduate Research Scholarship"
+                >
+                  NSERC Canada Graduate Research Scholarship, Doctoral
+                  <span class="meta"
+                    >2026-29; Top 20% of 750; international tenure</span
+                  >
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Doctoral (CGRS D)</span
+                      ><span class="when">2026–29</span>
+                    </p>
+                    <p class="role-where">
+                      CAD $120,000: $40,000 a year for 3 years
+                    </p>
+                    <ul>
+                      <li>
+                        Awarded international tenure, which lets a recipient
+                        hold the fellowship outside Canada and is restricted to
+                        the top 20% of national recipients.
+                      </li>
+                      <li>
+                        Nominated by the University of Waterloo, one of 105
+                        nominees, then selected through national peer review.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </li>
+              <li>
+                U.S. Presidential Scholar
+                <span class="meta">2021, one of 161</span>
+              </li>
+              <li>
+                U.S. Congressional Gold Medal
+                <span class="meta">2020</span>
+              </li>
+            </ul>
+          </section>
+          <section class="exp ruled" aria-labelledby="exp-title">
+            <h2 id="exp-title" class="title">Experience</h2>
+            <ul class="plain-list exp-list">
+              <li>
+                <button
+                  class="exp-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="MIT CSAIL"
+                >
+                  MIT CSAIL <span class="when">2026–Present</span>
+                  <span class="meta">Laboratory for Financial Engineering</span>
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Laboratory for Financial Engineering</span
+                      ><span class="when">September 2026 – present</span>
+                    </p>
+                    <p class="role-where">Cambridge, MA</p>
+                    <ul>
+                      <li>
+                        With Andrew Lo, Professor at the MIT Sloan School of
+                        Management.
+                      </li>
+                      <li>
+                        A drift-aware alignment framework for safer health AI
+                        defaults.
+                      </li>
+                      <li>
+                        Missingness-aware cross-cancer prognostic modeling in
+                        clinical trials.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </li>
+              <li>
+                <button
+                  class="exp-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="Stanford University"
+                >
+                  Stanford University <span class="when">2023–26</span>
+                  <span class="meta"
+                    >Researcher, with Eric Stice and Hans Breiter</span
+                  >
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Researcher</span
+                      ><span class="when">June 2023 – August 2026</span>
+                    </p>
+                    <p class="role-where">Stanford, CA</p>
+                    <ul>
+                      <li>
+                        With Eric Stice, Professor of Psychology: risk factors
+                        and prodromal symptoms that predict onset and
+                        persistence of atypical anorexia nervosa.
+                      </li>
+                      <li>
+                        With Hans Breiter, Professor of Computer Science at the
+                        University of Cincinnati: judgment behavior for rapid
+                        prediction of consumer behavior.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </li>
+              <li>
+                <button
+                  class="exp-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="Air Force Research Lab"
+                >
+                  Air Force Research Lab <span class="when">2022–23, 2026</span>
+                  <span class="meta">Research intern</span>
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Research intern</span
+                      ><span class="when">June – August 2026</span>
+                    </p>
+                    <p class="role-where">
+                      Wright-Patterson Air Force Base, OH
+                    </p>
+                    <ul>
+                      <li>
+                        Agentic language model control for dynamic UAS proximity
+                        networks.
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Research intern</span
+                      ><span class="when">December 2022 – June 2023</span>
+                    </p>
+                    <p class="role-where">
+                      Wright-Patterson Air Force Base, OH
+                    </p>
+                    <ul>
+                      <li>
+                        Developed hybrid deep learning architectures robust to
+                        missing modalities on MIT arrhythmia datasets.
+                      </li>
+                      <li>
+                        Evaluated 50+ deep learning model submissions for the
+                        MAVIC imagery challenges.
+                      </li>
+                      <li>
+                        Trained a multilayer perceptron for Atari game
+                        environments, improving performance benchmarks.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </li>
+              <li>
+                <button
+                  class="exp-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="Cincinnati Children’s Hospital Medical Center"
+                >
+                  Cincinnati Children’s <span class="when">2023–24</span>
+                  <span class="meta">Research assistant</span>
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Research assistant</span
+                      ><span class="when">June 2023 – March 2024</span>
+                    </p>
+                    <p class="role-where">Cincinnati, OH</p>
+                    <ul>
+                      <li>
+                        Developed an AI system for seizure detection with pose
+                        estimation (DeepLabCut) and temporal modeling (MoSeq).
+                      </li>
+                      <li>
+                        Built a user-friendly, specialized alternative to
+                        EthoVision, the industry standard, with neuroscientists
+                        to keep the model aligned with clinical understanding.
+                      </li>
+                      <li>
+                        Ran user interviews and wrote documentation to make the
+                        tool accessible.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </li>
+              <li>
+                <button
+                  class="exp-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="Amazon Web Services"
+                >
+                  Amazon Web Services <span class="when">2024, 2025</span>
+                  <span class="meta">Software development engineer intern</span>
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Software development engineer intern</span
+                      ><span class="when">June – September 2025</span>
+                    </p>
+                    <p class="role-where">Seattle, WA</p>
+                    <ul>
+                      <li>
+                        Designed and implemented a parallelized, AI-based tool
+                        for DDoS protection testing, now used in production.
+                      </li>
+                      <li>
+                        Optimized routines processing more than 20 TB, cutting
+                        runtime by over 98% and memory use by 40%.
+                      </li>
+                      <li>Received a second return offer.</li>
+                    </ul>
+                  </div>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>Software development engineer intern</span
+                      ><span class="when">June – September 2024</span>
+                    </p>
+                    <p class="role-where">Seattle, WA</p>
+                    <ul>
+                      <li>
+                        Led end-to-end development of a real-time, AI-powered
+                        communication tool for incident response: typically a
+                        9-month, 6-person project, completed solo in 3 months.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="col-right">
+          <article
+            class="area hai slot-feat on-dark"
+            id="area-hai"
+            aria-labelledby="hai-title"
+          >
+            <h2 id="hai-title" class="title">
+              <button
+                class="area-toggle"
+                type="button"
+                data-area="hai"
+                aria-expanded="true"
+              >
+                Human–AI interaction
+              </button>
+            </h2>
+            <p class="area-text">
+              Tools people can read and trust. At Cincinnati Children’s, a
+              seizure detector built on pose estimation, shaped with the
+              neuroscientists who use it.
+            </p>
+            <div class="feature-only figure-wrap">
+              <button
+                class="figure-btn"
+                type="button"
+                aria-label="Change the dancer’s pose. Now: Arabesque"
+              >
+                <svg
+                  class="figure"
+                  viewBox="0 0 100 150"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <line x1="93" y1="59" x2="71" y2="71" />
+                  <line x1="71" y1="71" x2="49" y2="81" />
+                  <line x1="40" y1="137" x2="39" y2="109" />
+                  <line x1="39" y1="109" x2="38" y2="82" />
+                  <line x1="49" y1="81" x2="38" y2="82" />
+                  <line x1="41" y1="47" x2="49" y2="81" />
+                  <line x1="25" y1="43" x2="38" y2="82" />
+                  <line x1="41" y1="47" x2="25" y2="43" />
+                  <line x1="41" y1="47" x2="56" y2="43" />
+                  <line x1="25" y1="43" x2="12" y2="33" />
+                  <line x1="56" y1="43" x2="71" y2="39" />
+                  <line x1="12" y1="33" x2="3" y2="22" />
+                  <line x1="30.5" y1="28" x2="26" y2="28.5" />
+                  <line x1="28" y1="30" x2="30.5" y2="28" />
+                  <line x1="28" y1="30" x2="26" y2="28.5" />
+                  <line x1="30.5" y1="28" x2="33" y2="29.5" />
+                  <line x1="26" y1="28.5" x2="24" y2="31" />
+                  <line x1="33" y1="29.5" x2="41" y2="47" />
+                  <line x1="24" y1="31" x2="25" y2="43" />
+                  <circle cx="28" cy="30" r="2.2" />
+                  <circle cx="30.5" cy="28" r="2.2" />
+                  <circle cx="26" cy="28.5" r="2.2" />
+                  <circle cx="33" cy="29.5" r="2.2" />
+                  <circle cx="24" cy="31" r="2.2" />
+                  <circle cx="41" cy="47" r="2.2" />
+                  <circle cx="25" cy="43" r="2.2" />
+                  <circle cx="56" cy="43" r="2.2" />
+                  <circle cx="12" cy="33" r="2.2" />
+                  <circle cx="71" cy="39" r="2.2" />
+                  <circle cx="3" cy="22" r="2.2" />
+                  <circle cx="49" cy="81" r="2.2" />
+                  <circle cx="38" cy="82" r="2.2" />
+                  <circle cx="71" cy="71" r="2.2" />
+                  <circle cx="39" cy="109" r="2.2" />
+                  <circle cx="93" cy="59" r="2.2" />
+                  <circle cx="40" cy="137" r="2.2" />
+                </svg>
+              </button>
+              <p class="pose">
+                <span class="pose-name" aria-live="polite">Arabesque</span>
+                Seventeen keypoints, the way a pose model sees a dancer. Tap to
+                change the pose.
+              </p>
+            </div>
+            <ul class="projects" aria-label="Projects">
+              <li>
+                Seizure detection with pose estimation and temporal modeling
+                <span class="where">Cincinnati Children’s, 2023–24</span>
+              </li>
+              <li>
+                Judgment behavior for rapid prediction of consumer behavior
+                <span class="where">With Hans Breiter</span>
+              </li>
+            </ul>
+          </article>
+          <article
+            class="area safety slot-side1 on-dark"
+            id="area-safety"
+            aria-labelledby="safety-title"
+          >
+            <h2 id="safety-title" class="title">
+              <button
+                class="area-toggle"
+                type="button"
+                data-area="safety"
+                aria-expanded="false"
+              >
+                AI safety
+              </button>
+            </h2>
+            <p class="area-text">
+              Alignment that holds when the data drifts, and control for agentic
+              language models.
+            </p>
+            <ul class="projects" aria-label="Current projects">
+              <li>
+                A drift-aware alignment framework for safer health AI defaults
+                <span class="where"
+                  >MIT, Laboratory for Financial Engineering</span
+                >
+              </li>
+              <li>
+                Agentic language model control for dynamic UAS proximity
+                networks
+                <span class="where">Air Force Research Lab, 2026</span>
+              </li>
+            </ul>
+            <ul
+              class="feature-only projects papers"
+              aria-label="Related papers"
+            >
+              <li>
+                Using adaptive learning and momentum to improve generalization
+                <span class="where"
+                  >Neural Computing and Applications, 2025</span
+                >
+              </li>
+              <li>
+                Beyond cumulative sum charting in non-stationarity detection and
+                estimation
+                <span class="where">IEEE Access, 2019</span>
+              </li>
+              <li>
+                A novel online and non-parametric approach for drift detection
+                in big data
+                <span class="where">IEEE Access, 2017</span>
+              </li>
+            </ul>
+          </article>
+          <article
+            class="area health slot-side2 on-dark"
+            id="area-health"
+            aria-labelledby="health-title"
+          >
+            <h2 id="health-title" class="title">
+              <button
+                class="area-toggle"
+                type="button"
+                data-area="health"
+                aria-expanded="false"
+              >
+                Machine learning for health
+              </button>
+            </h2>
+            <p class="area-text">
+              Predicting depression, anxiety, eating disorders and cancer
+              outcomes, from data that is often incomplete.
+            </p>
+            <ul class="projects" aria-label="Current projects">
+              <li>
+                Missingness-aware cross-cancer prognostic modeling in clinical
+                trials
+                <span class="where">MIT, with Andrew Lo</span>
+              </li>
+              <li>
+                Risk factors that predict onset and persistence of atypical
+                anorexia nervosa
+                <span class="where">Stanford, with Eric Stice</span>
+              </li>
+            </ul>
+            <ul
+              class="feature-only projects papers"
+              aria-label="Related papers"
+            >
+              <li>
+                <a
+                  href="https://doi.org/10.1038/s44184-026-00237-y"
+                  data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Figa_HTML.png"
+                  data-og-site="npj Mental Health Research"
+                  >Social media use and depression across 11 years of U.S. adult
+                  data</a
+                >
+                <span class="where">npj Mental Health Research, 2026</span>
+              </li>
+              <li>
+                <a
+                  href="https://doi.org/10.1038/s41598-026-48501-7"
+                  data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png"
+                  data-og-site="Scientific Reports"
+                  >Judgment behaviors differentiate depression from anxiety</a
+                >
+                <span class="where">Scientific Reports, 2026</span>
+              </li>
+              <li>
+                Robust multimodal heartbeat detection using hybrid neural
+                networks
+                <span class="where">IEEE Access, 2020</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <section class="pubs ruled" aria-labelledby="pubs-title">
+          <h2 id="pubs-title" class="title">Selected papers</h2>
+          <ul class="pub-list">
+            <li>
+              <a
+                class="pub-title"
+                href="https://doi.org/10.1038/s44184-026-00237-y"
+                data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Figa_HTML.png"
+                data-og-site="npj Mental Health Research"
+                >Social media use and depression across 11 years of U.S. adult
+                data</a
+              >
+              <span class="pub-meta"
+                >npj Mental Health Research, 2026. Block, Suresh, Avant, Bari,
+                Vike, Zhan, Breiter. Jointly supervised.</span
+              >
+            </li>
+            <li>
+              <a
+                class="pub-title"
+                href="https://doi.org/10.1038/s41598-026-48501-7"
+                data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png"
+                data-og-site="Scientific Reports"
+                >Judgment behaviors differentiate depression from anxiety</a
+              >
+              <span class="pub-meta"
+                >Scientific Reports, 2026. Vike, Bari, Strawn, Zhan, Kim,
+                Breiter.</span
+              >
+            </li>
+            <li>
+              <a
+                class="pub-title"
+                href="https://doi.org/10.3389/fnmol.2025.1686023"
+                data-og="https://www.frontiersin.org/api/ipx/w=1200&amp;f=png&amp;v=8/https://www.frontiersin.org/files/Articles/1686023/fnmol-18-1686023-HTML/image_m/fnmol-18-1686023-g001.jpg"
+                data-og-site="Frontiers in Molecular Neuroscience"
+                >Focal postnatal deletion of Tsc2 causes epilepsy</a
+              >
+              <span class="pub-meta"
+                >Frontiers in Molecular Neuroscience, 2025. McCoy, Dusing,
+                Jerow, Winstel, Zhan, et al.</span
+              >
+            </li>
+            <li>
+              <span class="pub-title"
+                >Predicting depressive symptoms, sub-types and severity levels
+                with machine learning using computational cognition and
+                contextual variables</span
+              >
+              <span class="pub-meta"
+                >Scientific Reports, submitted. Bari, Zhan, Breiter, et
+                al.</span
+              >
+            </li>
+            <li>
+              <span class="pub-title"
+                >Preference variables represent a system suggestive of
+                entanglement</span
+              >
+              <span class="pub-meta"
+                >Scientific Reports, under review. Suresh, Zhan, Breiter, et
+                al.</span
+              >
+            </li>
+          </ul>
+          <p class="pub-note">Full list of 18 publications on request.</p>
+        </section>
+
+        <section class="life ruled" aria-labelledby="life-title">
+          <h2 id="life-title" class="title">Outside the lab</h2>
+          <div class="entries">
+            <article class="entry">
+              <h3 class="entry-head">
+                <span
+                  >President,
+                  <a
+                    href="https://stanfordaasa.weebly.com/"
+                    data-og="https://stanfordaasa.weebly.com/uploads/1/1/0/7/110733737/editor/logo-fat.png?1682661836"
+                    data-og-fit="contain"
+                    data-og-site="stanfordaasa.weebly.com"
+                    data-og-title="Asian American Students’ Association"
+                    >Asian American Students’ Association</a
+                  ></span
+                >
+                <span class="when">2022–24</span>
+              </h3>
+              <ul class="entry-points">
+                <li>
+                  Represented AASA and 20+ affiliated cultural groups, securing
+                  $200,000+ in grant funding.
+                </li>
+                <li>
+                  Led initiatives to increase representation and support for
+                  Asian American communities at Stanford.
+                </li>
+                <li>
+                  Organized cultural events and workshops for 2,000+ students a
+                  year.
+                </li>
+              </ul>
+            </article>
+            <article class="entry">
+              <h3 class="entry-head">
+                <span
+                  >President,
+                  <a
+                    href="https://web.stanford.edu/group/commonorigins/"
+                    data-og="https://web.stanford.edu/group/commonorigins/images/cologo2324.png"
+                    data-og-fit="contain"
+                    data-og-site="web.stanford.edu"
+                    data-og-title="Common Origins"
+                    >Common Origins</a
+                  ></span
+                >
+                <span class="when">2022–24</span>
+              </h3>
+              <ul class="entry-points">
+                <li>
+                  Directed strategy and secured $60,000+ in grant funding.
+                </li>
+                <li>
+                  Directed Breaking Ground, an annual showcase with 300+
+                  performers and 4,000+ attendees.
+                </li>
+                <li>Built a platform for underrepresented student voices.</li>
+              </ul>
+            </article>
+            <article class="entry">
+              <h3 class="entry-head">
+                <span>Choreographer</span>
+              </h3>
+              <p class="entry-points">
+                For Stanford’s Theater and Performance Studies department, where
+                I was also a teaching and course assistant, and for Common
+                Origins.
+              </p>
+            </article>
+            <article class="entry">
+              <h3 class="entry-head">
+                <span>Interests</span>
+              </h3>
+              <p class="entry-points">
+                Piano, photography, hiking, stationery, cats (not the movie) and
+                matcha in all its forms.
+              </p>
+            </article>
+          </div>
+          <p class="credits">
+            Design influences:
+            <a href="https://barbianaliu.com">Barbiana Liu</a> and
+            <a href="https://bentolio.vercel.app">Abdul Rauf</a>.
           </p>
         </section>
-
-        <section class="cv-section">
-          <div class="section-title">Education</div>
-          <div class="card-list">
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 60ms"
-              data-company="Stanford University"
-              data-period="June 2025"
-              data-role="B.S. CS in Artificial Intelligence"
-              data-location="Stanford, CA"
-              data-details="B.S. CS in Artificial Intelligence.|Expected graduation: June 2025."
-            >
-              <div class="card-logo">SU</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">Stanford University</span>
-                  <span class="card-period">June 2025</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">B.S. CS in Artificial Intelligence</span>
-                  <span class="card-location">Stanford, CA</span>
-                </div>
-              </div>
-            </button>
-
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 120ms"
-              data-company="Stanford University"
-              data-period="June 2025"
-              data-role="M.S. CS in Human-Computer Interaction"
-              data-location="Stanford, CA"
-              data-details="M.S. CS in Human-Computer Interaction.|Expected graduation: June 2025."
-            >
-              <div class="card-logo">SU</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">Stanford University</span>
-                  <span class="card-period">June 2025</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">M.S. CS in Human-Computer Interaction</span>
-                  <span class="card-location">Stanford, CA</span>
-                </div>
-              </div>
-            </button>
-          </div>
-        </section>
-
-        <section class="cv-section">
-          <div class="section-title">Coursework</div>
-          <div class="pill-row">
-            <span class="pill">Data Science</span>
-            <span class="pill">Machine Learning</span>
-            <span class="pill">DSA</span>
-            <span class="pill">Algorithm Design and Analysis</span>
-            <span class="pill">AI</span>
-            <span class="pill">NLP</span>
-            <span class="pill">Deep Learning</span>
-            <span class="pill">Leadership</span>
-          </div>
-        </section>
-
-        <section class="cv-section">
-          <div class="section-title">Professional Experience</div>
-          <div class="card-list">
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 180ms"
-              data-company="Amazon Web Services"
-              data-period="Summer 2025"
-              data-role="Software Development Engineering Intern"
-              data-location="Seattle, WA"
-              data-details="Notes: Return Offer; Received 2nd return offer.|Designed and implemented a backtesting system for a DDoS protection Rust backend service on AWS Fargate with a Grafana dashboard frontend; emphasized testing and modular design.|Optimized compute-intensive routines processing >20TB via parallelization and memory management; improved runtime by >98% and reduced memory usage by 40%."
-            >
-              <div class="card-logo">AWS</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">Amazon Web Services</span>
-                  <span class="card-period">Summer 2025</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">Software Development Engineering Intern</span>
-                  <span class="card-location">Seattle, WA</span>
-                </div>
-              </div>
-            </button>
-
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 240ms"
-              data-company="Amazon Web Services"
-              data-period="Summer 2024"
-              data-role="Software Development Engineering Intern"
-              data-location="Seattle, WA"
-              data-details="Led end-to-end development of a real-time incident communication tool with 10 cross-functional stakeholders across 10 AWS teams; reduced manual workload by ~70 SDE hours/day (~18,000 hours/year, ~9 FTE)."
-            >
-              <div class="card-logo">AWS</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">Amazon Web Services</span>
-                  <span class="card-period">Summer 2024</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">Software Development Engineering Intern</span>
-                  <span class="card-location">Seattle, WA</span>
-                </div>
-              </div>
-            </button>
-
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 300ms"
-              data-company="Cincinnati Children's Hospital and Medical Center"
-              data-period="June 2023 - April 2024"
-              data-role="Research Assistant"
-              data-location="Cincinnati, OH"
-              data-details="Built a specialized alternative to Ethovision for the Danzer Lab using Tensorflow-based pose estimation plus Python analysis and frontend tooling.|Conducted user interviews and wrote documentation to improve accessibility."
-            >
-              <div class="card-logo">CCH</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">
-                    Cincinnati Children's Hospital and Medical Center
-                  </span>
-                  <span class="card-period">June 2023 - April 2024</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">Research Assistant</span>
-                  <span class="card-location">Cincinnati, OH</span>
-                </div>
-              </div>
-            </button>
-
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 360ms"
-              data-company="Institute of Youth in Policy"
-              data-period="December 2022 - June 2024"
-              data-role="Design Consultant"
-              data-location="Stanford, CA"
-              data-details="Helped redesign the 2022 Annual Report reaching 145,000+ people to improve donor engagement.|Contributed to a logo and homepage rebrand, increasing average visit duration by >90%."
-            >
-              <div class="card-logo">IYP</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">Institute of Youth in Policy</span>
-                  <span class="card-period">December 2022 - June 2024</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">Design Consultant</span>
-                  <span class="card-location">Stanford, CA</span>
-                </div>
-              </div>
-            </button>
-
-            <button
-              class="cv-card"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              style="--delay: 420ms"
-              data-company="J.B. Hunt Transport"
-              data-period="Summer 2021, Summer 2022"
-              data-role="Software Engineering Intern"
-              data-location="Lowell, AR"
-              data-details="Notes: Return Offer.|Implemented front-end design system standards across 15 department website components using Angular, CSS, and JS; improved workflow for 2,300+ engineers.|Built front-end for a high-priority Workday replacement and created E2E tests."
-            >
-              <div class="card-logo">JBH</div>
-              <div class="card-body">
-                <div class="card-row">
-                  <span class="card-company">J.B. Hunt Transport</span>
-                  <span class="card-period">Summer 2021, Summer 2022</span>
-                </div>
-                <div class="card-row card-row--meta">
-                  <span class="card-role">Software Engineering Intern</span>
-                  <span class="card-location">Lowell, AR</span>
-                </div>
-              </div>
-            </button>
-          </div>
-        </section>
-
-        <section class="cv-section">
-          <div class="section-title">Skills &amp; Tools</div>
-          <div class="info-grid">
-            <div class="info-card">
-              <h3>Technical</h3>
-              <ul class="simple-list">
-                <li>SQL</li>
-                <li>PyTorch/Tensorflow</li>
-                <li>C/C++</li>
-                <li>Python</li>
-                <li>Java</li>
-                <li>Angular</li>
-                <li>TypeScript/JavaScript</li>
-                <li>HTML</li>
-                <li>CSS</li>
-                <li>Git</li>
-                <li>AWS</li>
-                <li>R</li>
-              </ul>
-            </div>
-            <div class="info-card">
-              <h3>Management</h3>
-              <ul class="simple-list">
-                <li>Atlassian</li>
-                <li>Asana</li>
-                <li>Jira</li>
-                <li>Agile/Scrum</li>
-                <li>Figma</li>
-                <li>Canva</li>
-                <li>Microsoft Suite</li>
-                <li>Technical Writing</li>
-                <li>Data Analysis</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section class="cv-section">
-          <div class="section-title">Research Summary</div>
-          <div class="info-grid">
-            <div class="info-card">
-              <h3>H-Index</h3>
-              <p class="mono">11</p>
-            </div>
-            <div class="info-card">
-              <h3>Areas</h3>
-              <ul class="simple-list">
-                <li>Computational Neuroscience</li>
-                <li>Behavioral Psychiatry</li>
-              </ul>
-            </div>
-            <div class="info-card">
-              <h3>Affiliations</h3>
-              <ul class="simple-list">
-                <li>Stanford University</li>
-                <li>University of Cincinnati</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-
-    <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
-      <div
-        class="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modalTitle"
-      >
-        <button class="modal-close" type="button" aria-label="Close">x</button>
-        <div class="modal-meta">
-          <div class="modal-title-group">
-            <h2 id="modalTitle"></h2>
-            <p class="modal-role"></p>
-          </div>
-          <div class="modal-meta-right">
-            <p class="modal-period"></p>
-            <p class="modal-location"></p>
-          </div>
-        </div>
-        <ul class="modal-list" id="modalList"></ul>
       </div>
-    </div>
-
-    <script src="script.js" defer></script>
+    </main>
+    <dialog class="detail" aria-labelledby="detail-title">
+      <div class="detail-top">
+        <h2 id="detail-title" class="title"></h2>
+        <button class="detail-close" type="button">Close</button>
+      </div>
+      <div class="detail-body"></div>
+    </dialog>
   </body>
 </html>
