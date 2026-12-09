@@ -1,0 +1,469 @@
+// Felix Zhan: bento homepage
+// 1. Keypoint intro: dots appear as the page loads, join into a dancer,
+//    and the dancer flies into the human-AI interaction card.
+// 2. The name rises out of its masks as the page is revealed.
+// 3. The intro's last words rotate through the three research areas.
+//    Choosing one (or a small card) swaps that card into the tall slot.
+// 4. Tap the dancer to change its pose.
+// 5. Paper and LinkedIn links show a preview card on hover.
+
+(() => {
+  window.fzIntroStarted = true;
+
+  // COCO keypoint order: nose, eyes (L, R), ears (L, R), shoulders, elbows,
+  // wrists, hips, knees, ankles. Coordinates sit in a 100 x 150 viewBox.
+  const POSES = [{"name": "Arabesque", "pts": [[28, 30], [30.5, 28], [26, 28.5], [33, 29.5], [24, 31], [41, 47], [25, 43], [56, 43], [12, 33], [71, 39], [3, 22], [49, 81], [38, 82], [71, 71], [39, 109], [93, 59], [40, 137]]}, {"name": "Passé", "pts": [[51, 27], [53.5, 25], [48.5, 25], [56, 26], [46, 26], [60, 41], [42, 40], [67, 24], [31, 53], [73, 8], [40, 68], [57, 80], [45, 80], [58, 108], [30, 98], [58, 136], [55, 106]]}, {"name": "Fifth position, arms up", "pts": [[50, 26], [52.5, 24], [47.5, 24], [55, 25], [45, 25], [59, 40], [41, 40], [65, 23], [35, 23], [54, 9], [46, 9], [56, 80], [44, 80], [54, 108], [46, 108], [52, 136], [48, 136]]}, {"name": "First position", "pts": [[50, 26], [52.5, 24], [47.5, 24], [55, 25], [45, 25], [59, 40], [41, 40], [64, 58], [36, 58], [56, 72], [44, 72], [56, 80], [44, 80], [57, 108], [43, 108], [55, 136], [45, 136]]}];
+
+  const EDGES = [[15, 13], [13, 11], [16, 14], [14, 12], [11, 12], [5, 11], [6, 12], [5, 6], [5, 7], [6, 8], [7, 9], [8, 10], [1, 2], [0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 6]];
+
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const RISE = "cubic-bezier(0.16, 1, 0.3, 1)";
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // ---------- dancer ----------
+
+  const poseButton = document.querySelector(".figure-btn");
+  const cardFigure = poseButton ? poseButton.querySelector(".figure") : null;
+  const poseName = document.querySelector(".pose-name");
+
+  const render = (svg, pts) => {
+    const lines = svg.querySelectorAll("line");
+    const dots = svg.querySelectorAll("circle");
+    EDGES.forEach(([a, b], i) => {
+      lines[i].setAttribute("x1", pts[a][0].toFixed(2));
+      lines[i].setAttribute("y1", pts[a][1].toFixed(2));
+      lines[i].setAttribute("x2", pts[b][0].toFixed(2));
+      lines[i].setAttribute("y2", pts[b][1].toFixed(2));
+    });
+    dots.forEach((dot, i) => {
+      dot.setAttribute("cx", pts[i][0].toFixed(2));
+      dot.setAttribute("cy", pts[i][1].toFixed(2));
+    });
+  };
+
+  if (poseButton && cardFigure) {
+    let index = 0;
+    let current = POSES[0].pts.map((p) => p.slice());
+    let frame = 0;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    poseButton.addEventListener("click", () => {
+      index = (index + 1) % POSES.length;
+      const next = POSES[index];
+      poseName.textContent = next.name;
+      poseButton.setAttribute("aria-label", `Change the dancer’s pose. Now: ${next.name}`);
+      cancelAnimationFrame(frame);
+
+      if (reduceMotion.matches) {
+        current = next.pts.map((p) => p.slice());
+        render(cardFigure, current);
+        return;
+      }
+
+      const from = current.map((p) => p.slice());
+      const start = performance.now();
+      const duration = 460;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const e = ease(t);
+        current = from.map((p, i) => [
+          p[0] + (next.pts[i][0] - p[0]) * e,
+          p[1] + (next.pts[i][1] - p[1]) * e,
+        ]);
+        render(cardFigure, current);
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    });
+  }
+
+  // ---------- research cards: swap into the tall slot ----------
+
+  const cards = {};
+  const slots = {};
+  document.querySelectorAll(".area").forEach((card) => {
+    const area = card.querySelector(".area-toggle").dataset.area;
+    cards[area] = card;
+    ["feat", "side1", "side2"].forEach((slot) => {
+      if (card.classList.contains(`slot-${slot}`)) slots[slot] = area;
+    });
+  });
+
+  const applySlots = () => {
+    Object.entries(slots).forEach(([slot, area]) => {
+      const card = cards[area];
+      card.classList.remove("slot-feat", "slot-side1", "slot-side2");
+      card.classList.add(`slot-${slot}`);
+      card.querySelector(".area-toggle").setAttribute("aria-expanded", String(slot === "feat"));
+    });
+  };
+
+  const bringIntoView = (area) => {
+    const box = cards[area].getBoundingClientRect();
+    if (box.top < 0 || box.top > window.innerHeight - 160) {
+      cards[area].scrollIntoView({
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  };
+
+  const feature = (area) => {
+    stopRotation();
+    showWord(words.findIndex((w) => w.dataset.area === area));
+    const from = Object.keys(slots).find((slot) => slots[slot] === area);
+    if (!from || from === "feat") {
+      bringIntoView(area);
+      return;
+    }
+    slots[from] = slots.feat;
+    slots.feat = area;
+
+    if (document.startViewTransition && !reduceMotion.matches) {
+      document.startViewTransition(applySlots).finished.then(() => bringIntoView(area));
+    } else {
+      applySlots();
+      bringIntoView(area);
+    }
+  };
+
+  document.querySelectorAll(".area-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", () => feature(toggle.dataset.area));
+  });
+
+  // ---------- rotating word ----------
+
+  const rotator = document.querySelector(".rotator");
+  const words = rotator ? [...rotator.querySelectorAll(".rot-word")] : [];
+  let currentWord = Math.max(0, words.findIndex((w) => w.classList.contains("is-current")));
+  let timer = 0;
+  let ticks = 0;
+  let paused = false;
+  let stopped = false;
+  const rotating = () => root.classList.contains("motion-ok");
+
+  // The slot is as wide as the word showing, so it reads in line with "working on".
+  const sizeRotator = () => {
+    if (!rotator || !rotating()) return;
+    rotator.style.setProperty("--rot-w", `${words[currentWord].offsetWidth}px`);
+  };
+  if (document.fonts) document.fonts.ready.then(sizeRotator);
+  window.addEventListener("resize", sizeRotator);
+
+  // Only the visible word is reachable while the words take turns.
+  const syncWords = () => {
+    words.forEach((word, i) => {
+      const hidden = rotating() && i !== currentWord;
+      word.tabIndex = hidden ? -1 : 0;
+      if (hidden) word.setAttribute("aria-hidden", "true");
+      else word.removeAttribute("aria-hidden");
+    });
+  };
+
+  function showWord(i) {
+    if (i < 0 || i === currentWord) return;
+    const out = words[currentWord];
+    const into = words[i];
+    out.classList.remove("is-current");
+    into.classList.add("is-current");
+    if (rotating() && !reduceMotion.matches && into.animate) {
+      const timing = { duration: 650, easing: RISE };
+      out.animate([{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }], timing);
+      into.animate([{ transform: "translateY(115%)" }, { transform: "translateY(0)" }], timing);
+    }
+    currentWord = i;
+    syncWords();
+    sizeRotator();
+  }
+
+  function stopRotation() {
+    stopped = true;
+    clearInterval(timer);
+  }
+
+  const tick = () => {
+    if (paused || stopped) return;
+    const next = (currentWord + 1) % words.length;
+    showWord(next);
+    ticks += 1;
+    // Two full rounds, then rest on whichever area is in the tall card.
+    if (ticks >= words.length * 2 && words[next].dataset.area === slots.feat) stopRotation();
+  };
+
+  const startRotation = () => {
+    if (!rotating() || words.length < 2 || stopped) return;
+    timer = setInterval(tick, 2600);
+  };
+
+  if (rotator) {
+    words.forEach((word) => word.addEventListener("click", () => feature(word.dataset.area)));
+    rotator.addEventListener("pointerenter", () => (paused = true));
+    rotator.addEventListener("pointerleave", () => (paused = false));
+    rotator.addEventListener("focusin", () => (paused = true));
+    rotator.addEventListener("focusout", () => (paused = false));
+    syncWords();
+  }
+
+  // ---------- link previews: the open graph image, on hover or keyboard focus ----------
+
+  const previewLinks = [...document.querySelectorAll("a[data-og]")];
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (previewLinks.length) {
+    const card = document.createElement("div");
+    card.className = "og";
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = '<div class="og-media"></div><div class="og-text"><span class="og-site"></span><span class="og-title"></span></div>';
+    document.body.append(card);
+    const media = card.querySelector(".og-media");
+    const site = card.querySelector(".og-site");
+    const title = card.querySelector(".og-title");
+
+    const typeCard = (name, sub) => {
+      const block = document.createElement("div");
+      block.className = "og-type";
+      block.innerHTML = '<span class="og-type-name"></span><span class="og-type-sub"></span>';
+      block.firstChild.textContent = name;
+      block.lastChild.textContent = sub;
+      return block;
+    };
+
+    // One media element per link, built once and reused.
+    const mediaFor = new Map();
+    const getMedia = (link) => {
+      if (mediaFor.has(link)) return mediaFor.get(link);
+      let node;
+      if (link.dataset.og === "card") {
+        node = typeCard("Felix Zhan", "PhD student, MIT EECS");
+      } else {
+        node = new Image();
+        node.alt = "";
+        node.decoding = "async";
+        node.referrerPolicy = "no-referrer";
+        node.src = link.dataset.og;
+        // logos show whole, on white, instead of being cropped to fill
+        if (link.dataset.ogFit === "contain") node.classList.add("og-contain");
+        // If the publisher's image won't load, fall back to a typographic card.
+        node.addEventListener("error", () => {
+          const fallback = typeCard(link.dataset.ogSite || "", "Open the paper");
+          mediaFor.set(link, fallback);
+          if (media.firstChild === node) media.replaceChildren(fallback);
+        });
+      }
+      mediaFor.set(link, node);
+      return node;
+    };
+
+    let active = null;
+    let x = 0;
+    let y = 0;
+    let tx = 0;
+    let ty = 0;
+    let frame = 0;
+
+    const place = (px, py) => {
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      let left = px + 18;
+      let top = py + 22;
+      if (left + w > window.innerWidth - 12) left = px - w - 18;
+      if (top + h > window.innerHeight - 12) top = py - h - 18;
+      return [Math.max(12, left), Math.max(12, top)];
+    };
+
+    const follow = () => {
+      x += (tx - x) * 0.22;
+      y += (ty - y) * 0.22;
+      card.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      if (active && (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3)) {
+        frame = requestAnimationFrame(follow);
+      } else {
+        frame = 0;
+      }
+    };
+
+    const moveTo = (px, py, jump) => {
+      [tx, ty] = place(px, py);
+      if (jump || reduceMotion.matches) {
+        x = tx;
+        y = ty;
+        card.style.transform = `translate(${x}px, ${y}px)`;
+      } else if (!frame) {
+        frame = requestAnimationFrame(follow);
+      }
+    };
+
+    const open = (link) => {
+      active = link;
+      media.replaceChildren(getMedia(link));
+      site.textContent = link.dataset.ogSite || "";
+      title.textContent = link.dataset.ogTitle || link.textContent.trim();
+      card.classList.add("is-open");
+    };
+
+    const close = (link) => {
+      if (active !== link) return;
+      active = null;
+      card.classList.remove("is-open");
+    };
+
+    previewLinks.forEach((link) => {
+      link.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch" || !canHover.matches) return;
+        open(link);
+        moveTo(e.clientX, e.clientY, true);
+      });
+      link.addEventListener("pointermove", (e) => {
+        if (active === link) moveTo(e.clientX, e.clientY, false);
+      });
+      link.addEventListener("pointerleave", () => close(link));
+      link.addEventListener("focus", () => {
+        if (!link.matches(":focus-visible")) return;
+        open(link);
+        const box = link.getBoundingClientRect();
+        moveTo(box.left, box.bottom - 8, true);
+      });
+      link.addEventListener("blur", () => close(link));
+    });
+
+    window.addEventListener("scroll", () => active && close(active), { passive: true });
+
+    // Warm the images once the page is idle so the first hover is instant.
+    const warm = () => previewLinks.forEach(getMedia);
+    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 });
+    else setTimeout(warm, 1500);
+  }
+
+  // ---------- experience detail panel ----------
+
+  const detail = document.querySelector(".detail");
+  if (detail && detail.showModal) {
+    const detailTitle = detail.querySelector("#detail-title");
+    const detailBody = detail.querySelector(".detail-body");
+    document.querySelectorAll(".exp-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        detailTitle.textContent = item.dataset.org;
+        detailBody.replaceChildren(item.nextElementSibling.content.cloneNode(true));
+        detail.showModal();
+      });
+    });
+    detail.querySelector(".detail-close").addEventListener("click", () => detail.close());
+    // a click on the darkened backdrop closes the panel
+    detail.addEventListener("click", (e) => {
+      if (e.target === detail) {
+        const r = detail.getBoundingClientRect();
+        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (!inside) detail.close();
+      }
+    });
+  }
+
+  // ---------- name rise ----------
+
+  const riseName = () => {
+    if (!root.classList.contains("name-hidden")) return;
+    root.classList.add("name-in");
+    requestAnimationFrame(() => root.classList.remove("name-hidden"));
+  };
+
+  const afterReveal = () => {
+    riseName();
+    setTimeout(startRotation, 1400);
+  };
+
+  // ---------- keypoint intro ----------
+
+  const loader = document.querySelector(".loader");
+
+  if (!loader || !root.classList.contains("is-loading") || !cardFigure) {
+    root.classList.remove("is-loading");
+    if (loader) loader.remove();
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    Promise.race([fonts, wait(700)]).then(afterReveal);
+    return;
+  }
+
+  const loaderFigure = loader.querySelector(".figure");
+  const dots = [...loaderFigure.querySelectorAll("circle")];
+  let skipped = false;
+  const skip = () => {
+    skipped = true;
+  };
+  window.addEventListener("pointerdown", skip, { once: true });
+  window.addEventListener("keydown", skip, { once: true });
+
+  const step = (ms) => wait(skipped ? 0 : ms);
+
+  const pageLoaded = new Promise((resolve) => {
+    if (document.readyState === "complete") resolve();
+    else window.addEventListener("load", resolve, { once: true });
+  });
+  const fontsLoaded = document.fonts ? document.fonts.ready : Promise.resolve();
+  // The last three dots wait for the page to finish loading (4s at most).
+  const ready = Promise.race([Promise.all([pageLoaded, fontsLoaded]), wait(4000)]);
+
+  const done = () => {
+    root.classList.remove("is-loading");
+    loader.remove();
+    try {
+      sessionStorage.setItem("fz-intro", "1");
+    } catch (e) {}
+  };
+
+  const fly = async () => {
+    const box = cardFigure.getBoundingClientRect();
+    const scale = Math.min(box.width / 100, box.height / 150);
+    const w = 100 * scale;
+    const h = 150 * scale;
+    const x = box.left + (box.width - w) / 2;
+    const y = box.top + (box.height - h) / 2;
+    const from = loaderFigure.getBoundingClientRect();
+    const inView = y >= 0 && y + h <= window.innerHeight;
+
+    afterReveal();
+
+    if (skipped || !inView || !loaderFigure.animate) {
+      if (loader.animate) {
+        await loader.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: skipped ? 150 : 320,
+          easing: "ease-out",
+          fill: "forwards",
+        }).finished;
+      }
+      return;
+    }
+
+    loaderFigure.style.transformOrigin = "0 0";
+    const travel = loaderFigure.animate(
+      [
+        { transform: "none", color: "#0f2a1d" },
+        {
+          transform: `translate(${x - from.left}px, ${y - from.top}px) scale(${w / from.width})`,
+          color: "#c3f26b",
+        },
+      ],
+      { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.1, 1)", fill: "forwards" }
+    );
+    const reveal = loader.animate(
+      [{ backgroundColor: "rgba(255, 255, 255, 1)" }, { backgroundColor: "rgba(255, 255, 255, 0)" }],
+      { duration: 380, delay: 60, easing: "ease-out", fill: "forwards" }
+    );
+    await Promise.all([travel.finished, reveal.finished]);
+  };
+
+  (async () => {
+    for (let i = 0; i < dots.length; i++) {
+      if (i === dots.length - 3) await ready;
+      if (skipped) break;
+      dots[i].classList.add("on");
+      await step(28);
+    }
+    if (!skipped) {
+      loaderFigure.classList.add("drawn");
+      await step(300);
+    }
+    await fly();
+    done();
+  })();
+})();
