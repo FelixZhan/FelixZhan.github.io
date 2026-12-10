@@ -23,7 +23,7 @@
     <meta name="theme-color" content="#ffffff" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5a3a'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23d85a4a'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5a3a'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23a9d18e'/%3E%3C/svg%3E"
     />
     <link
       rel="preload"
@@ -32,19 +32,6 @@
       type="font/woff2"
       crossorigin
     />
-    <!-- Adobe Fonts web project: Sloop Script Pro for the "hello, i'm" line -->
-    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
-    <!-- loaded without holding up the page; the hello line shows in the
-         self-hosted Sacramento until it arrives -->
-    <link
-      rel="stylesheet"
-      href="https://use.typekit.net/vtw3mip.css"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript
-      ><link rel="stylesheet" href="https://use.typekit.net/vtw3mip.css"
-    /></noscript>
     <link rel="stylesheet" href="bento.css" />
     <script>
       // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
@@ -111,10 +98,17 @@
 
     <main class="page">
       <h1 class="name">
-        <span class="hello">Hello, I'm</span>
         <span class="rise"><span>Felix</span></span>
         <span class="rise"><span>Zhan</span></span>
       </h1>
+
+      <!-- phones only: a short section menu between two rules (hidden on wider screens) -->
+      <nav class="m-nav" aria-label="Sections">
+        <a href="#research">Research interests</a>
+        <a href="#honors">Honors</a>
+        <a href="#experience">Experience</a>
+        <a href="#life">Outside the lab</a>
+      </nav>
 
       <div class="bento">
         <div class="col-left">
@@ -252,7 +246,26 @@
               </p>
             </div>
           </section>
-          <section class="honors ruled" aria-labelledby="honors-title">
+          <!-- phones only: accordion header for the honors part -->
+          <button
+            class="acc-head acc-honors"
+            id="honors"
+            type="button"
+            aria-expanded="true"
+            aria-controls="honors-panel"
+          >
+            <span>Impact and honors</span>
+            <svg class="acc-mark" viewBox="0 0 26 26" aria-hidden="true">
+              <circle cx="13" cy="13" r="12.25" />
+              <path class="acc-v" d="M13 7.5v11" />
+              <path d="M7.5 13h11" />
+            </svg>
+          </button>
+          <section
+            class="honors ruled acc-part"
+            id="honors-panel"
+            aria-labelledby="honors-title"
+          >
             <h2 id="honors-title" class="title">
               18 publications, 350+ citations
             </h2>
@@ -309,7 +322,26 @@
               </li>
             </ul>
           </section>
-          <section class="exp ruled" aria-labelledby="exp-title">
+          <!-- phones only: accordion header for experience and publications -->
+          <button
+            class="acc-head acc-work"
+            id="experience"
+            type="button"
+            aria-expanded="true"
+            aria-controls="exp-panel pubs-panel"
+          >
+            <span>Experience and publications</span>
+            <svg class="acc-mark" viewBox="0 0 26 26" aria-hidden="true">
+              <circle cx="13" cy="13" r="12.25" />
+              <path class="acc-v" d="M13 7.5v11" />
+              <path d="M7.5 13h11" />
+            </svg>
+          </button>
+          <section
+            class="exp ruled acc-part"
+            id="exp-panel"
+            aria-labelledby="exp-title"
+          >
             <h2 id="exp-title" class="title">Experience</h2>
             <div class="stage">
               <ol
@@ -460,7 +492,7 @@
           </section>
         </div>
 
-        <div class="col-right">
+        <div class="col-right" id="research">
           <article
             class="area hai slot-feat on-dark"
             id="area-hai"
@@ -735,7 +767,11 @@
           </article>
         </div>
 
-        <section class="pubs ruled" aria-labelledby="pubs-title">
+        <section
+          class="pubs ruled acc-part"
+          id="pubs-panel"
+          aria-labelledby="pubs-title"
+        >
           <h2 id="pubs-title" class="title">Selected papers</h2>
           <ul class="pub-list">
             <li>
@@ -813,7 +849,7 @@
           </ul>
         </section>
 
-        <section class="life ruled" aria-labelledby="life-title">
+        <section class="life ruled" id="life" aria-labelledby="life-title">
           <h2 id="life-title" class="title">Outside the lab</h2>
           <div class="entries">
             <article class="entry">
@@ -903,6 +939,13 @@
         <a href="https://barbianaliu.com">Barbiana Liu</a> and
         <a href="https://bentolio.vercel.app">Abdul Rauf</a>.
       </p>
+
+      <!-- phones only: back to the top -->
+      <button class="to-top" type="button" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 19V5M6 11l6-6 6 6" />
+        </svg>
+      </button>
     </main>
     <dialog class="detail" aria-labelledby="detail-title">
       <div class="detail-top">

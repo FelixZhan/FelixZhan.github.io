@@ -1,5 +1,5 @@
 /* Felix Zhan: bento homepage
-   Palette: forest floor. White page, deep forest greens, sage marks and one rose-coral signature.
+   Palette: forest floor. White page, deep forest greens, sage marks.
    Type: Inter Tight (stand-in for Helvetica Now). If you license Helvetica Now
    later, swap the @font-face below and re-measure --name-k so the name still
    runs edge to edge. */
@@ -12,16 +12,6 @@
   font-display: swap;
 }
 
-/* Sacramento (OFL, fonts/sacramento-LICENSE.txt): one thin, looping
-   hand-written line over the name */
-@font-face {
-  font-family: "Sacramento";
-  src: url("fonts/sacramento-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --paper: #ffffff; /* page, 60%. For light gray instead, use #f2f4f2 */
   --mist: #f2f4f2; /* light gray surfaces: the photo frame, image placeholders */
@@ -29,20 +19,13 @@
   --forest: #1e5a3a; /* the name, AI safety card, secondary text */
   --moss: #4a7a3f; /* machine learning for health card */
   --fern: #7fa866; /* keypoint bones, the contact dot, list markers */
-  /* Two colours, two jobs.
-     Sage is the interface accent: everything you can click or that shows
-     state (dots, rings, the + markers, hover, focus). It comes from the
-     greens, so those marks feel part of the page. Deep sage sits on the white
-     page, light sage on the dark cards, soft sage for big fills (link
-     highlighter, selection).
-     Rose-coral is the signature: it appears only in the hand-written hello line
-     (and the browser-tab icon), like ink. Keep it out of the interface so the
-     two never compete. */
+  /* Sage is the accent: everything you can click or that shows state (dots,
+     rings, the + markers, hover, focus). It comes from the greens, so those
+     marks feel part of the page. Deep sage sits on the white page, light sage
+     on the dark cards, soft sage for big fills (link highlighter, selection). */
   --accent: #4a7a3f;
   --accent-light: #a9d18e;
   --accent-soft: #e3efd9;
-  /* rose-coral: warm, and leaning toward green's true complement (raspberry) */
-  --script: #d85a4a;
   --rule: #dde3dd; /* list hairlines */
   --ash: #6a716c; /* credits */
 
@@ -149,48 +132,8 @@ button {
   letter-spacing: -0.045em;
   text-transform: uppercase;
   white-space: nowrap;
-  /* room above for the hello, which sits higher than the letters */
-  margin: max(0.04em, 0.9rem) 0 0 calc(var(--name-lsb) * -1);
+  margin: 0.04em 0 0 calc(var(--name-lsb) * -1);
   padding-bottom: calc(var(--gap) * 2.4);
-}
-
-.name {
-  position: relative;
-}
-
-/* "hello, i'm" written across the top of FELIX, slightly over the letters */
-.hello {
-  position: absolute;
-  z-index: 1;
-  /* starts a little before the F */
-  left: -0.093em;
-  top: 0.06em;
-  /* Sloop Script Pro comes from the Adobe Fonts project linked in index.html;
-     Sacramento (self-hosted) stands in if Adobe Fonts doesn't load */
-  font-family: "sloop-script-pro", "Sacramento", cursive;
-  font-weight: 400;
-  font-synthesis: none;
-  font-size: max(0.38em, 2.2rem);
-  line-height: 1;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-  color: var(--script);
-  /* a small soft shadow lifts the line off the letters it crosses */
-  text-shadow: 0 3px 6px rgba(15, 42, 29, 0.38);
-  rotate: -20deg;
-  pointer-events: none;
-}
-
-/* the hello writes itself on first, from left to right; the name rises
-   into place as it finishes (delays on .rise below) */
-.name-hidden .hello {
-  clip-path: inset(-20% 100% -20% 0);
-}
-
-.name-in .hello {
-  transition: clip-path 900ms cubic-bezier(0.45, 0, 0.25, 1);
-  clip-path: inset(-20% -5% -20% 0);
 }
 
 /* Each word sits in a mask and rises into place. */
@@ -211,11 +154,11 @@ button {
 }
 
 .name-in .rise > span {
-  transition: transform 1000ms var(--rise) 700ms;
+  transition: transform 1000ms var(--rise);
 }
 
 .name-in .rise + .rise > span {
-  transition-delay: 790ms;
+  transition-delay: 90ms;
 }
 
 /* ---------- bento grid ---------- */
@@ -1483,5 +1426,315 @@ html:has(.detail[open]) {
 @media (max-width: 700px) {
   .motion-ok .rot-dots {
     display: none;
+  }
+}
+
+/* ===================================================================
+   Phones (700px and narrower) only. Nothing below changes wider screens:
+   the menu, accordion headers, card dots and back-to-top button are hidden
+   there, and every layout change sits inside the media query.
+   =================================================================== */
+
+.m-nav,
+.acc-head,
+.deck-dots,
+.to-top {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  /* ---- section menu: under the name, between its own rule and the intro's ---- */
+  .name {
+    padding-bottom: calc(var(--gap) * 1.6);
+  }
+
+  .m-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    border-top: 1.5px solid var(--pine);
+    margin-bottom: var(--gap);
+    font-size: clamp(0.8125rem, 3.7vw, 0.9375rem);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  .m-nav a {
+    display: block;
+    /* a little side padding so the tap flash has room to show */
+    padding: 12px 4px;
+    margin: 0 -4px;
+    border-radius: 6px;
+    color: var(--forest);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* phones keep :hover stuck after a tap; the flash is the feedback instead */
+  .m-nav a:hover {
+    background: none;
+    box-shadow: none;
+    color: var(--forest);
+  }
+
+  /* ---- page order ---- */
+  .bento {
+    grid-template-areas:
+      "intro"
+      "research"
+      "deckdots"
+      "acc1"
+      "honors"
+      "acc2"
+      "exp"
+      "pubs"
+      "life";
+  }
+
+  /* ---- research cards: a row you swipe through, one card at a time ---- */
+  .col-right {
+    grid-area: research;
+    position: relative;
+    display: flex;
+    /* closed cards share one height, like a neat stack; an open card is
+       allowed to run long without stretching the others */
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad);
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: var(--pad);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .col-right::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* each card leaves a sliver of the next one showing, so the row reads as
+     something to swipe */
+  .col-right > .area {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    min-height: 0;
+  }
+
+  .area:not(.slot-feat):hover,
+  .area.is-hinted:not(.slot-feat) {
+    translate: none;
+    box-shadow: none;
+  }
+
+  .area.is-hinted {
+    outline: none;
+  }
+
+  /* every card starts short; its + opens the long text in place, and only
+     one card is open at a time */
+  .slot-feat .short-only {
+    display: block;
+  }
+
+  .slot-feat .feature-only {
+    display: none;
+  }
+
+  .area.m-open .short-only {
+    display: none;
+  }
+
+  .area.m-open .feature-only {
+    display: block;
+  }
+
+  .slot-feat .area-toggle {
+    cursor: pointer;
+  }
+
+  .slot-feat .area-toggle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  /* an open card lets its links and the dancer take taps */
+  .area.m-open .area-toggle::after {
+    content: none;
+  }
+
+  .slot-feat .area-toggle::before {
+    width: 26px;
+    height: 26px;
+    box-shadow: none;
+    top: 16px;
+    right: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='none' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%23a9d18e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+
+  .area.m-open .area-toggle::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='%23a9d18e' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M7.5 13h11' stroke='%230f2a1d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  }
+
+  .col-right:has(.m-open) {
+    align-items: flex-start;
+  }
+
+  /* dots under the row: which card is showing */
+  .deck-dots {
+    grid-area: deckdots;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    margin-top: -4px;
+  }
+
+  .deck-dot {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+  }
+
+  .deck-dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.2px var(--fern);
+    transition: background 200ms, box-shadow 200ms;
+  }
+
+  .deck-dot.is-on::before {
+    background: var(--forest);
+    box-shadow: inset 0 0 0 1.2px var(--forest), 0 0 0 2px var(--accent-soft);
+  }
+
+  /* ---- accordion: Impact and honors / Experience and publications ---- */
+  .acc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 14px 2px;
+    border-top: 1.5px solid var(--pine);
+    text-align: left;
+    font-size: clamp(1.45rem, 6.4vw, 1.75rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--pine);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .acc-honors {
+    grid-area: acc1;
+  }
+
+  .acc-work {
+    grid-area: acc2;
+  }
+
+  .acc-mark {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    overflow: visible;
+  }
+
+  .acc-mark circle {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  .acc-mark path {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .acc-mark .acc-v {
+    transform-origin: 13px 13px;
+    transition: transform 260ms var(--move);
+  }
+
+  .acc-head[aria-expanded="true"] .acc-v {
+    transform: scaleY(0);
+  }
+
+  .acc-part.is-collapsed {
+    display: none;
+  }
+
+  /* inside the accordion the header carries the rule; sub-headings step down */
+  .honors.acc-part,
+  .exp.acc-part {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .pubs.acc-part {
+    border-top: 1px solid var(--rule);
+  }
+
+  .acc-part > .title {
+    font-size: 1.3rem;
+  }
+
+  .honors.acc-part {
+    grid-area: honors;
+  }
+
+  /* ---- back to the top ---- */
+  .to-top {
+    position: fixed;
+    z-index: 20;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--pine);
+    color: var(--paper);
+    box-shadow: 0 6px 18px rgba(15, 42, 29, 0.28);
+    opacity: 0;
+    translate: 0 10px;
+    pointer-events: none;
+    transition: opacity 220ms var(--move), translate 220ms var(--move);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .to-top.is-shown {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  .to-top svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .to-top,
+    .acc-mark .acc-v,
+    .deck-dot::before {
+      transition: none;
+    }
   }
 }

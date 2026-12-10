@@ -194,6 +194,114 @@
     });
   });
 
+  // ---------- phones: eased scrolling ----------
+
+  const phone = window.matchMedia("(max-width: 700px)");
+
+  // slow start, quick middle, slow finish
+  const glideEase = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let glideFrame = 0;
+  const stopGlide = () => cancelAnimationFrame(glideFrame);
+  const glideTo = (y) => {
+    stopGlide();
+    const start = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const end = Math.max(0, Math.min(max, y));
+    const dist = end - start;
+    if (reduceMotion.matches || Math.abs(dist) < 2) {
+      window.scrollTo(0, end);
+      return;
+    }
+    const duration = Math.min(1100, Math.max(480, 320 + Math.abs(dist) * 0.32));
+    const t0 = performance.now();
+    // a finger or wheel on the page takes over at once
+    window.addEventListener("touchstart", stopGlide, { once: true, passive: true });
+    window.addEventListener("wheel", stopGlide, { once: true, passive: true });
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      window.scrollTo(0, start + dist * glideEase(t));
+      if (t < 1) glideFrame = requestAnimationFrame(step);
+    };
+    glideFrame = requestAnimationFrame(step);
+  };
+  const glideToEl = (el) =>
+    glideTo(el.getBoundingClientRect().top + window.scrollY - 12);
+
+  // ---------- phones: research cards as a swipeable row ----------
+
+  const deck = document.querySelector(".col-right");
+  const deckCards = deck ? [...deck.querySelectorAll(".area")] : [];
+  const deckDots = document.createElement("div");
+  deckDots.className = "deck-dots";
+  deckCards.forEach((card, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "deck-dot";
+    const name = card.querySelector(".area-toggle").textContent.trim();
+    dot.setAttribute("aria-label", `Show ${name}`);
+    dot.addEventListener("click", () => showCard(i));
+    deckDots.append(dot);
+  });
+  if (deck && deckCards.length > 1) deck.after(deckDots);
+
+  const deckStart = () => parseFloat(getComputedStyle(deck).paddingLeft) || 0;
+  function showCard(i) {
+    if (!deck || !deckCards[i]) return;
+    deck.scrollTo({
+      left: deckCards[i].offsetLeft - deckStart(),
+      behavior: reduceMotion.matches ? "auto" : "smooth",
+    });
+  }
+  const markDeck = () => {
+    if (!deck || !phone.matches) return;
+    const left = deck.scrollLeft;
+    let best = 0;
+    deckCards.forEach((card, i) => {
+      const d = Math.abs(card.offsetLeft - deckStart() - left);
+      const bestD = Math.abs(deckCards[best].offsetLeft - deckStart() - left);
+      if (d < bestD) best = i;
+    });
+    [...deckDots.children].forEach((dot, i) =>
+      dot.classList.toggle("is-on", i === best),
+    );
+  };
+  let deckFrame = 0;
+  if (deck)
+    deck.addEventListener(
+      "scroll",
+      () => {
+        if (!deckFrame)
+          deckFrame = requestAnimationFrame(() => {
+            deckFrame = 0;
+            markDeck();
+          });
+      },
+      { passive: true },
+    );
+
+  // On a phone every card starts short; its + opens it in place, one at a time.
+  const setPhoneOpen = (area) => {
+    Object.entries(cards).forEach(([a, card]) => {
+      const on = a === area;
+      card.classList.toggle("m-open", on);
+      card
+        .querySelector(".area-toggle")
+        .setAttribute("aria-expanded", String(on));
+    });
+  };
+  const syncCardsForScreen = () => {
+    if (phone.matches) {
+      const open = Object.keys(cards).find((a) =>
+        cards[a].classList.contains("m-open"),
+      );
+      setPhoneOpen(open);
+      markDeck();
+    } else {
+      applySlots();
+    }
+  };
+
   const applySlots = () => {
     Object.entries(slots).forEach(([slot, area]) => {
       const card = cards[area];
@@ -219,6 +327,13 @@
     showWord(words.findIndex((w) => w.dataset.area === area));
     // keep rotating, starting a fresh turn from the word just opened
     restartRotation();
+    if (phone.matches) {
+      // a word in the intro opens its card and brings the row into view
+      setPhoneOpen(area);
+      showCard(deckCards.indexOf(cards[area]));
+      if (deck) glideToEl(deck);
+      return;
+    }
     const from = Object.keys(slots).find((slot) => slots[slot] === area);
     if (!from || from === "feat") {
       bringIntoView(area);
@@ -238,8 +353,19 @@
   };
 
   document.querySelectorAll(".area-toggle").forEach((toggle) => {
-    toggle.addEventListener("click", () => feature(toggle.dataset.area));
+    toggle.addEventListener("click", () => {
+      if (!phone.matches) {
+        feature(toggle.dataset.area);
+        return;
+      }
+      const area = toggle.dataset.area;
+      const isOpen = cards[area].classList.contains("m-open");
+      setPhoneOpen(isOpen ? null : area);
+      if (!isOpen) showCard(deckCards.indexOf(cards[area]));
+    });
   });
+  syncCardsForScreen();
+  phone.addEventListener("change", syncCardsForScreen);
 
   // ---------- rotating word ----------
 
@@ -622,6 +748,115 @@
     focus();
   }
 
+  // ---------- phones: accordion (Impact and honors / Experience and publications) ----------
+
+  const accHeads = [...document.querySelectorAll(".acc-head")];
+  const setAcc = (head, open, animate) => {
+    const parts = head
+      .getAttribute("aria-controls")
+      .split(" ")
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    head.setAttribute("aria-expanded", String(open));
+    const move = animate && phone.matches && !reduceMotion.matches;
+    parts.forEach((part) => {
+      part.getAnimations().forEach((a) => a.cancel());
+      if (open) {
+        part.classList.remove("is-collapsed");
+        if (move) {
+          part.style.overflow = "hidden";
+          part
+            .animate(
+              [
+                { height: "0px", opacity: 0 },
+                { height: `${part.scrollHeight}px`, opacity: 1 },
+              ],
+              { duration: 420, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
+            )
+            .finished.then(() => (part.style.overflow = ""), () => {});
+        }
+      } else if (move) {
+        part.style.overflow = "hidden";
+        part
+          .animate(
+            [
+              { height: `${part.offsetHeight}px`, opacity: 1 },
+              { height: "0px", opacity: 0 },
+            ],
+            { duration: 320, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
+          )
+          .finished.then(
+            () => {
+              part.classList.add("is-collapsed");
+              part.style.overflow = "";
+            },
+            () => {},
+          );
+      } else {
+        part.classList.add("is-collapsed");
+      }
+    });
+    // the Experience list measures itself, so let it re-measure once shown
+    if (open) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  };
+  accHeads.forEach((head) => {
+    head.addEventListener("click", () =>
+      setAcc(head, head.getAttribute("aria-expanded") !== "true", true),
+    );
+    // closed to start; without JavaScript everything stays open
+    setAcc(head, false, false);
+  });
+
+  // ---------- phones: section menu and back-to-top ----------
+
+  // a tapped menu item darkens at once, then fades back
+  const flashLink = (link) => {
+    if (!link.animate) return;
+    link.getAnimations().forEach((a) => a.cancel());
+    const vars = getComputedStyle(document.documentElement);
+    const dark = vars.getPropertyValue("--pine").trim();
+    const wash = vars.getPropertyValue("--accent-soft").trim();
+    const rest = getComputedStyle(link).color;
+    link.animate(
+      [
+        { color: rest, backgroundColor: "rgba(0, 0, 0, 0)" },
+        { color: dark, backgroundColor: wash, offset: 0.12 },
+        { color: rest, backgroundColor: "rgba(0, 0, 0, 0)" },
+      ],
+      { duration: reduceMotion.matches ? 300 : 650, easing: "ease-out" },
+    );
+  };
+
+  document.querySelectorAll(".m-nav a").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      flashLink(link);
+      const target = document.querySelector(link.getAttribute("href"));
+      if (!target || !phone.matches) return;
+      e.preventDefault();
+      if (target.classList.contains("acc-head")) setAcc(target, true, true);
+      glideToEl(target);
+    });
+  });
+
+  const nav = document.querySelector(".m-nav");
+  const toTop = document.querySelector(".to-top");
+  if (toTop && nav) {
+    let topFrame = 0;
+    const showTop = () => {
+      topFrame = 0;
+      const past = nav.getBoundingClientRect().bottom < 0;
+      toTop.classList.toggle("is-shown", phone.matches && past);
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!topFrame) topFrame = requestAnimationFrame(showTop);
+      },
+      { passive: true },
+    );
+    toTop.addEventListener("click", () => glideTo(0));
+  }
+
   // ---------- name rise ----------
 
   const riseName = () => {
@@ -636,7 +871,7 @@
     setTimeout(() => {
       startRotation();
       if (started) tick();
-    }, 2000);
+    }, 1300);
   };
 
   // ---------- keypoint intro ----------
