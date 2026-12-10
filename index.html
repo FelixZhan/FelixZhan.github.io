@@ -34,7 +34,17 @@
     />
     <!-- Adobe Fonts web project: Sloop Script Pro for the "hello, i'm" line -->
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
-    <link rel="stylesheet" href="https://use.typekit.net/vtw3mip.css" />
+    <!-- loaded without holding up the page; the hello line shows in the
+         self-hosted Sacramento until it arrives -->
+    <link
+      rel="stylesheet"
+      href="https://use.typekit.net/vtw3mip.css"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript
+      ><link rel="stylesheet" href="https://use.typekit.net/vtw3mip.css"
+    /></noscript>
     <link rel="stylesheet" href="bento.css" />
     <script>
       // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
@@ -164,7 +174,7 @@
               <h3 class="sr-only">News</h3>
               <ul class="news">
                 <li>
-                  <span class="when">2026</span>
+                  <span class="when">Nov 2026</span>
                   <span
                     >Social media use and depression across 11 years of U.S.
                     adult data, out in
@@ -176,7 +186,7 @@
                   <span>Started my PhD in EECS at MIT!</span>
                 </li>
                 <li>
-                  <span class="when">2026</span>
+                  <span class="when">May 2026</span>
                   <span
                     >Awarded the NSERC Canada Graduate Research Scholarship,
                     with international tenure.</span
@@ -219,14 +229,22 @@
                   <circle cx="61" cy="118" r="2.4" />
                   <circle cx="39" cy="118" r="2.4" />
                 </svg>
-                <img
-                  src="images/felix.jpg"
-                  alt="Felix Zhan"
-                  width="800"
-                  height="1000"
-                  decoding="async"
-                  onerror="this.remove()"
-                />
+                <!-- WebP at two sizes (phones get the small one), JPEG as the fallback -->
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcset="images/felix-240.webp 240w, images/felix-451.webp 451w"
+                    sizes="(max-width: 700px) 100px, (max-width: 1114px) 156px, (max-width: 1685px) 14vw, 236px"
+                  />
+                  <img
+                    src="images/felix.jpg"
+                    alt="Felix Zhan"
+                    width="451"
+                    height="583"
+                    decoding="async"
+                    onerror="this.closest('picture').remove()"
+                  />
+                </picture>
               </div>
               <p class="contact-links">
                 <a href="mailto:fzhan@mit.edu">Say hello</a
@@ -596,13 +614,13 @@
               <li>
                 A drift-aware alignment framework for safer health AI defaults
                 <span class="where"
-                  >MIT, Laboratory for Financial Engineering</span
+                  >MIT, Laboratory for Financial Engineering, ongoing</span
                 >
               </li>
               <li>
                 Agentic language model control for dynamic UAS proximity
                 networks
-                <span class="where">Air Force Research Lab, 2026</span>
+                <span class="where">Air Force Research Lab, ongoing</span>
               </li>
             </ul>
             <ul
@@ -668,12 +686,12 @@
               <li>
                 Missingness-aware cross-cancer prognostic modeling in clinical
                 trials
-                <span class="where">MIT, with Andrew Lo</span>
+                <span class="where">MIT, with Andrew Lo, ongoing</span>
               </li>
               <li>
                 Risk factors that predict onset and persistence of atypical
                 anorexia nervosa
-                <span class="where">Stanford, with Eric Stice</span>
+                <span class="where">Stanford, with Eric Stice, ongoing</span>
               </li>
             </ul>
             <ul

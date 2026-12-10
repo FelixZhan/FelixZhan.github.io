@@ -456,12 +456,6 @@ button {
   margin-top: 2px;
 }
 
-/* papers follow the projects in the tall card, set apart by a heavier rule
-   and italic journal names */
-.papers li:first-child {
-  border-top-width: 2.5px;
-}
-
 /* research cards: the whole line under each project or paper is italic;
    in Selected papers only the journal name is */
 .where,
@@ -626,18 +620,6 @@ button {
   box-decoration-break: clone;
 }
 
-/* a dotted underline marks each word as something you can open */
-.rot-word {
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.16em;
-}
-
-.rot-word:hover {
-  text-decoration-style: solid;
-}
-
 .rot-word[data-area="safety"] {
   background: var(--forest);
   color: var(--paper);
@@ -667,6 +649,8 @@ button {
   width: var(--rot-w, auto);
   overflow-x: visible;
   overflow-y: clip;
+  /* older Safari has no overflow: clip; this hides the waiting words there too */
+  clip-path: inset(0 -100vw);
   padding: 0 0 0.12em;
   margin: 0 0 -0.12em;
   transition: width 450ms var(--rise);
@@ -686,6 +670,18 @@ button {
 
 .motion-ok .rot-word.is-current {
   transform: none;
+}
+
+/* on phones the slot holds the longest word's width (set in bento.js), so it
+   doesn't animate and the sentence stays put */
+@media (max-width: 700px) {
+  .motion-ok .rotator {
+    transition: none;
+  }
+
+  .statement {
+    text-wrap: wrap;
+  }
 }
 
 .portrait-col {
@@ -1453,5 +1449,13 @@ html:has(.detail[open]) {
 @media (prefers-reduced-motion: reduce) {
   .rot-dot {
     transition: none;
+  }
+}
+
+/* on phones the dots are too small to tap with a finger, and they would float
+   apart from short words in the fixed-width slot */
+@media (max-width: 700px) {
+  .motion-ok .rot-dots {
+    display: none;
   }
 }

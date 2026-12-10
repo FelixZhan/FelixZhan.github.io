@@ -225,8 +225,9 @@
   };
 
   const feature = (area) => {
-    stopRotation();
     showWord(words.findIndex((w) => w.dataset.area === area));
+    // keep rotating, starting a fresh turn from the word just opened
+    restartRotation();
     const from = Object.keys(slots).find((slot) => slots[slot] === area);
     if (!from || from === "feat") {
       bringIntoView(area);
@@ -258,15 +259,19 @@
     words.findIndex((w) => w.classList.contains("is-current")),
   );
   let timer = 0;
-  let ticks = 0;
   let paused = false;
-  let stopped = false;
   const rotating = () => root.classList.contains("motion-ok");
 
   // The slot is as wide as the word showing, so it reads in line with "working on".
+  // On phones the slot keeps the width of the longest word, so the line never
+  // reflows or wraps as the words change.
+  const narrow = window.matchMedia("(max-width: 700px)");
   const sizeRotator = () => {
     if (!rotator || !rotating()) return;
-    rotator.style.setProperty("--rot-w", `${words[currentWord].offsetWidth}px`);
+    const w = narrow.matches
+      ? Math.max(...words.map((word) => word.offsetWidth))
+      : words[currentWord].offsetWidth;
+    rotator.style.setProperty("--rot-w", `${w}px`);
   };
   if (document.fonts) document.fonts.ready.then(sizeRotator);
   window.addEventListener("resize", sizeRotator);
@@ -304,25 +309,24 @@
     sizeRotator();
   }
 
-  function stopRotation() {
-    stopped = true;
-    clearInterval(timer);
-  }
-
+  // The words keep taking turns for as long as the page is open. They only
+  // pause while a mouse rests on them or the keyboard is on them.
   const tick = () => {
-    if (paused || stopped) return;
-    const next = (currentWord + 1) % words.length;
-    showWord(next);
-    ticks += 1;
-    // Two full rounds, then rest on whichever area is in the tall card.
-    if (ticks >= words.length * 2 && words[next].dataset.area === slots.feat)
-      stopRotation();
+    if (paused || document.hidden) return;
+    showWord((currentWord + 1) % words.length);
   };
 
+  let started = false;
   const startRotation = () => {
-    if (!rotating() || words.length < 2 || stopped) return;
+    if (!rotating() || words.length < 2) return;
+    started = true;
+    clearInterval(timer);
     timer = setInterval(tick, 2600);
   };
+
+  function restartRotation() {
+    if (started) startRotation();
+  }
 
   // Three small dots after the rotating word, one per area, like the
   // Experience timeline: the area showing is filled. Clicking one opens it.
@@ -359,9 +363,14 @@
       word.addEventListener("blur", off);
       word.addEventListener("click", off);
     });
-    rotator.addEventListener("pointerenter", () => (paused = true));
+    // A tap leaves focus on the word, so only a mouse or the keyboard pauses it.
+    rotator.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") paused = true;
+    });
     rotator.addEventListener("pointerleave", () => (paused = false));
-    rotator.addEventListener("focusin", () => (paused = true));
+    rotator.addEventListener("focusin", (e) => {
+      if (e.target.matches(":focus-visible")) paused = true;
+    });
     rotator.addEventListener("focusout", () => (paused = false));
     syncWords();
   }
@@ -498,10 +507,13 @@
     });
 
     // Warm the images once the page is idle so the first hover is instant.
+    // Phones can't hover, so they never download the preview images.
     const warm = () => previewLinks.forEach(getMedia);
-    if ("requestIdleCallback" in window)
-      requestIdleCallback(warm, { timeout: 3000 });
-    else setTimeout(warm, 1500);
+    if (canHover.matches) {
+      if ("requestIdleCallback" in window)
+        requestIdleCallback(warm, { timeout: 3000 });
+      else setTimeout(warm, 1500);
+    }
   }
 
   // ---------- experience detail panel ----------
@@ -657,10 +669,11 @@
     else window.addEventListener("load", resolve, { once: true });
   });
   const fontsLoaded = document.fonts ? document.fonts.ready : Promise.resolve();
-  // The last three dots wait for the page to finish loading (4s at most).
+  // The last three dots wait for the page to finish loading (1.6s at most,
+  // so a slow phone connection never holds the intro).
   const ready = Promise.race([
     Promise.all([pageLoaded, fontsLoaded]),
-    wait(4000),
+    wait(1600),
   ]);
 
   const done = () => {
