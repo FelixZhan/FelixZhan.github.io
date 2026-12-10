@@ -198,9 +198,10 @@
 
   const phone = window.matchMedia("(max-width: 700px)");
 
-  // slow start, quick middle, slow finish
+  // a long, gentle start, a quick middle and a long, gentle landing
+  // (quintic ease-in-out, so both ends are clearly slow)
   const glideEase = (t) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2;
   let glideFrame = 0;
   const stopGlide = () => cancelAnimationFrame(glideFrame);
   const glideTo = (y) => {
@@ -213,7 +214,7 @@
       window.scrollTo(0, end);
       return;
     }
-    const duration = Math.min(1100, Math.max(480, 320 + Math.abs(dist) * 0.32));
+    const duration = Math.min(1600, Math.max(800, 600 + Math.abs(dist) * 0.4));
     const t0 = performance.now();
     // a finger or wheel on the page takes over at once
     window.addEventListener("touchstart", stopGlide, { once: true, passive: true });
@@ -245,28 +246,68 @@
   });
   if (deck && deckCards.length > 1) deck.after(deckDots);
 
-  const deckStart = () => parseFloat(getComputedStyle(deck).paddingLeft) || 0;
+  // where the row must scroll to put a card in the centre
+  const centreLeft = (card) =>
+    card.offsetLeft - (deck.clientWidth - card.offsetWidth) / 2;
+  let deckTarget = -1;
   function showCard(i) {
     if (!deck || !deckCards[i]) return;
+    const goal = centreLeft(deckCards[i]);
+    // only mark a glide if the row actually has somewhere to go
+    if (Math.abs(deck.scrollLeft - goal) > 2) {
+      deckTarget = i;
+      clearTimeout(showCard.t);
+      showCard.t = setTimeout(() => (deckTarget = -1), 1200);
+    }
     deck.scrollTo({
-      left: deckCards[i].offsetLeft - deckStart(),
+      left: goal,
       behavior: reduceMotion.matches ? "auto" : "smooth",
     });
   }
+  let centred = 0;
   const markDeck = () => {
-    if (!deck || !phone.matches) return;
-    const left = deck.scrollLeft;
+    if (!deck) return;
+    if (!phone.matches) {
+      deckCards.forEach((card) => (card.style.transform = ""));
+      return;
+    }
+    const mid = deck.scrollLeft + deck.clientWidth / 2;
     let best = 0;
+    let bestD = Infinity;
     deckCards.forEach((card, i) => {
-      const d = Math.abs(card.offsetLeft - deckStart() - left);
-      const bestD = Math.abs(deckCards[best].offsetLeft - deckStart() - left);
-      if (d < bestD) best = i;
+      const d = card.offsetLeft + card.offsetWidth / 2 - mid;
+      // full size in the centre, easing down to 92% one card away
+      const away = Math.min(1, Math.abs(d) / card.offsetWidth);
+      card.style.transform = reduceMotion.matches
+        ? ""
+        : `scale(${(1 - 0.08 * away).toFixed(4)})`;
+      if (Math.abs(d) < bestD) {
+        bestD = Math.abs(d);
+        best = i;
+      }
     });
     [...deckDots.children].forEach((dot, i) =>
       dot.classList.toggle("is-on", i === best),
     );
+    // a glide we started passes other cards on its way; ignore them
+    if (deckTarget !== -1) {
+      if (best === deckTarget) deckTarget = -1;
+      else return;
+    }
+    // an open card closes once another card has taken the centre
+    if (best !== centred) {
+      centred = best;
+      const open = deckCards.find((c) => c.classList.contains("m-open"));
+      if (open && open !== deckCards[best]) setPhoneOpen(null);
+    }
   };
   let deckFrame = 0;
+  window.addEventListener("resize", () => markDeck());
+  // a finger on the row means the visitor is steering, not our glide
+  if (deck)
+    deck.addEventListener("touchstart", () => (deckTarget = -1), {
+      passive: true,
+    });
   if (deck)
     deck.addEventListener(
       "scroll",
@@ -281,13 +322,77 @@
     );
 
   // On a phone every card starts short; its + opens it in place, one at a time.
-  const setPhoneOpen = (area) => {
+  // the + / − marker turns a quarter as it changes (every screen size)
+  const turnMarker = (card) => {
+    card.classList.remove("is-turning");
+    void card.offsetWidth;
+    card.classList.add("is-turning");
+    clearTimeout(card.turnT);
+    card.turnT = setTimeout(() => card.classList.remove("is-turning"), 400);
+  };
+
+  // On a phone every card starts short; its + opens it in place, one at a
+  // time. Opening and closing glide the card's height and fade the new text
+  // in, so the change feels like the card unfolding rather than jumping.
+  const UNFOLD = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const setPhoneOpen = (area, animate = true) => {
+    const list = Object.values(cards);
+    const move = animate && phone.matches && !reduceMotion.matches;
+    const before = new Map(list.map((c) => [c, c.offsetHeight]));
+    const changed = [];
     Object.entries(cards).forEach(([a, card]) => {
       const on = a === area;
+      if (card.classList.contains("m-open") !== on) changed.push(card);
       card.classList.toggle("m-open", on);
       card
         .querySelector(".area-toggle")
         .setAttribute("aria-expanded", String(on));
+    });
+    changed.forEach(turnMarker);
+    if (!move) return;
+    // Measure every card's new height before animating any of them: cards in
+    // the row stretch to match each other, so an animation started on one card
+    // would change what the next card measures.
+    list.forEach((card) =>
+      card.getAnimations().forEach((a) => a.id === "unfold" && a.cancel()),
+    );
+    const after = new Map(list.map((c) => [c, c.offsetHeight]));
+    // one shared duration, so the cards move as one and finish together
+    const opening = area != null;
+    const duration = opening ? 560 : 440;
+    list.forEach((card) => {
+      const from = before.get(card);
+      const to = after.get(card);
+      if (Math.abs(from - to) < 2) return;
+      card.style.overflow = "hidden";
+      const anim = card.animate(
+        [{ height: `${from}px` }, { height: `${to}px` }],
+        { duration, easing: UNFOLD },
+      );
+      anim.id = "unfold";
+      anim.finished.then(
+        () => (card.style.overflow = ""),
+        () => {},
+      );
+    });
+    // the text that just appeared settles in, a beat after the card moves
+    changed.forEach((card) => {
+      [...card.children]
+        .filter((el) => !el.matches("h2") && el.offsetParent !== null)
+        .forEach((el, i) =>
+          el.animate(
+            [
+              { opacity: 0, transform: "translateY(8px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            {
+              duration: 420,
+              delay: 90 + i * 60,
+              easing: "cubic-bezier(0.25, 1, 0.5, 1)",
+              fill: "backwards",
+            },
+          ),
+        );
     });
   };
   const syncCardsForScreen = () => {
@@ -295,7 +400,7 @@
       const open = Object.keys(cards).find((a) =>
         cards[a].classList.contains("m-open"),
       );
-      setPhoneOpen(open);
+      setPhoneOpen(open, false);
       markDeck();
     } else {
       applySlots();
@@ -307,9 +412,13 @@
       const card = cards[area];
       card.classList.remove("slot-feat", "slot-side1", "slot-side2");
       card.classList.add(`slot-${slot}`);
+      if (slot !== "feat") card.classList.remove("is-shut");
       card
         .querySelector(".area-toggle")
-        .setAttribute("aria-expanded", String(slot === "feat"));
+        .setAttribute(
+          "aria-expanded",
+          String(slot === "feat" && !card.classList.contains("is-shut")),
+        );
     });
   };
 
@@ -321,6 +430,17 @@
         block: "start",
       });
     }
+  };
+
+  // the card in the tall slot can fold back to its short note (− / +)
+  const setShut = (area, shut) => {
+    const card = cards[area];
+    if (card.classList.contains("is-shut") === shut) return;
+    card.classList.toggle("is-shut", shut);
+    card
+      .querySelector(".area-toggle")
+      .setAttribute("aria-expanded", String(!shut));
+    turnMarker(card);
   };
 
   const feature = (area) => {
@@ -336,9 +456,11 @@
     }
     const from = Object.keys(slots).find((slot) => slots[slot] === area);
     if (!from || from === "feat") {
+      setShut(area, false);
       bringIntoView(area);
       return;
     }
+    turnMarker(cards[area]);
     slots[from] = slots.feat;
     slots.feat = area;
 
@@ -355,7 +477,13 @@
   document.querySelectorAll(".area-toggle").forEach((toggle) => {
     toggle.addEventListener("click", () => {
       if (!phone.matches) {
-        feature(toggle.dataset.area);
+        const area = toggle.dataset.area;
+        // the tall card's − folds it to its short note; its + unfolds it
+        if (slots.feat === area) {
+          setShut(area, !cards[area].classList.contains("is-shut"));
+          return;
+        }
+        feature(area);
         return;
       }
       const area = toggle.dataset.area;
@@ -412,7 +540,7 @@
     if (rotating() && !reduceMotion.matches && into.animate) {
       const timing = { duration: 550, easing: RISE };
       out.animate(
-        [{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }],
+        [{ transform: "translateY(0)" }, { transform: "translateY(-140%)" }],
         timing,
       );
       into.animate(
@@ -751,6 +879,24 @@
   // ---------- phones: accordion (Impact and honors / Experience and publications) ----------
 
   const accHeads = [...document.querySelectorAll(".acc-head")];
+  // The parts open and close by easing their whole box, padding included,
+  // so nothing jumps at the start or the end of the motion.
+  const FOLD = "cubic-bezier(0.65, 0, 0.35, 1)";
+  const boxOf = (el) => {
+    const cs = getComputedStyle(el);
+    return {
+      height: cs.height,
+      paddingTop: cs.paddingTop,
+      paddingBottom: cs.paddingBottom,
+      borderTopWidth: cs.borderTopWidth,
+    };
+  };
+  const shut = {
+    height: "0px",
+    paddingTop: "0px",
+    paddingBottom: "0px",
+    borderTopWidth: "0px",
+  };
   const setAcc = (head, open, animate) => {
     const parts = head
       .getAttribute("aria-controls")
@@ -760,44 +906,53 @@
     head.setAttribute("aria-expanded", String(open));
     const move = animate && phone.matches && !reduceMotion.matches;
     parts.forEach((part) => {
-      part.getAnimations().forEach((a) => a.cancel());
+      // a click mid-motion starts from where the part is right now
+      const running = part.getAnimations().filter((a) => a.id === "fold");
+      const from = running.length ? boxOf(part) : null;
+      running.forEach((a) => a.cancel());
       if (open) {
         part.classList.remove("is-collapsed");
-        if (move) {
-          part.style.overflow = "hidden";
-          part
-            .animate(
-              [
-                { height: "0px", opacity: 0 },
-                { height: `${part.scrollHeight}px`, opacity: 1 },
-              ],
-              { duration: 420, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
-            )
-            .finished.then(() => (part.style.overflow = ""), () => {});
-        }
-      } else if (move) {
+        if (!move) return;
+        const full = boxOf(part);
         part.style.overflow = "hidden";
-        part
-          .animate(
-            [
-              { height: `${part.offsetHeight}px`, opacity: 1 },
-              { height: "0px", opacity: 0 },
-            ],
-            { duration: 320, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
-          )
-          .finished.then(
-            () => {
-              part.classList.add("is-collapsed");
-              part.style.overflow = "";
-            },
-            () => {},
-          );
+        const anim = part.animate(
+          [
+            { ...(from || shut), opacity: from ? 1 : 0 },
+            { ...full, opacity: 1 },
+          ],
+          { duration: 520, easing: FOLD },
+        );
+        anim.id = "fold";
+        anim.finished.then(
+          () => {
+            part.style.overflow = "";
+            // the Experience list measures itself once it is fully shown
+            window.dispatchEvent(new Event("resize"));
+          },
+          () => {},
+        );
+      } else if (move && !part.classList.contains("is-collapsed")) {
+        const full = from || boxOf(part);
+        part.style.overflow = "hidden";
+        const anim = part.animate(
+          [
+            { ...full, opacity: 1 },
+            { ...shut, opacity: 0 },
+          ],
+          { duration: 440, easing: FOLD },
+        );
+        anim.id = "fold";
+        anim.finished.then(
+          () => {
+            part.classList.add("is-collapsed");
+            part.style.overflow = "";
+          },
+          () => {},
+        );
       } else {
         part.classList.add("is-collapsed");
       }
     });
-    // the Experience list measures itself, so let it re-measure once shown
-    if (open) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   };
   accHeads.forEach((head) => {
     head.addEventListener("click", () =>

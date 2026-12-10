@@ -32,7 +32,9 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="bento.css" />
+    <!-- ?v= makes browsers fetch fresh files after each update; change it when
+         you edit bento.css or bento.js -->
+    <link rel="stylesheet" href="bento.css?v=20261210s" />
     <script>
       // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
       (function () {
@@ -54,7 +56,7 @@
         }, 2500);
       })();
     </script>
-    <script src="bento.js" defer></script>
+    <script src="bento.js?v=20261210s" defer></script>
   </head>
   <body>
     <div class="loader" aria-hidden="true">
@@ -104,9 +106,12 @@
 
       <!-- phones only: a short section menu between two rules (hidden on wider screens) -->
       <nav class="m-nav" aria-label="Sections">
-        <a href="#research">Research interests</a>
+        <a href="#research">Research</a>
+        <span class="m-dot" aria-hidden="true">·</span>
         <a href="#honors">Honors</a>
+        <span class="m-dot" aria-hidden="true">·</span>
         <a href="#experience">Experience</a>
+        <span class="m-dot" aria-hidden="true">·</span>
         <a href="#life">Outside the lab</a>
       </nav>
 
@@ -116,9 +121,11 @@
             <h2 id="intro-title" class="sr-only">About</h2>
             <div class="intro-text">
               <p class="statement">
-                <span class="st-line">I'm a PhD student at MIT,</span>
                 <span class="st-line"
-                  >working on
+                  >I'm a PhD student <br class="m-br" />at MIT,</span
+                >
+                <span class="st-line"
+                  >working on <br class="m-br" />
                   <span class="rotator"
                     ><button
                       class="rot-word is-current"
@@ -255,7 +262,13 @@
             aria-controls="honors-panel"
           >
             <span>Impact and honors</span>
-            <svg class="acc-mark" viewBox="0 0 26 26" aria-hidden="true">
+            <svg
+              class="acc-mark"
+              viewBox="0 0 26 26"
+              width="26"
+              height="26"
+              aria-hidden="true"
+            >
               <circle cx="13" cy="13" r="12.25" />
               <path class="acc-v" d="M13 7.5v11" />
               <path d="M7.5 13h11" />
@@ -313,6 +326,13 @@
                 >
               </li>
               <li>
+                DoD SMART Scholarship (Offer)
+                <span class="meta"
+                  >2026; Top 8% of 9,000 applicants; ranked first at
+                  Wright-Patterson AFB</span
+                >
+              </li>
+              <li>
                 U.S. Presidential Scholar
                 <span class="meta">2021, one of 161</span>
               </li>
@@ -331,7 +351,13 @@
             aria-controls="exp-panel pubs-panel"
           >
             <span>Experience and publications</span>
-            <svg class="acc-mark" viewBox="0 0 26 26" aria-hidden="true">
+            <svg
+              class="acc-mark"
+              viewBox="0 0 26 26"
+              width="26"
+              height="26"
+              aria-hidden="true"
+            >
               <circle cx="13" cy="13" r="12.25" />
               <path class="acc-v" d="M13 7.5v11" />
               <path d="M7.5 13h11" />
@@ -942,7 +968,7 @@
 
       <!-- phones only: back to the top -->
       <button class="to-top" type="button" aria-label="Back to top">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path d="M12 19V5M6 11l6-6 6 6" />
         </svg>
       </button>
