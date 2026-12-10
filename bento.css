@@ -596,7 +596,7 @@ button {
 }
 
 .statement {
-  /* about 6% under the size where "working on human–AI interaction" would
+  /* about 6% under the size where "working on human-AI interaction" would
      just fit, so it never drops to a third line on any browser's fonts */
   font-size: clamp(1.38rem, 2.02vw, 2.16rem);
   line-height: 1.12;
@@ -628,7 +628,10 @@ button {
 }
 
 .intro .meta {
-  max-width: 46ch;
+  /* the bio: a step under body size, at about the same line width as before */
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  max-width: 52ch;
 }
 
 /* Each area word wears its card's colour, so the word and the card it opens match. */
@@ -707,7 +710,7 @@ button {
 }
 
 .portrait-col {
-  /* as large as the column allows while "working on human–AI interaction"
+  /* as large as the column allows while "working on human-AI interaction"
      still fits on one line with breathing room before the photo */
   width: clamp(148px, calc(17vw - 38px), 264px);
   /* inset from the rule's right end by as much as the statement's first letter
@@ -1531,6 +1534,33 @@ html:has(.detail[open]) {
 }
 
 @media (max-width: 700px) {
+  /* no blue or grey tap flash, and no text selection when a button is
+     tapped; each control shows its own feedback instead */
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  button:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* inside "Experience and publications", the header already says Experience */
+  .exp.acc-part > .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   /* all body text a step larger on phones (everything sized in rem) */
   html {
     font-size: 106.25%;
@@ -1584,15 +1614,24 @@ html:has(.detail[open]) {
      the links' own tap padding fills the space, and more room sits below */
   .intro .contact-links {
     grid-area: 2 / 1 / 3 / 3;
-    margin: -11px 0 6px;
-    font-size: 1.2rem;
+    margin: -7px 0 6px;
+    font-size: 1.1rem;
     text-align: center;
   }
 
+  /* forest green, like the menu, so a tap can visibly darken them */
   .intro .contact-links a {
     display: inline-block;
-    padding: 18px 0.6em;
+    padding: 14px 0.4em;
+    color: var(--forest);
     text-underline-offset: 0.18em;
+  }
+
+  /* a tap darkens the words only (bento.js), never the whole tap area */
+  .intro .contact-links a:hover {
+    background: none;
+    box-shadow: none;
+    color: var(--forest);
   }
 
   .intro .contact-links .dot {

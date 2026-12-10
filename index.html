@@ -6,7 +6,7 @@
     <title>Felix Zhan</title>
     <meta
       name="description"
-      content="Felix Zhan is a PhD student at MIT working on AI safety, human–AI interaction and machine learning for health."
+      content="Felix Zhan is a PhD student at MIT working on AI safety, human-AI interaction and machine learning for health."
     />
     <link rel="canonical" href="https://felixzhan.github.io/" />
     <meta property="og:type" content="website" />
@@ -14,7 +14,7 @@
     <meta property="og:title" content="Felix Zhan" />
     <meta
       property="og:description"
-      content="PhD student at MIT working on AI safety, human–AI interaction and machine learning for health."
+      content="PhD student at MIT working on AI safety, human-AI interaction and machine learning for health."
     />
     <meta property="og:image" content="https://felixzhan.github.io/share.png" />
     <meta property="og:image:width" content="1200" />
@@ -34,7 +34,7 @@
     />
     <!-- ?v= makes browsers fetch fresh files after each update; change it when
          you edit bento.css or bento.js -->
-    <link rel="stylesheet" href="bento.css?v=20261210w" />
+    <link rel="stylesheet" href="bento.css?v=20261211a" />
     <script>
       // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
       (function () {
@@ -56,7 +56,7 @@
         }, 2500);
       })();
     </script>
-    <script src="bento.js?v=20261210w" defer></script>
+    <script src="bento.js?v=20261211a" defer></script>
   </head>
   <body>
     <div class="loader" aria-hidden="true">
@@ -141,7 +141,7 @@
                       data-area="hai"
                       aria-controls="area-hai"
                     >
-                      human–AI interaction</button
+                      human-AI interaction</button
                     ><span class="rot-sep"> and </span
                     ><button
                       class="rot-word"
@@ -156,14 +156,16 @@
                 >
               </p>
               <p class="sr-only">
-                Research areas: AI safety, human–AI interaction and machine
+                Research areas: AI safety, human-AI interaction and machine
                 learning for health. Choose one to open it in the large card.
               </p>
               <p class="meta">
-                I'm fortunate to be advised by Prof. Andrew Lo in the Laboratory
-                for Financial Engineering. I received my B.S. and M.S. in
-                Computer Science from Stanford specializing in AI and
-                human-computer interaction, respectively.
+                I work on trustworthy AI: systems that stay within safe bounds,
+                that people trust the right amount, and that are reliable in
+                high-stakes settings. I'm fortunate to be advised by Prof.
+                Andrew Lo in the Laboratory for Financial Engineering. I
+                received my B.S. and M.S. in Computer Science from Stanford
+                specializing in AI and human-computer interaction, respectively.
               </p>
               <h3 class="sr-only">News</h3>
               <ul class="news">
@@ -191,8 +193,6 @@
 
             <div class="portrait-col">
               <div class="portrait">
-                <!-- Your photo: save it as images/felix.jpg (portrait, 4:5, about 800 × 1000 px).
-                   Until that file exists, a keypoint sketch stands in. -->
                 <svg
                   class="portrait-sketch"
                   viewBox="0 0 100 125"
@@ -227,7 +227,10 @@
                 <picture>
                   <source
                     type="image/webp"
-                    srcset="images/felix-240.webp 240w, images/felix-451.webp 451w"
+                    srcset="
+                      images/felix-240.webp 240w,
+                      images/felix-451.webp 451w
+                    "
                     sizes="(max-width: 700px) 120px, (max-width: 1100px) 150px, (max-width: 1776px) calc(17vw - 38px), 264px"
                   />
                   <img
@@ -292,7 +295,7 @@
                 >
                   NSERC Canada Graduate Research Scholarship, Doctoral
                   <span class="meta"
-                    >2026-29; Top 20% of 750; international tenure</span
+                    >2026–29; Top 20% of 750 awardees</span
                   >
                 </button>
                 <template>
@@ -319,18 +322,65 @@
                 </template>
               </li>
               <li>
-                Clarendon Scholarship (Offer)
-                <span class="meta"
-                  >2026; Top 2% of graduate applicants to the University of
-                  Oxford</span
+                <button
+                  class="exp-item honor-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="Clarendon Scholarship"
                 >
+                  Clarendon Scholarship (Offer)
+                  <span class="meta"
+                    >2026; Top 2% of graduate applicants to the University of
+                    Oxford</span
+                  >
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>University of Oxford</span
+                      ><span class="when">2026</span>
+                    </p>
+                    <ul>
+                      <li>
+                        Awarded to the top 2% of graduate applicants to the
+                        University of Oxford.
+                      </li>
+                      <li>
+                        Historically, at most one Computer Science applicant
+                        receives it each year.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
               </li>
               <li>
-                DoD SMART Scholarship (Offer)
-                <span class="meta"
-                  >2026; Top 8% of 9,000 applicants; ranked first at
-                  Wright-Patterson AFB</span
+                <button
+                  class="exp-item honor-item"
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-org="DoD SMART Scholarship"
                 >
+                  DoD SMART Scholarship (Offer)
+                  <span class="meta">2026; 8% award rate</span>
+                </button>
+                <template>
+                  <div class="role">
+                    <p class="role-head">
+                      <span>U.S. Department of Defense</span
+                      ><span class="when">2026</span>
+                    </p>
+                    <ul>
+                      <li>
+                        Ranked first among applicants by the sponsoring
+                        facility, Wright-Patterson Air Force Base.
+                      </li>
+                      <li>
+                        One of 650 awardees from just under 9,000 applicants, an
+                        8% award rate.
+                      </li>
+                    </ul>
+                  </div>
+                </template>
               </li>
               <li>
                 U.S. Presidential Scholar
@@ -531,27 +581,27 @@
                 data-area="hai"
                 aria-expanded="true"
               >
-                Human–AI interaction
+                Human-AI interaction
               </button>
             </h2>
             <p class="area-text short-only">
-              I'm interested in how our relationship with AI changes over time.
-              I want to build AI that supports people's wellbeing from many
-              sides, and leaves them more capable than it found them.
+              I'm interested in how our relationship with (and trust in) AI
+              changes over time. I want to build trustworthy AI that supports
+              people's wellbeing and leaves them more capable than it found
+              them.
             </p>
             <div class="feature-only area-long">
               <p>
-                I'm interested in how our relationship with AI changes over
-                time: how the questions we bring it, the trust we give it, and
-                the habits it forms in us shift over weeks and years. Most
-                systems are judged in a single moment, but people live with them
-                much longer.
+                I'm interested in how people come to trust AI over weeks and
+                months, and whether that trust is earned. The goal isn't more
+                trust or less, but the right amount, so people end up more
+                capable than before.
               </p>
               <p>
-                I want to build AI that supports a person's wellbeing in the
-                fullest sense: their body, their mind, their relationships, and
-                even their own judgement. The best of these systems, I think,
-                will leave us more capable than they found us.
+                I want to build systems that support a person's overall
+                wellbeing: their body, their mind, their relationships, even
+                their own judgment. The best of these systems, I think, will
+                leave us more capable than they found us.
               </p>
             </div>
             <div class="feature-only figure-wrap">
@@ -630,29 +680,26 @@
               </button>
             </h2>
             <p class="area-text short-only">
-              I'm interested in keeping AI safe as it becomes part of everyday
-              life, especially as agents start acting on our behalf. I want to
-              build agents whose actions stay within limits we can check, and
-              whose reasoning is clear enough for a person to question.
+              I want to keep AI safe for the people who use it, especially as
+              agents start acting on our behalf. This means that AI would stay
+              within limits we can check, even as the world around it changes.
             </p>
             <div class="feature-only area-long">
               <p>
-                I'm interested in how we keep AI safe as it works its way into
-                our lives: our inboxes, our search engines, even our clinics.
-                More and more, we rely on these tools not only to answer us but
-                to act for us, and
+                More and more, we rely on AI systems not just to answer us but
+                also to <em>act</em> for us, and
                 <a
                   href="https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590"
                   >security incidents are already making the news</a
                 >. But the questions go beyond security. What will an agent do
                 when no one is watching? When it acts, can we understand why?
-                And how do we help people strike the right balance between trust
-                and caution?
+                And will it still behave once the situation changes around it?
               </p>
               <p>
-                I want to build agents whose actions stay within limits we can
-                check, and whose reasoning is laid out plainly enough that a
-                person can question it before it matters.
+                As AI moves into our inboxes, our search engines and even our
+                clinics, I want its actions to stay within limits we can check,
+                and its reasoning clear enough that a person can question it
+                before it matters.
               </p>
             </div>
             <ul class="projects" aria-label="Current projects">
@@ -677,7 +724,8 @@
                   href="https://doi.org/10.1007/s00521-025-11220-7"
                   data-og="paper"
                   data-og-site="Neural Computing and Applications"
-                  >Using adaptive learning and momentum to improve generalization</a
+                  >Using adaptive learning and momentum to improve
+                  generalization</a
                 >
                 <span class="where"
                   ><cite>Neural Computing and Applications</cite>, 2025</span
@@ -688,8 +736,8 @@
                   href="https://doi.org/10.1109/ACCESS.2019.2943446"
                   data-og="paper"
                   data-og-site="IEEE Access"
-                  >Beyond cumulative sum charting in non-stationarity detection and
-                  estimation</a
+                  >Beyond cumulative sum charting in non-stationarity detection
+                  and estimation</a
                 >
                 <span class="where"><cite>IEEE Access</cite>, 2019</span>
               </li>
@@ -698,8 +746,8 @@
                   href="https://doi.org/10.1109/ACCESS.2017.2735378"
                   data-og="paper"
                   data-og-site="IEEE Access"
-                  >A novel online and non-parametric approach for drift detection in
-                  big data</a
+                  >A novel online and non-parametric approach for drift
+                  detection in big data</a
                 >
                 <span class="where"><cite>IEEE Access</cite>, 2017</span>
               </li>
@@ -721,25 +769,25 @@
               </button>
             </h2>
             <p class="area-text short-only">
-              I'm interested in the step after prediction. For example, knowing
-              not just that a teenager is at risk for an eating disorder, but
-              when that risk appears and why. I want models that give clinicians
-              something to act on.
+              I'm interested in the step after prediction. For example, it isn't
+              enough to simply know that an adolescent is at risk for an eating
+              disorder. Rather, I want to know <em>when</em> that risk appears
+              and <em>why</em>, so clinicians have something to actually act on.
             </p>
             <div class="feature-only area-long">
               <p>
                 I'm interested in the step after prediction. A model can tell us
                 someone is at risk; it rarely tells us why, or what would help.
-                For example, a model might flag a 15-year-old as high-risk for
-                anorexia with 90% precision, and still leave her clinician with
-                nothing to act on. And the reasons for that risk change as she
-                grows: something that matters at 13 may no longer matter at 17.
+                For example, a model with 90% precision might flag a 15-year-old
+                as high-risk for anorexia, and still leave their clinician with
+                nothing to act on. And the reasons for that risk change as they
+                grow: something that matters at 13 may no longer matter at 17.
               </p>
               <p>
-                I want to build models that learn <em>when</em> risk appears and
-                <em>why</em>, from the few hundred patients a clinic actually
-                has. In medicine, I think a decision should be defensible, not
-                just accurate.
+                I want to build tools that learn <em>when</em> risk appears and
+                <em>why</em>, with the limited data real clinics have, not the
+                large datasets models usually need. In medicine, a decision
+                should be defensible, not just accurate.
               </p>
             </div>
             <ul class="projects" aria-label="Current projects">

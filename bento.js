@@ -982,6 +982,28 @@
     );
   };
 
+  // phones: "Say hello" and "LinkedIn" darken for a moment when tapped,
+  // then fade back over about a second
+  document.querySelectorAll(".intro .contact-links a").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (!phone.matches || !link.animate) return;
+      link.getAnimations().forEach((a) => a.cancel());
+      const dark = getComputedStyle(document.documentElement)
+        .getPropertyValue("--pine")
+        .trim();
+      const rest = getComputedStyle(link).color;
+      link.animate(
+        [
+          { color: rest },
+          { color: dark, offset: 0.1 },
+          { color: dark, offset: 0.3 },
+          { color: rest },
+        ],
+        { duration: 1000, easing: "ease-out" },
+      );
+    });
+  });
+
   document.querySelectorAll(".m-nav a").forEach((link) => {
     link.addEventListener("click", (e) => {
       flashLink(link);
