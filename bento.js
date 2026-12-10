@@ -12,15 +12,14 @@
 
   // COCO keypoint order: nose, eyes (L, R), ears (L, R), shoulders, elbows,
   // wrists, hips, knees, ankles. Coordinates sit in a 100 x 150 viewBox.
+  // Fourteen keypoints: head, neck, then shoulders, elbows, wrists, hips,
+  // knees and ankles (left before right), as a pose model would mark them.
   const POSES = [
     {
       name: "Arabesque",
       pts: [
-        [28, 30],
-        [30.5, 28],
-        [26, 28.5],
-        [33, 29.5],
-        [24, 31],
+        [28.3, 28.4],
+        [33, 45],
         [41, 47],
         [25, 43],
         [56, 43],
@@ -38,11 +37,8 @@
     {
       name: "Passé",
       pts: [
-        [51, 27],
-        [53.5, 25],
-        [48.5, 25],
-        [56, 26],
-        [46, 26],
+        [51, 24.8],
+        [51, 40.5],
         [60, 41],
         [42, 40],
         [67, 24],
@@ -60,11 +56,8 @@
     {
       name: "Fifth position, arms up",
       pts: [
-        [50, 26],
-        [52.5, 24],
-        [47.5, 24],
-        [55, 25],
-        [45, 25],
+        [50, 23.8],
+        [50, 40],
         [59, 40],
         [41, 40],
         [65, 23],
@@ -82,11 +75,8 @@
     {
       name: "First position",
       pts: [
-        [50, 26],
-        [52.5, 24],
-        [47.5, 24],
-        [55, 25],
-        [45, 25],
+        [50, 23.8],
+        [50, 40],
         [59, 40],
         [41, 40],
         [64, 58],
@@ -104,25 +94,20 @@
   ];
 
   const EDGES = [
-    [15, 13],
+    [12, 10],
+    [10, 8],
     [13, 11],
-    [16, 14],
-    [14, 12],
-    [11, 12],
-    [5, 11],
-    [6, 12],
-    [5, 6],
-    [5, 7],
-    [6, 8],
-    [7, 9],
-    [8, 10],
+    [11, 9],
+    [8, 9],
+    [2, 8],
+    [3, 9],
     [1, 2],
-    [0, 1],
-    [0, 2],
     [1, 3],
     [2, 4],
     [3, 5],
     [4, 6],
+    [5, 7],
+    [0, 1],
   ];
 
   const root = document.documentElement;
@@ -138,7 +123,8 @@
 
   const render = (svg, pts) => {
     const lines = svg.querySelectorAll("line");
-    const dots = svg.querySelectorAll("circle");
+    const dots = svg.querySelectorAll("circle:not(.head)");
+    const head = svg.querySelector(".head");
     EDGES.forEach(([a, b], i) => {
       lines[i].setAttribute("x1", pts[a][0].toFixed(2));
       lines[i].setAttribute("y1", pts[a][1].toFixed(2));
@@ -149,6 +135,11 @@
       dot.setAttribute("cx", pts[i][0].toFixed(2));
       dot.setAttribute("cy", pts[i][1].toFixed(2));
     });
+    // the head outline rides on the head keypoint
+    if (head) {
+      head.setAttribute("cx", pts[0][0].toFixed(2));
+      head.setAttribute("cy", pts[0][1].toFixed(2));
+    }
   };
 
   if (poseButton && cardFigure) {
@@ -293,7 +284,7 @@
     out.classList.remove("is-current");
     into.classList.add("is-current");
     if (rotating() && !reduceMotion.matches && into.animate) {
-      const timing = { duration: 650, easing: RISE };
+      const timing = { duration: 550, easing: RISE };
       out.animate(
         [{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }],
         timing,
@@ -321,7 +312,7 @@
     if (!rotating() || words.length < 2) return;
     started = true;
     clearInterval(timer);
-    timer = setInterval(tick, 2600);
+    timer = setInterval(tick, 1900);
   };
 
   function restartRotation() {
@@ -408,6 +399,9 @@
       let node;
       if (link.dataset.og === "card") {
         node = typeCard("Felix Zhan", "PhD student, MIT EECS");
+      } else if (link.dataset.og === "paper") {
+        // no publisher image to borrow: a typographic card with the journal
+        node = typeCard(link.dataset.ogSite || "", "Open the paper");
       } else {
         node = new Image();
         node.alt = "";
@@ -638,7 +632,11 @@
 
   const afterReveal = () => {
     riseName();
-    setTimeout(startRotation, 1400);
+    // the first word changes as soon as the name has settled, then every 1.9s
+    setTimeout(() => {
+      startRotation();
+      if (started) tick();
+    }, 2000);
   };
 
   // ---------- keypoint intro ----------
@@ -654,7 +652,7 @@
   }
 
   const loaderFigure = loader.querySelector(".figure");
-  const dots = [...loaderFigure.querySelectorAll("circle")];
+  const dots = [...loaderFigure.querySelectorAll("circle:not(.head)")];
   let skipped = false;
   const skip = () => {
     skipped = true;
@@ -713,7 +711,7 @@
         { transform: "none", color: "#0f2a1d" },
         {
           transform: `translate(${x - from.left}px, ${y - from.top}px) scale(${w / from.width})`,
-          color: "#ee8550",
+          color: "#a9d18e",
         },
       ],
       {

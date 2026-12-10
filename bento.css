@@ -1,5 +1,5 @@
 /* Felix Zhan: bento homepage
-   Palette: forest floor. White page, deep forest greens, one coral highlight.
+   Palette: forest floor. White page, deep forest greens, sage marks and one rose-coral signature.
    Type: Inter Tight (stand-in for Helvetica Now). If you license Helvetica Now
    later, swap the @font-face below and re-measure --name-k so the name still
    runs edge to edge. */
@@ -29,13 +29,20 @@
   --forest: #1e5a3a; /* the name, AI safety card, secondary text */
   --moss: #4a7a3f; /* machine learning for health card */
   --fern: #7fa866; /* keypoint bones, the contact dot, list markers */
-  /* the accent sits a third of the colour wheel from the forest green
-     (148deg - 120deg): a warm coral, the one non-green on the page, so it
-     always means "look here". Full strength only for small marks (dots, rings,
-     the dancer's joints, focus, the hello); big fills (link highlighter,
-     selection) use the soft tint so a large area of it never shouts. */
-  --accent: #ee8550;
-  --accent-soft: #fde0d2;
+  /* Two colours, two jobs.
+     Sage is the interface accent: everything you can click or that shows
+     state (dots, rings, the + markers, hover, focus). It comes from the
+     greens, so those marks feel part of the page. Deep sage sits on the white
+     page, light sage on the dark cards, soft sage for big fills (link
+     highlighter, selection).
+     Rose-coral is the signature: it appears only in the hand-written hello line
+     (and the browser-tab icon), like ink. Keep it out of the interface so the
+     two never compete. */
+  --accent: #4a7a3f;
+  --accent-light: #a9d18e;
+  --accent-soft: #e3efd9;
+  /* rose-coral: warm, and leaning toward green's true complement (raspberry) */
+  --script: #d85a4a;
   --rule: #dde3dd; /* list hairlines */
   --ash: #6a716c; /* credits */
 
@@ -113,7 +120,7 @@ button {
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--accent);
+  outline-color: var(--accent-light);
 }
 
 .sr-only {
@@ -168,20 +175,21 @@ button {
   letter-spacing: 0;
   text-transform: none;
   white-space: nowrap;
-  color: var(--accent);
+  color: var(--script);
   /* a small soft shadow lifts the line off the letters it crosses */
-  text-shadow: 0 2px 4px rgba(15, 42, 29, 0.28);
+  text-shadow: 0 3px 6px rgba(15, 42, 29, 0.38);
   rotate: -20deg;
   pointer-events: none;
 }
 
-/* after the name rises, the hello writes itself on from left to right */
+/* the hello writes itself on first, from left to right; the name rises
+   into place as it finishes (delays on .rise below) */
 .name-hidden .hello {
   clip-path: inset(-20% 100% -20% 0);
 }
 
 .name-in .hello {
-  transition: clip-path 900ms cubic-bezier(0.45, 0, 0.25, 1) 650ms;
+  transition: clip-path 900ms cubic-bezier(0.45, 0, 0.25, 1);
   clip-path: inset(-20% -5% -20% 0);
 }
 
@@ -203,11 +211,11 @@ button {
 }
 
 .name-in .rise > span {
-  transition: transform 1000ms var(--rise);
+  transition: transform 1000ms var(--rise) 700ms;
 }
 
 .name-in .rise + .rise > span {
-  transition-delay: 90ms;
+  transition-delay: 790ms;
 }
 
 /* ---------- bento grid ---------- */
@@ -363,7 +371,7 @@ button {
   /* the ring and its "+" are one small vector drawing, so the "+" stays in the
      exact centre at every zoom level (a typed "+" or CSS-drawn bars snap to
      whole pixels and drift off centre when zooming). The colours inside the
-     drawing are --accent (#ee8550) and --pine (#0f2a1d); change them here too
+     drawing are --accent-light (#a9d18e) and --pine (#0f2a1d); change them here too
      if those change. */
   content: "";
   position: absolute;
@@ -372,13 +380,13 @@ button {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='none' stroke='%23ee8550' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%23ee8550' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='none' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%23a9d18e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
 .area:not(.slot-feat):hover .area-toggle::before,
 .area.is-hinted:not(.slot-feat) .area-toggle::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='%23ee8550' stroke='%23ee8550' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%230f2a1d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='%23a9d18e' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%230f2a1d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 .slot-feat .area-toggle::before {
@@ -386,8 +394,8 @@ button {
   width: 12px;
   height: 12px;
   border: 0;
-  background: var(--accent);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent);
+  background: var(--accent-light);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-light) 25%, transparent);
   top: calc(clamp(16px, 1.5vw, 24px) + 7px);
   right: calc(clamp(16px, 1.5vw, 24px) + 7px);
 }
@@ -504,8 +512,15 @@ button {
   fill: currentColor;
 }
 
+/* the head: an outline around the head keypoint, drawn like the bones */
+.figure .head {
+  fill: none;
+  stroke: var(--fern);
+  stroke-width: 1.1;
+}
+
 .hai .figure {
-  color: var(--accent);
+  color: var(--accent-light);
 }
 
 .pose {
@@ -626,7 +641,8 @@ button {
 }
 .rot-word[data-area="hai"] {
   background: var(--pine);
-  color: var(--accent);
+  /* a whisper of sage, mostly white, so the chip reads as text not a highlight */
+  color: color-mix(in srgb, var(--accent-light) 40%, var(--paper));
 }
 .rot-word[data-area="health"] {
   background: var(--moss);
@@ -685,7 +701,12 @@ button {
 }
 
 .portrait-col {
-  width: clamp(156px, 14vw, 236px);
+  /* as large as the column allows while "working on human–AI interaction"
+     still fits on one line with breathing room before the photo */
+  width: clamp(148px, calc(17vw - 38px), 264px);
+  /* inset from the rule's right end by as much as the statement's first letter
+     sits in from its left end, so the intro is framed evenly */
+  margin-right: 2px;
 }
 
 .portrait {
@@ -1241,7 +1262,7 @@ html:has(.detail[open]) {
 .og-type-sub {
   margin-top: 6px;
   font-size: 1rem;
-  color: var(--accent);
+  color: var(--accent-light);
 }
 
 .og-text {
@@ -1310,6 +1331,11 @@ html:has(.detail[open]) {
   transition: stroke-dashoffset 220ms ease-out;
 }
 
+.loader .drawn .head {
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+
 .is-loading .hai .figure {
   visibility: hidden;
 }
@@ -1361,7 +1387,7 @@ html:has(.detail[open]) {
   }
 
   .portrait {
-    width: 100px;
+    width: 120px;
     flex: none;
   }
 
