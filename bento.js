@@ -300,6 +300,7 @@
     }
     currentWord = i;
     syncWords();
+    markDot();
     sizeRotator();
   }
 
@@ -323,10 +324,41 @@
     timer = setInterval(tick, 2600);
   };
 
+  // Three small dots after the rotating word, one per area, like the
+  // Experience timeline: the area showing is filled. Clicking one opens it.
+  const rotDots = document.createElement("span");
+  rotDots.className = "rot-dots";
+  rotDots.setAttribute("aria-hidden", "true");
+  words.forEach((word, i) => {
+    const dot = document.createElement("span");
+    dot.className = "rot-dot";
+    dot.addEventListener("click", () => feature(word.dataset.area));
+    rotDots.append(dot);
+  });
+  function markDot() {
+    [...rotDots.children].forEach((dot, i) => dot.classList.toggle("is-on", i === currentWord));
+  }
+  if (rotator && words.length > 1) {
+    rotator.after(rotDots);
+    markDot();
+  }
+
   if (rotator) {
     words.forEach((word) =>
       word.addEventListener("click", () => feature(word.dataset.area)),
     );
+    // Hovering or focusing a word lights up the card it opens.
+    words.forEach((word) => {
+      const card = cards[word.dataset.area];
+      if (!card) return;
+      const on = () => card.classList.add("is-hinted");
+      const off = () => card.classList.remove("is-hinted");
+      word.addEventListener("pointerenter", on);
+      word.addEventListener("pointerleave", off);
+      word.addEventListener("focus", on);
+      word.addEventListener("blur", off);
+      word.addEventListener("click", off);
+    });
     rotator.addEventListener("pointerenter", () => (paused = true));
     rotator.addEventListener("pointerleave", () => (paused = false));
     rotator.addEventListener("focusin", () => (paused = true));
@@ -556,15 +588,15 @@
     track.addEventListener("scroll", () => {
       if (!frame) frame = requestAnimationFrame(focus);
     }, { passive: true });
-    // The box shows two and a half roles: the first two in full and half of
-    // the third, so there is always a visible cue that the list scrolls.
+    // The box shows about two and three-quarter roles: the first two in full
+    // and most of the third, so there is always a visible cue that the list scrolls.
     const wide = window.matchMedia("(min-width: 701px)");
     const sizeTrack = () => {
       if (!wide.matches || items.length < 3) {
         track.style.height = "";
         return;
       }
-      const h = items[0].offsetHeight + items[1].offsetHeight + items[2].offsetHeight / 2;
+      const h = items[0].offsetHeight + items[1].offsetHeight + items[2].offsetHeight * 0.7;
       track.style.height = `${Math.round(h)}px`;
     };
     sizeTrack();
@@ -668,7 +700,7 @@
         { transform: "none", color: "#0f2a1d" },
         {
           transform: `translate(${x - from.left}px, ${y - from.top}px) scale(${w / from.width})`,
-          color: "#c3f26b",
+          color: "#ee8550",
         },
       ],
       {

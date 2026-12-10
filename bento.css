@@ -1,5 +1,5 @@
 /* Felix Zhan: bento homepage
-   Palette: forest floor. White page, deep forest greens, one lime highlight.
+   Palette: forest floor. White page, deep forest greens, one coral highlight.
    Type: Inter Tight (stand-in for Helvetica Now). If you license Helvetica Now
    later, swap the @font-face below and re-measure --name-k so the name still
    runs edge to edge. */
@@ -12,6 +12,16 @@
   font-display: swap;
 }
 
+/* Sacramento (OFL, fonts/sacramento-LICENSE.txt): one thin, looping
+   hand-written line over the name */
+@font-face {
+  font-family: "Sacramento";
+  src: url("fonts/sacramento-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #ffffff; /* page, 60%. For light gray instead, use #f2f4f2 */
   --mist: #f2f4f2; /* light gray surfaces: the photo frame, image placeholders */
@@ -19,7 +29,13 @@
   --forest: #1e5a3a; /* the name, AI safety card, secondary text */
   --moss: #4a7a3f; /* machine learning for health card */
   --fern: #7fa866; /* keypoint bones, the contact dot, list markers */
-  --lime: #c3f26b; /* highlights only: hover, selection, the dancer's joints */
+  /* the accent sits a third of the colour wheel from the forest green
+     (148deg - 120deg): a warm coral, the one non-green on the page, so it
+     always means "look here". Full strength only for small marks (dots, rings,
+     the dancer's joints, focus, the hello); big fills (link highlighter,
+     selection) use the soft tint so a large area of it never shouts. */
+  --accent: #ee8550;
+  --accent-soft: #fde0d2;
   --rule: #dde3dd; /* list hairlines */
   --ash: #6a716c; /* credits */
 
@@ -56,12 +72,12 @@ html {
 }
 
 body {
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   line-height: 1.45;
 }
 
 ::selection {
-  background: var(--lime);
+  background: var(--accent-soft);
   color: var(--pine);
 }
 
@@ -75,9 +91,9 @@ a {
 
 /* hovering a link marks it with the highlighter */
 a:hover {
-  background: var(--lime);
+  background: var(--accent-soft);
   color: var(--pine);
-  box-shadow: 0 0 0 0.12em var(--lime);
+  box-shadow: 0 0 0 0.12em var(--accent-soft);
 }
 
 button {
@@ -97,7 +113,7 @@ button {
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--lime);
+  outline-color: var(--accent);
 }
 
 .sr-only {
@@ -126,8 +142,47 @@ button {
   letter-spacing: -0.045em;
   text-transform: uppercase;
   white-space: nowrap;
-  margin: 0.04em 0 0 calc(var(--name-lsb) * -1);
+  /* room above for the hello, which sits higher than the letters */
+  margin: max(0.04em, 0.9rem) 0 0 calc(var(--name-lsb) * -1);
   padding-bottom: calc(var(--gap) * 2.4);
+}
+
+.name {
+  position: relative;
+}
+
+/* "hello, i'm" written across the top of FELIX, slightly over the letters */
+.hello {
+  position: absolute;
+  z-index: 1;
+  /* starts a little before the F */
+  left: -0.093em;
+  top: 0.06em;
+  /* Sloop Script Pro comes from the Adobe Fonts project linked in index.html;
+     Sacramento (self-hosted) stands in if Adobe Fonts doesn't load */
+  font-family: "sloop-script-pro", "Sacramento", cursive;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: max(0.38em, 2.2rem);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--accent);
+  /* a small soft shadow lifts the line off the letters it crosses */
+  text-shadow: 0 2px 4px rgba(15, 42, 29, 0.28);
+  rotate: -20deg;
+  pointer-events: none;
+}
+
+/* after the name rises, the hello writes itself on from left to right */
+.name-hidden .hello {
+  clip-path: inset(-20% 100% -20% 0);
+}
+
+.name-in .hello {
+  transition: clip-path 900ms cubic-bezier(0.45, 0, 0.25, 1) 650ms;
+  clip-path: inset(-20% -5% -20% 0);
 }
 
 /* Each word sits in a mask and rises into place. */
@@ -285,12 +340,61 @@ button {
   border-radius: var(--radius);
 }
 
-.area:not(.slot-feat) {
-  transition: translate 200ms var(--move);
+.area {
+  transition: translate 200ms var(--move), box-shadow 200ms var(--move);
 }
 
-.area:not(.slot-feat):hover {
+/* small cards lift like a button when pointed at, or when their word in the
+   intro is pointed at */
+.area:not(.slot-feat):hover,
+.area.is-hinted:not(.slot-feat) {
   translate: 0 -2px;
+  box-shadow: 0 12px 28px rgba(15, 42, 29, 0.22);
+}
+
+.area.is-hinted {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* the open/closed marker: a "+" ring on small cards, a filled dot on the
+   card in the tall slot */
+.area-toggle::before {
+  /* the ring and its "+" are one small vector drawing, so the "+" stays in the
+     exact centre at every zoom level (a typed "+" or CSS-drawn bars snap to
+     whole pixels and drift off centre when zooming). The colours inside the
+     drawing are --accent (#ee8550) and --pine (#0f2a1d); change them here too
+     if those change. */
+  content: "";
+  position: absolute;
+  top: clamp(16px, 1.5vw, 24px);
+  right: clamp(16px, 1.5vw, 24px);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='none' stroke='%23ee8550' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%23ee8550' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.area:not(.slot-feat):hover .area-toggle::before,
+.area.is-hinted:not(.slot-feat) .area-toggle::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='%23ee8550' stroke='%23ee8550' stroke-width='1.5'/%3E%3Cpath d='M13 7.5v11M7.5 13h11' stroke='%230f2a1d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.slot-feat .area-toggle::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 0;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent);
+  top: calc(clamp(16px, 1.5vw, 24px) + 7px);
+  right: calc(clamp(16px, 1.5vw, 24px) + 7px);
+}
+
+/* keep titles clear of the marker */
+.area .title {
+  padding-right: 36px;
 }
 
 .area:not(.slot-feat):hover .area-toggle {
@@ -332,7 +436,7 @@ button {
 .projects {
   padding: 0;
   list-style: none;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.35;
 }
 
@@ -348,7 +452,7 @@ button {
 
 .projects .where {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   margin-top: 2px;
 }
 
@@ -358,7 +462,10 @@ button {
   border-top-width: 2.5px;
 }
 
-.papers .where {
+/* research cards: the whole line under each project or paper is italic;
+   in Selected papers only the journal name is */
+.where,
+.pub-meta cite {
   font-style: italic;
 }
 
@@ -404,18 +511,18 @@ button {
 }
 
 .hai .figure {
-  color: var(--lime);
+  color: var(--accent);
 }
 
 .pose {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.35;
   max-width: 34ch;
 }
 
 .pose-name {
   display: block;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 500;
 }
 
@@ -477,7 +584,7 @@ button {
 }
 
 .statement {
-  font-size: clamp(1.6rem, 2.3vw, 2.4rem);
+  font-size: clamp(1.45rem, 2.15vw, 2.3rem);
   line-height: 1.12;
   letter-spacing: -0.028em;
   text-wrap: balance;
@@ -490,7 +597,7 @@ button {
   padding: 0;
   margin-top: 30px;
   max-width: 52ch;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.35;
 }
 
@@ -519,10 +626,16 @@ button {
   box-decoration-break: clone;
 }
 
+/* a dotted underline marks each word as something you can open */
+.rot-word {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.16em;
+}
+
 .rot-word:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 0.05em;
-  text-underline-offset: 0.12em;
+  text-decoration-style: solid;
 }
 
 .rot-word[data-area="safety"] {
@@ -531,7 +644,7 @@ button {
 }
 .rot-word[data-area="hai"] {
   background: var(--pine);
-  color: var(--lime);
+  color: var(--accent);
 }
 .rot-word[data-area="health"] {
   background: var(--moss);
@@ -576,7 +689,7 @@ button {
 }
 
 .portrait-col {
-  width: clamp(140px, 12.5vw, 210px);
+  width: clamp(156px, 14vw, 236px);
 }
 
 .portrait {
@@ -611,7 +724,7 @@ button {
 
 .contact-links {
   margin-top: 10px;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   text-align: center;
 }
 
@@ -635,7 +748,7 @@ button {
 
 .plain-list .meta {
   display: block;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   margin-top: 2px;
 }
 
@@ -670,7 +783,7 @@ button {
 }
 
 .when {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 400;
   color: var(--forest);
   white-space: nowrap;
@@ -752,14 +865,14 @@ button {
 }
 
 .stage-role {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--forest);
   margin: 2px 0 6px;
 }
 
 .stage-points {
   padding-left: 1.05em;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.4;
   transition: opacity 280ms var(--move);
 }
@@ -817,7 +930,7 @@ button {
 
 .stage-dot.is-on::after {
   background: var(--forest);
-  box-shadow: inset 0 0 0 1.5px var(--forest), 0 0 0 3px var(--lime);
+  box-shadow: inset 0 0 0 1.5px var(--forest), 0 0 0 3px var(--accent);
 }
 
 @media (min-width: 701px) {
@@ -883,14 +996,14 @@ button {
 
 .pub-meta {
   display: block;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--forest);
   line-height: 1.35;
 }
 
 .pub-note {
   margin-top: 6px;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--forest);
 }
 
@@ -922,14 +1035,14 @@ button {
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.3;
   margin-bottom: 6px;
 }
 
 .entry-points {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.4;
   padding-left: 1.05em;
   max-width: 60ch;
@@ -947,11 +1060,11 @@ p.entry-points {
   color: var(--fern);
 }
 
+/* one centred line under the whole grid */
 .credits {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--rule);
-  font-size: 0.875rem;
+  margin-top: -30px;
+  text-align: center;
+  font-size: 0.9375rem;
   font-style: italic;
   color: var(--ash);
 }
@@ -1015,7 +1128,7 @@ html:has(.detail[open]) {
   padding: 0 14px;
   margin: -8px -10px 0 0;
   border-radius: 999px;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   cursor: pointer;
 }
 
@@ -1037,14 +1150,14 @@ html:has(.detail[open]) {
 }
 
 .role-where {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--forest);
   margin-bottom: 8px;
 }
 
 .role ul {
   padding-left: 1.05em;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.45;
 }
 
@@ -1131,8 +1244,8 @@ html:has(.detail[open]) {
 
 .og-type-sub {
   margin-top: 6px;
-  font-size: 0.9375rem;
-  color: var(--lime);
+  font-size: 1rem;
+  color: var(--accent);
 }
 
 .og-text {
@@ -1141,7 +1254,7 @@ html:has(.detail[open]) {
 
 .og-site {
   display: block;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--forest);
   margin-bottom: 2px;
 }
@@ -1151,7 +1264,7 @@ html:has(.detail[open]) {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 1.25;
 }
@@ -1252,7 +1365,7 @@ html:has(.detail[open]) {
   }
 
   .portrait {
-    width: 88px;
+    width: 100px;
     flex: none;
   }
 
@@ -1285,5 +1398,60 @@ html:has(.detail[open]) {
 @media (hover: none) {
   .og {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area,
+  .area-toggle::before {
+    transition: none;
+  }
+}
+
+/* three small dots after the rotating word, stacked like the Experience
+   timeline: a tiny vertical path of the areas */
+.rot-dots {
+  display: none;
+}
+
+.motion-ok .rot-dots {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-left: 0.3em;
+  vertical-align: middle;
+}
+
+.rot-dots::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  translate: -50% 0;
+  background: var(--fern);
+}
+
+.rot-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.2px var(--fern);
+  cursor: pointer;
+  transition: background 200ms, box-shadow 200ms;
+}
+
+.rot-dot.is-on {
+  background: var(--forest);
+  box-shadow: inset 0 0 0 1.2px var(--forest), 0 0 0 2px var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rot-dot {
+    transition: none;
   }
 }
