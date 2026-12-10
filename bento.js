@@ -1034,6 +1034,59 @@
     toTop.addEventListener("click", () => glideTo(0));
   }
 
+  // ---------- phones: fit the name exactly to the screen ----------
+  // The CSS sizes the name from a fixed ratio measured on one machine. Phones
+  // draw fonts slightly differently, and may show a wider backup font until
+  // Inter Tight loads, so on phones the name is measured as it is actually
+  // drawn and sized so its letters run exactly edge to edge.
+  const nameEl = document.querySelector(".name");
+  const fitName = () => {
+    if (!nameEl) return;
+    if (!phone.matches) {
+      nameEl.style.fontSize = "";
+      nameEl.style.marginLeft = "";
+      return;
+    }
+    const page = nameEl.parentElement;
+    const pcs = getComputedStyle(page);
+    const target =
+      page.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+    const text = nameEl.textContent.replace(/\s+/g, " ").trim().toUpperCase();
+    const loaded = document.fonts && document.fonts.check('400 64px "Inter Tight"');
+    let k; // ink width ÷ font size
+    let lsb; // left side bearing of the F ÷ font size
+    if (loaded) {
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = '400 100px "Inter Tight"';
+      const m = ctx.measureText(text);
+      const ls = -0.045 * 100 * (text.length - 1);
+      k = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight + ls) / 100;
+      lsb = -m.actualBoundingBoxLeft / 100;
+    } else {
+      // backup font: fit the drawn width of the words instead
+      const r = document.createRange();
+      r.selectNodeContents(nameEl);
+      const fs = parseFloat(getComputedStyle(nameEl).fontSize);
+      k = r.getBoundingClientRect().width / fs;
+      lsb = 0;
+    }
+    if (!(k > 0)) return;
+    // a hair under the full width, so rounding can never push a letter out
+    const size = (target * 0.998) / k;
+    nameEl.style.fontSize = `${size.toFixed(2)}px`;
+    nameEl.style.marginLeft = `${(-lsb * size).toFixed(2)}px`;
+  };
+  fitName();
+  if (document.fonts) {
+    document.fonts.ready.then(fitName);
+    document.fonts.addEventListener?.("loadingdone", fitName);
+  }
+  let fitFrame = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitName);
+  });
+
   // ---------- name rise ----------
 
   const riseName = () => {
