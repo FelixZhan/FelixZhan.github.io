@@ -1105,7 +1105,7 @@
         },
       ],
       {
-        duration: 520,
+        duration: 700,
         easing: "cubic-bezier(0.2, 0.7, 0.1, 1)",
         fill: "forwards",
       },
@@ -1115,7 +1115,7 @@
         { backgroundColor: "rgba(255, 255, 255, 1)" },
         { backgroundColor: "rgba(255, 255, 255, 0)" },
       ],
-      { duration: 380, delay: 60, easing: "ease-out", fill: "forwards" },
+      { duration: 520, delay: 90, easing: "ease-out", fill: "forwards" },
     );
     await Promise.all([travel.finished, reveal.finished]);
   };
@@ -1125,11 +1125,12 @@
       if (i === dots.length - 3) await ready;
       if (skipped) break;
       dots[i].classList.add("on");
-      await step(28);
+      await step(45);
     }
     if (!skipped) {
       loaderFigure.classList.add("drawn");
-      await step(300);
+      // hold on the finished figure before it flies into its card
+      await step(1000);
     }
     await fly();
     done();

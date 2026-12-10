@@ -596,7 +596,9 @@ button {
 }
 
 .statement {
-  font-size: clamp(1.45rem, 2.15vw, 2.3rem);
+  /* about 6% under the size where "working on human–AI interaction" would
+     just fit, so it never drops to a third line on any browser's fonts */
+  font-size: clamp(1.38rem, 2.02vw, 2.16rem);
   line-height: 1.12;
   letter-spacing: -0.028em;
   text-wrap: balance;
@@ -1352,12 +1354,12 @@ html:has(.detail[open]) {
 
 .loader .drawn line {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 220ms ease-out;
+  transition: stroke-dashoffset 160ms ease-out;
 }
 
 .loader .drawn .head {
   opacity: 1;
-  transition: opacity 220ms ease-out;
+  transition: opacity 160ms ease-out;
 }
 
 .is-loading .hai .figure {
