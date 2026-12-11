@@ -683,29 +683,51 @@
     syncWords();
     if (hadFocus) into.focus({ preventScroll: true });
     sizeRotator();
-    // the top card lifts away and the next rises from the stack beneath it
+    // The top card lifts straight up off the deck, then drops behind it into
+    // the last slot, while the card beneath slides forward to the front.
     const folding = rotator && rotator.classList.contains("is-folding");
     if (rotating() && !open && !folding && into.animate) {
+      const DECK = 900;
+      const n = words.length;
+      const peekA = getComputedStyle(words[(i + 1) % n]).backgroundColor;
+      const peekB = getComputedStyle(words[(i + 2) % n]).backgroundColor;
       out.animate(
         [
-          { visibility: "visible", zIndex: 3, opacity: 1, transform: "none" },
-          {
-            visibility: "visible",
-            zIndex: 3,
-            opacity: 0,
-            transform: "translateY(-12%) scale(1.03)",
-          },
+          { visibility: "visible", zIndex: 3, transform: "none", opacity: 1, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
+          { visibility: "visible", zIndex: 3, transform: "translateY(-72%)", opacity: 1, offset: 0.34 },
+          { visibility: "visible", zIndex: 0, transform: "translateY(-72%)", opacity: 1, offset: 0.341, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
+          { visibility: "visible", zIndex: 0, transform: "translateY(0.4em) scale(0.92)", opacity: 1, offset: 0.86 },
+          { visibility: "visible", zIndex: 0, transform: "translateY(0.4em) scale(0.92)", opacity: 0 },
         ],
-        { duration: 260, easing: "cubic-bezier(0.2, 0, 0.4, 1)" },
+        { duration: DECK },
+      );
+      // once behind the deck its words fade, like the cards waiting there
+      out.animate(
+        [{ color: out.style.color || getComputedStyle(out).color, offset: 0.34 }, { color: "transparent", offset: 0.6 }, { color: "transparent" }],
+        { duration: DECK },
       );
       into.animate(
-        [{ transform: "translateY(0.2em) scale(0.96)" }, { transform: "none" }],
-        { duration: 560, easing: RISE },
+        [
+          { transform: "translateY(0.2em) scale(0.96)", offset: 0 },
+          { transform: "translateY(0.2em) scale(0.96)", offset: 0.3, easing: RISE },
+          { transform: "none" },
+        ],
+        { duration: DECK },
       );
-      // its words appear once the card above has mostly gone
+      // its words appear once it reaches the front
       into.animate(
-        [{ color: "transparent" }, { color: "transparent", offset: 0.35 }],
-        { duration: 520, easing: "ease-out" },
+        [{ color: "transparent" }, { color: "transparent", offset: 0.55 }],
+        { duration: DECK, easing: "ease-out" },
+      );
+      // the stack's last layer opens up as the lifted card arrives behind it
+      into.animate(
+        [
+          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.2em 0 -0.09em ${peekB}` },
+          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.2em 0 -0.09em ${peekB}`, offset: 0.45 },
+          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.4em 0 -0.18em ${peekB}`, offset: 0.86 },
+          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.4em 0 -0.18em ${peekB}` },
+        ],
+        { duration: DECK },
       );
     }
   }
