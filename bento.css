@@ -695,6 +695,68 @@ button {
 
 .motion-ok .rot-word.is-current {
   transform: none;
+  z-index: 2;
+}
+
+/* After three rounds the word rests as a small stack: the word showing, with
+   the other two areas' colours peeking out beneath it like cards. Clicking
+   it (or the word at any time) unfolds all three, one per line, each in its
+   own colour; choosing one folds them back and opens its card. */
+.motion-ok .rot-word {
+  transition: box-shadow 450ms var(--rise);
+}
+
+.motion-ok .rotator.is-stack,
+.motion-ok .rotator.is-open {
+  overflow: visible;
+  clip-path: none;
+}
+
+.motion-ok .rotator.is-stack .rot-word:not(.is-current) {
+  transform: none;
+  visibility: hidden;
+}
+
+/* the other words stay visible while they slide back behind the front one */
+.motion-ok .rotator.is-stack.is-folding .rot-word:not(.is-current) {
+  visibility: visible;
+}
+
+.motion-ok .rotator.is-stack .rot-word.is-current {
+  box-shadow:
+    0 0.2em 0 -0.09em var(--peek-a, transparent),
+    0 0.4em 0 -0.18em var(--peek-b, transparent);
+}
+
+/* pointing at the stack fans its layers out a little */
+.motion-ok .rotator.is-stack .rot-word.is-current:focus-visible {
+  box-shadow:
+    0 0.27em 0 -0.09em var(--peek-a, transparent),
+    0 0.54em 0 -0.18em var(--peek-b, transparent);
+}
+
+@media (hover: hover) {
+  .motion-ok .rotator.is-stack .rot-word.is-current:hover {
+    box-shadow:
+      0 0.27em 0 -0.09em var(--peek-a, transparent),
+      0 0.54em 0 -0.18em var(--peek-b, transparent);
+  }
+}
+
+/* open: one word per line, in the sentence's order */
+.motion-ok .rotator.is-open {
+  row-gap: 0.14em;
+}
+
+.motion-ok .rotator.is-open .rot-word {
+  grid-area: auto;
+  transform: none;
+}
+
+/* the little dots only follow the rotation */
+.motion-ok .rotator.is-stack + .rot-dots,
+.motion-ok .rotator.is-open + .rot-dots {
+  display: none;
 }
 
 /* on phones the slot holds the longest word's width (set in bento.js), so it
@@ -1612,6 +1674,16 @@ html:has(.detail[open]) {
     display: inline;
   }
 
+  /* without motion all three areas show at once, so they wrap (each chip
+     stays whole) instead of running off the screen */
+  html:not(.motion-ok) .statement {
+    white-space: normal;
+  }
+
+  html:not(.motion-ok) .rot-word {
+    white-space: nowrap;
+  }
+
   /* the photo sits flush right and grows leftward; about as tall as the
      three lines of the statement */
   .intro .portrait {
@@ -1955,9 +2027,12 @@ html:has(.detail[open]) {
     opacity: 0;
     translate: 0 10px;
     pointer-events: none;
+    /* hidden from the keyboard and screen readers too, once it has faded */
+    visibility: hidden;
     transition:
       opacity 220ms var(--move),
-      translate 220ms var(--move);
+      translate 220ms var(--move),
+      visibility 0s linear 220ms;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -1965,6 +2040,11 @@ html:has(.detail[open]) {
     opacity: 1;
     translate: 0 0;
     pointer-events: auto;
+    visibility: visible;
+    transition:
+      opacity 220ms var(--move),
+      translate 220ms var(--move),
+      visibility 0s;
   }
 
   .to-top svg {

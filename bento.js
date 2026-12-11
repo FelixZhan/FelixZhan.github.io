@@ -2,8 +2,10 @@
 // 1. Keypoint intro: dots appear as the page loads, join into a dancer,
 //    and the dancer flies into the human-AI interaction card.
 // 2. The name rises out of its masks as the page is revealed.
-// 3. The intro's last words rotate through the three research areas.
-//    Choosing one (or a small card) swaps that card into the tall slot.
+// 3. The intro's last words rotate through the three research areas,
+//    three rounds, then rest as a small stack. Clicking the word (at any
+//    time) unfolds all three, one per line; choosing one folds them back and
+//    swaps that card into the tall slot. Clicking elsewhere folds them back.
 // 4. Tap the dancer to change its pose.
 // 5. Paper and LinkedIn links show a preview card on hover.
 
@@ -286,9 +288,10 @@
         best = i;
       }
     });
-    [...deckDots.children].forEach((dot, i) =>
-      dot.classList.toggle("is-on", i === best),
-    );
+    [...deckDots.children].forEach((dot, i) => {
+      dot.classList.toggle("is-on", i === best);
+      dot.setAttribute("aria-current", String(i === best));
+    });
     // a glide we started passes other cards on its way; ignore them
     if (deckTarget !== -1) {
       if (best === deckTarget) deckTarget = -1;
@@ -506,6 +509,13 @@
   let timer = 0;
   let paused = false;
   const rotating = () => root.classList.contains("motion-ok");
+  // open: all three words shown, one per line. settled: the rotation is over
+  // (three rounds, or the visitor opened the words) and the word rests as a stack.
+  let open = false;
+  let settled = false;
+  let advances = 0;
+  const ROUNDS = 3;
+  const statement = rotator ? rotator.closest(".statement") : null;
 
   // The slot is as wide as the word showing, so it reads in line with "working on".
   // On phones the slot keeps the width of the longest word, so the line never
@@ -513,22 +523,145 @@
   const narrow = window.matchMedia("(max-width: 700px)");
   const sizeRotator = () => {
     if (!rotator || !rotating()) return;
-    const w = narrow.matches
+    const w = narrow.matches || open
       ? Math.max(...words.map((word) => word.offsetWidth))
       : words[currentWord].offsetWidth;
     rotator.style.setProperty("--rot-w", `${w}px`);
   };
   if (document.fonts) document.fonts.ready.then(sizeRotator);
   window.addEventListener("resize", sizeRotator);
+  // text-only zoom or a late font resizes the words without a resize event
+  if (window.ResizeObserver && words.length) {
+    const wordSizes = new ResizeObserver(() => sizeRotator());
+    words.forEach((word) => wordSizes.observe(word));
+  }
 
-  // Only the visible word is reachable while the words take turns.
+  // Only the visible word is reachable while the words take turns or rest
+  // as a stack; all three are once the stack is open.
   const syncWords = () => {
     words.forEach((word, i) => {
-      const hidden = rotating() && i !== currentWord;
+      const hidden = rotating() && !open && i !== currentWord;
       word.tabIndex = hidden ? -1 : 0;
       if (hidden) word.setAttribute("aria-hidden", "true");
       else word.removeAttribute("aria-hidden");
+      // the word showing opens the list rather than its card
+      if (rotating() && !open && i === currentWord) {
+        const text = word.textContent.replace(/\s+/g, " ").trim();
+        word.setAttribute("aria-expanded", "false");
+        word.setAttribute("aria-label", `${text}: show all three research areas`);
+      } else {
+        word.removeAttribute("aria-expanded");
+        word.removeAttribute("aria-label");
+      }
     });
+  };
+
+  // the stack's lower layers wear the colours of the next two words
+  const setPeeks = () => {
+    if (!rotator) return;
+    const n = words.length;
+    ["a", "b"].forEach((key, k) => {
+      const word = words[(currentWord + k + 1) % n];
+      rotator.style.setProperty(`--peek-${key}`, getComputedStyle(word).backgroundColor);
+    });
+  };
+
+  const stopMotion = () => {
+    words.forEach((word) => word.getAnimations().forEach((a) => a.cancel()));
+    if (statement) statement.getAnimations().forEach((a) => a.cancel());
+  };
+
+  // The sentence grows or shrinks by two lines; ease its height so the
+  // text below glides instead of jumping.
+  const easeStatement = (from, duration, easing) => {
+    const to = statement.getBoundingClientRect().height;
+    if (Math.abs(to - from) < 1) return;
+    statement.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration,
+      easing,
+    });
+  };
+
+  // The words slide out of the stack into a list, one per line.
+  function expand() {
+    if (open || !rotator || !rotating()) return;
+    settled = true;
+    clearInterval(timer);
+    stopMotion();
+    const from = words[currentWord].getBoundingClientRect();
+    const h0 = statement.getBoundingClientRect().height;
+    open = true;
+    rotator.classList.remove("is-stack", "is-folding");
+    rotator.classList.add("is-open");
+    syncWords();
+    sizeRotator();
+    words.forEach((word, i) => {
+      const to = word.getBoundingClientRect();
+      const front = i === currentWord;
+      const order = (i - currentWord + words.length) % words.length;
+      word.animate(
+        [
+          {
+            transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`,
+            opacity: front ? 1 : 0,
+          },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 560, delay: order * 45, easing: RISE, fill: "backwards" },
+      );
+    });
+    easeStatement(h0, 560, RISE);
+  }
+
+  // The list slides back into a stack with word i in front.
+  function collapse(i = currentWord) {
+    if (!open) return Promise.resolve();
+    open = false;
+    stopMotion();
+    const first = words.map((word) => word.getBoundingClientRect());
+    const h0 = statement.getBoundingClientRect().height;
+    if (i !== currentWord) {
+      words[currentWord].classList.remove("is-current");
+      words[i].classList.add("is-current");
+      currentWord = i;
+      markDot();
+    }
+    rotator.classList.remove("is-open");
+    rotator.classList.add("is-stack", "is-folding");
+    setPeeks();
+    syncWords();
+    sizeRotator();
+    const FOLD_IN = "cubic-bezier(0.5, 0, 0.2, 1)";
+    const moves = words.map((word, k) => {
+      const to = word.getBoundingClientRect();
+      return word.animate(
+        [
+          {
+            transform: `translate(${first[k].left - to.left}px, ${first[k].top - to.top}px)`,
+            opacity: 1,
+          },
+          { transform: "none", opacity: k === currentWord ? 1 : 0 },
+        ],
+        { duration: 420, easing: FOLD_IN },
+      );
+    });
+    easeStatement(h0, 420, FOLD_IN);
+    return Promise.all(moves.map((a) => a.finished))
+      .catch(() => {})
+      .then(() => {
+        if (!open) rotator.classList.remove("is-folding");
+      });
+  }
+
+  // After three rounds the word rests as a stack.
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    clearInterval(timer);
+    if (open || !rotator) return;
+    setPeeks();
+    rotator.classList.add("is-stack");
+    syncWords();
   };
 
   function showWord(i) {
@@ -537,6 +670,22 @@
     const into = words[i];
     out.classList.remove("is-current");
     into.classList.add("is-current");
+    if (settled) {
+      // resting as a stack: the chosen area comes to the front
+      currentWord = i;
+      setPeeks();
+      syncWords();
+      sizeRotator();
+      if (rotating() && !open && into.animate)
+        into.animate(
+          [
+            { transform: "translateY(18%)", opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: 420, easing: RISE },
+        );
+      return;
+    }
     if (rotating() && !reduceMotion.matches && into.animate) {
       const timing = { duration: 550, easing: RISE };
       out.animate(
@@ -554,23 +703,28 @@
     sizeRotator();
   }
 
-  // The words keep taking turns for as long as the page is open. They only
+  // The words take turns for three rounds, then rest as a stack. They
   // pause while a mouse rests on them or the keyboard is on them.
   const tick = () => {
-    if (paused || document.hidden) return;
+    if (settled || paused || document.hidden) return;
+    if (advances >= words.length * ROUNDS) {
+      settle();
+      return;
+    }
+    advances += 1;
     showWord((currentWord + 1) % words.length);
   };
 
   let started = false;
   const startRotation = () => {
-    if (!rotating() || words.length < 2) return;
+    if (!rotating() || words.length < 2 || settled) return;
     started = true;
     clearInterval(timer);
     timer = setInterval(tick, 1900);
   };
 
   function restartRotation() {
-    if (started) startRotation();
+    if (started && !settled) startRotation();
   }
 
   // Three small dots after the rotating word, one per area, like the
@@ -581,7 +735,7 @@
   words.forEach((word, i) => {
     const dot = document.createElement("span");
     dot.className = "rot-dot";
-    dot.addEventListener("click", () => feature(word.dataset.area));
+    dot.addEventListener("click", () => expand());
     rotDots.append(dot);
   });
   function markDot() {
@@ -593,14 +747,50 @@
   }
 
   if (rotator) {
-    words.forEach((word) =>
-      word.addEventListener("click", () => feature(word.dataset.area)),
+    // The first click unfolds the words; a word chosen from the list folds
+    // them back, then opens its card. Without motion the three words are a
+    // plain sentence and each opens its card at once.
+    words.forEach((word, i) =>
+      word.addEventListener("click", () => {
+        if (!rotating()) {
+          feature(word.dataset.area);
+          return;
+        }
+        if (!open) {
+          expand();
+          return;
+        }
+        collapse(i).then(() => {
+          if (!open) feature(word.dataset.area);
+        });
+      }),
     );
-    // Hovering or focusing a word lights up the card it opens.
+    // a click or tap anywhere else folds the list back
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (open && !rotator.contains(e.target)) collapse();
+      },
+      true,
+    );
+    rotator.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && open) {
+        collapse();
+        words[currentWord].focus();
+      }
+    });
+    // the keyboard leaving the list folds it back too
+    rotator.addEventListener("focusout", (e) => {
+      if (open && e.relatedTarget && !rotator.contains(e.relatedTarget))
+        collapse();
+    });
+    // Hovering or focusing a word in the open list lights up the card it opens.
     words.forEach((word) => {
       const card = cards[word.dataset.area];
       if (!card) return;
-      const on = () => card.classList.add("is-hinted");
+      const on = () => {
+        if (!rotating() || open) card.classList.add("is-hinted");
+      };
       const off = () => card.classList.remove("is-hinted");
       word.addEventListener("pointerenter", on);
       word.addEventListener("pointerleave", off);
@@ -852,6 +1042,13 @@
     // and most of the third, so there is always a visible cue that the list scrolls.
     const wide = window.matchMedia("(min-width: 701px)");
     const sizeTrack = () => {
+      if (wide.matches) {
+        track.tabIndex = 0;
+        track.setAttribute("aria-label", "Experience, scrollable");
+      } else {
+        track.removeAttribute("tabindex");
+        track.setAttribute("aria-label", "Experience");
+      }
       if (!wide.matches || items.length < 3) {
         track.style.height = "";
         return;
@@ -1124,6 +1321,7 @@
   };
   window.addEventListener("pointerdown", skip, { once: true });
   window.addEventListener("keydown", skip, { once: true });
+  window.addEventListener("wheel", skip, { once: true, passive: true });
 
   const step = (ms) => wait(skipped ? 0 : ms);
 
