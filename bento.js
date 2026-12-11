@@ -2,10 +2,11 @@
 // 1. Keypoint intro: dots appear as the page loads, join into a dancer,
 //    and the dancer flies into the human-AI interaction card.
 // 2. The name rises out of its masks as the page is revealed.
-// 3. The intro's last words rotate through the three research areas,
-//    three rounds, then rest as a small stack. Clicking the word (at any
-//    time) unfolds all three, one per line; choosing one folds them back and
-//    swaps that card into the tall slot. Clicking elsewhere folds them back.
+// 3. The intro's last words take turns on a small card stack, one area
+//    at a time. Clicking the word unfolds all three, one per line; choosing
+//    one folds them back and swaps that card into the tall slot. Clicking
+//    elsewhere just folds them back. Either way the word rests for 2s, then
+//    the words take turns again.
 // 4. Tap the dancer to change its pose.
 // 5. Paper and LinkedIn links show a preview card on hover.
 
@@ -509,12 +510,11 @@
   let timer = 0;
   let paused = false;
   const rotating = () => root.classList.contains("motion-ok");
-  // open: all three words shown, one per line. settled: the rotation is over
-  // (three rounds, or the visitor opened the words) and the word rests as a stack.
+  // open: all three words shown, one per line (the words wait meanwhile).
+  // hold: the 2s rest after the list folds back, before the words turn again.
   let open = false;
-  let settled = false;
-  let advances = 0;
-  const ROUNDS = 3;
+  let hold = 0;
+  const HOLD = 2000;
   const statement = rotator ? rotator.closest(".statement") : null;
 
   // The slot is as wide as the word showing, so it reads in line with "working on".
@@ -585,13 +585,14 @@
   // The words slide out of the stack into a list, one per line.
   function expand() {
     if (open || !rotator || !rotating()) return;
-    settled = true;
     clearInterval(timer);
+    clearTimeout(hold);
+    hold = 0;
     stopMotion();
     const from = words[currentWord].getBoundingClientRect();
     const h0 = statement.getBoundingClientRect().height;
     open = true;
-    rotator.classList.remove("is-stack", "is-folding");
+    rotator.classList.remove("is-folding");
     rotator.classList.add("is-open");
     syncWords();
     sizeRotator();
@@ -613,6 +614,21 @@
     easeStatement(h0, 560, RISE);
   }
 
+  // The word rests for two seconds, then the words take turns again.
+  const holdThenRotate = () => {
+    clearInterval(timer);
+    clearTimeout(hold);
+    hold = setTimeout(() => {
+      hold = 0;
+      if (open) return;
+      // a mouse still resting on the word doesn't hold it; keyboard focus does
+      const focused = document.activeElement;
+      paused = rotator.contains(focused) && focused.matches(":focus-visible");
+      tick();
+      startRotation();
+    }, HOLD);
+  };
+
   // The list slides back into a stack with word i in front.
   function collapse(i = currentWord) {
     if (!open) return Promise.resolve();
@@ -624,10 +640,9 @@
       words[currentWord].classList.remove("is-current");
       words[i].classList.add("is-current");
       currentWord = i;
-      markDot();
     }
     rotator.classList.remove("is-open");
-    rotator.classList.add("is-stack", "is-folding");
+    rotator.classList.add("is-folding");
     setPeeks();
     syncWords();
     sizeRotator();
@@ -649,20 +664,11 @@
     return Promise.all(moves.map((a) => a.finished))
       .catch(() => {})
       .then(() => {
-        if (!open) rotator.classList.remove("is-folding");
+        if (open) return;
+        rotator.classList.remove("is-folding");
+        holdThenRotate();
       });
   }
-
-  // After three rounds the word rests as a stack.
-  const settle = () => {
-    if (settled) return;
-    settled = true;
-    clearInterval(timer);
-    if (open || !rotator) return;
-    setPeeks();
-    rotator.classList.add("is-stack");
-    syncWords();
-  };
 
   function showWord(i) {
     if (i < 0 || i === currentWord) return;
@@ -670,80 +676,58 @@
     const into = words[i];
     out.classList.remove("is-current");
     into.classList.add("is-current");
-    if (settled) {
-      // resting as a stack: the chosen area comes to the front
-      currentWord = i;
-      setPeeks();
-      syncWords();
-      sizeRotator();
-      if (rotating() && !open && into.animate)
-        into.animate(
-          [
-            { transform: "translateY(18%)", opacity: 0 },
-            { transform: "none", opacity: 1 },
-          ],
-          { duration: 420, easing: RISE },
-        );
-      return;
-    }
-    if (rotating() && !reduceMotion.matches && into.animate) {
-      const timing = { duration: 550, easing: RISE };
+    currentWord = i;
+    setPeeks();
+    // focus left on the word (after a click) moves to the word now showing
+    const hadFocus = document.activeElement === out;
+    syncWords();
+    if (hadFocus) into.focus({ preventScroll: true });
+    sizeRotator();
+    // the top card lifts away and the next rises from the stack beneath it
+    const folding = rotator && rotator.classList.contains("is-folding");
+    if (rotating() && !open && !folding && into.animate) {
       out.animate(
-        [{ transform: "translateY(0)" }, { transform: "translateY(-140%)" }],
-        timing,
+        [
+          { visibility: "visible", zIndex: 3, opacity: 1, transform: "none" },
+          {
+            visibility: "visible",
+            zIndex: 3,
+            opacity: 0,
+            transform: "translateY(-12%) scale(1.03)",
+          },
+        ],
+        { duration: 260, easing: "cubic-bezier(0.2, 0, 0.4, 1)" },
       );
       into.animate(
-        [{ transform: "translateY(115%)" }, { transform: "translateY(0)" }],
-        timing,
+        [{ transform: "translateY(0.2em) scale(0.96)" }, { transform: "none" }],
+        { duration: 560, easing: RISE },
+      );
+      // its words appear once the card above has mostly gone
+      into.animate(
+        [{ color: "transparent" }, { color: "transparent", offset: 0.35 }],
+        { duration: 520, easing: "ease-out" },
       );
     }
-    currentWord = i;
-    syncWords();
-    markDot();
-    sizeRotator();
   }
 
-  // The words take turns for three rounds, then rest as a stack. They
-  // pause while a mouse rests on them or the keyboard is on them.
+  // The words take turns for as long as the page is open. They pause while a
+  // mouse rests on them, the keyboard is on them or the list is open, and for
+  // two seconds after the list folds back.
   const tick = () => {
-    if (settled || paused || document.hidden) return;
-    if (advances >= words.length * ROUNDS) {
-      settle();
-      return;
-    }
-    advances += 1;
+    if (open || hold || paused || document.hidden) return;
     showWord((currentWord + 1) % words.length);
   };
 
   let started = false;
   const startRotation = () => {
-    if (!rotating() || words.length < 2 || settled) return;
+    if (!rotating() || words.length < 2 || open || hold) return;
     started = true;
     clearInterval(timer);
     timer = setInterval(tick, 1900);
   };
 
   function restartRotation() {
-    if (started && !settled) startRotation();
-  }
-
-  // Three small dots after the rotating word, one per area, like the
-  // Experience timeline: the area showing is filled. Clicking one opens it.
-  const rotDots = document.createElement("span");
-  rotDots.className = "rot-dots";
-  rotDots.setAttribute("aria-hidden", "true");
-  words.forEach((word, i) => {
-    const dot = document.createElement("span");
-    dot.className = "rot-dot";
-    dot.addEventListener("click", () => expand());
-    rotDots.append(dot);
-  });
-  function markDot() {
-    [...rotDots.children].forEach((dot, i) => dot.classList.toggle("is-on", i === currentWord));
-  }
-  if (rotator && words.length > 1) {
-    rotator.after(rotDots);
-    markDot();
+    if (started) startRotation();
   }
 
   if (rotator) {
@@ -808,6 +792,7 @@
     });
     rotator.addEventListener("focusout", () => (paused = false));
     syncWords();
+    if (rotating()) setPeeks();
   }
 
   // ---------- link previews: the open graph image, on hover or keyboard focus ----------

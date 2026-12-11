@@ -663,21 +663,22 @@ button {
 }
 
 /* Without motion (or without JavaScript) the three areas read as a sentence.
-   With motion, they stack in one masked slot and take turns. */
+   With motion, the word showing sits on a small stack: the other two areas'
+   colours peek out beneath it like cards. The words take turns, the top card
+   lifting away as the next rises from underneath. Clicking the word unfolds
+   all three, one per line, each in its own colour; choosing one folds them
+   back and opens its card. */
 .st-line {
   display: block;
 }
 
 /* the rotating word sits in line, and its slot is as wide as the word showing */
 .motion-ok .rotator {
+  /* the next two areas' colours, updated in bento.js as the words change */
+  --peek-a: var(--pine);
+  --peek-b: var(--moss);
   display: inline-grid;
   width: var(--rot-w, auto);
-  overflow-x: visible;
-  overflow-y: clip;
-  /* older Safari has no overflow: clip; this hides the waiting words there too */
-  clip-path: inset(0 -100vw);
-  padding: 0 0 0.12em;
-  margin: 0 0 -0.12em;
   transition: width 450ms var(--rise);
 }
 
@@ -690,57 +691,36 @@ button {
   white-space: nowrap;
   justify-self: start;
   align-self: start;
-  transform: translateY(125%);
-}
-
-.motion-ok .rot-word.is-current {
-  transform: none;
-  z-index: 2;
-}
-
-/* After three rounds the word rests as a small stack: the word showing, with
-   the other two areas' colours peeking out beneath it like cards. Clicking
-   it (or the word at any time) unfolds all three, one per line, each in its
-   own colour; choosing one folds them back and opens its card. */
-.motion-ok .rot-word {
+  visibility: hidden;
   transition: box-shadow 450ms var(--rise);
 }
 
-.motion-ok .rotator.is-stack,
-.motion-ok .rotator.is-open {
-  overflow: visible;
-  clip-path: none;
-}
-
-.motion-ok .rotator.is-stack .rot-word:not(.is-current) {
-  transform: none;
-  visibility: hidden;
-}
-
-/* the other words stay visible while they slide back behind the front one */
-.motion-ok .rotator.is-stack.is-folding .rot-word:not(.is-current) {
+.motion-ok .rot-word.is-current {
   visibility: visible;
-}
-
-.motion-ok .rotator.is-stack .rot-word.is-current {
+  z-index: 2;
   box-shadow:
-    0 0.2em 0 -0.09em var(--peek-a, transparent),
-    0 0.4em 0 -0.18em var(--peek-b, transparent);
+    0 0.2em 0 -0.09em var(--peek-a),
+    0 0.4em 0 -0.18em var(--peek-b);
 }
 
 /* pointing at the stack fans its layers out a little */
-.motion-ok .rotator.is-stack .rot-word.is-current:focus-visible {
+.motion-ok .rotator:not(.is-open) .rot-word.is-current:focus-visible {
   box-shadow:
-    0 0.27em 0 -0.09em var(--peek-a, transparent),
-    0 0.54em 0 -0.18em var(--peek-b, transparent);
+    0 0.27em 0 -0.09em var(--peek-a),
+    0 0.54em 0 -0.18em var(--peek-b);
 }
 
 @media (hover: hover) {
-  .motion-ok .rotator.is-stack .rot-word.is-current:hover {
+  .motion-ok .rotator:not(.is-open) .rot-word.is-current:hover {
     box-shadow:
-      0 0.27em 0 -0.09em var(--peek-a, transparent),
-      0 0.54em 0 -0.18em var(--peek-b, transparent);
+      0 0.27em 0 -0.09em var(--peek-a),
+      0 0.54em 0 -0.18em var(--peek-b);
   }
+}
+
+/* the other words stay visible while they slide back behind the front one */
+.motion-ok .rotator.is-folding .rot-word {
+  visibility: visible;
 }
 
 /* open: one word per line, in the sentence's order */
@@ -750,13 +730,8 @@ button {
 
 .motion-ok .rotator.is-open .rot-word {
   grid-area: auto;
-  transform: none;
-}
-
-/* the little dots only follow the rotation */
-.motion-ok .rotator.is-stack + .rot-dots,
-.motion-ok .rotator.is-open + .rot-dots {
-  display: none;
+  visibility: visible;
+  box-shadow: none;
 }
 
 /* on phones the slot holds the longest word's width (set in bento.js), so it
@@ -1518,66 +1493,6 @@ html:has(.detail[open]) {
   .area,
   .area-toggle::before {
     transition: none;
-  }
-}
-
-/* three small dots after the rotating word, stacked like the Experience
-   timeline: a tiny vertical path of the areas */
-.rot-dots {
-  display: none;
-}
-
-.motion-ok .rot-dots {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-left: 0.3em;
-  vertical-align: middle;
-}
-
-.rot-dots::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 3px;
-  bottom: 3px;
-  width: 1px;
-  translate: -50% 0;
-  background: var(--fern);
-}
-
-.rot-dot {
-  position: relative;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1.2px var(--fern);
-  cursor: pointer;
-  transition:
-    background 200ms,
-    box-shadow 200ms;
-}
-
-.rot-dot.is-on {
-  background: var(--forest);
-  box-shadow:
-    inset 0 0 0 1.2px var(--forest),
-    0 0 0 2px var(--accent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rot-dot {
-    transition: none;
-  }
-}
-
-/* on phones the dots are too small to tap with a finger, and they would float
-   apart from short words in the fixed-width slot */
-@media (max-width: 700px) {
-  .motion-ok .rot-dots {
-    display: none;
   }
 }
 
