@@ -556,16 +556,6 @@
     });
   };
 
-  // the stack's lower layers wear the colours of the next two words
-  const setPeeks = () => {
-    if (!rotator) return;
-    const n = words.length;
-    ["a", "b"].forEach((key, k) => {
-      const word = words[(currentWord + k + 1) % n];
-      rotator.style.setProperty(`--peek-${key}`, getComputedStyle(word).backgroundColor);
-    });
-  };
-
   const stopMotion = () => {
     words.forEach((word) => word.getAnimations().forEach((a) => a.cancel()));
     if (statement) statement.getAnimations().forEach((a) => a.cancel());
@@ -585,6 +575,7 @@
   // The words slide out of the stack into a list, one per line.
   function expand() {
     if (open || !rotator || !rotating()) return;
+    magnetReset();
     clearInterval(timer);
     clearTimeout(hold);
     hold = 0;
@@ -643,7 +634,6 @@
     }
     rotator.classList.remove("is-open");
     rotator.classList.add("is-folding");
-    setPeeks();
     syncWords();
     sizeRotator();
     const FOLD_IN = "cubic-bezier(0.5, 0, 0.2, 1)";
@@ -677,57 +667,25 @@
     out.classList.remove("is-current");
     into.classList.add("is-current");
     currentWord = i;
-    setPeeks();
     // focus left on the word (after a click) moves to the word now showing
     const hadFocus = document.activeElement === out;
     syncWords();
     if (hadFocus) into.focus({ preventScroll: true });
     sizeRotator();
-    // The top card lifts straight up off the deck, then drops behind it into
-    // the last slot, while the card beneath slides forward to the front.
+    // The new word rises into the slot as the old one slides up and away.
     const folding = rotator && rotator.classList.contains("is-folding");
     if (rotating() && !open && !folding && into.animate) {
-      const DECK = 900;
-      const n = words.length;
-      const peekA = getComputedStyle(words[(i + 1) % n]).backgroundColor;
-      const peekB = getComputedStyle(words[(i + 2) % n]).backgroundColor;
+      const timing = { duration: 550, easing: RISE };
       out.animate(
         [
-          { visibility: "visible", zIndex: 3, transform: "none", opacity: 1, easing: "cubic-bezier(0.3, 0, 0.2, 1)" },
-          { visibility: "visible", zIndex: 3, transform: "translateY(-72%)", opacity: 1, offset: 0.34 },
-          { visibility: "visible", zIndex: 0, transform: "translateY(-72%)", opacity: 1, offset: 0.341, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
-          { visibility: "visible", zIndex: 0, transform: "translateY(0.4em) scale(0.92)", opacity: 1, offset: 0.86 },
-          { visibility: "visible", zIndex: 0, transform: "translateY(0.4em) scale(0.92)", opacity: 0 },
+          { visibility: "visible", transform: "translateY(0)" },
+          { visibility: "visible", transform: "translateY(-140%)" },
         ],
-        { duration: DECK },
-      );
-      // once behind the deck its words fade, like the cards waiting there
-      out.animate(
-        [{ color: out.style.color || getComputedStyle(out).color, offset: 0.34 }, { color: "transparent", offset: 0.6 }, { color: "transparent" }],
-        { duration: DECK },
+        timing,
       );
       into.animate(
-        [
-          { transform: "translateY(0.2em) scale(0.96)", offset: 0 },
-          { transform: "translateY(0.2em) scale(0.96)", offset: 0.3, easing: RISE },
-          { transform: "none" },
-        ],
-        { duration: DECK },
-      );
-      // its words appear once it reaches the front
-      into.animate(
-        [{ color: "transparent" }, { color: "transparent", offset: 0.55 }],
-        { duration: DECK, easing: "ease-out" },
-      );
-      // the stack's last layer opens up as the lifted card arrives behind it
-      into.animate(
-        [
-          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.2em 0 -0.09em ${peekB}` },
-          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.2em 0 -0.09em ${peekB}`, offset: 0.45 },
-          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.4em 0 -0.18em ${peekB}`, offset: 0.86 },
-          { boxShadow: `0 0.2em 0 -0.09em ${peekA}, 0 0.4em 0 -0.18em ${peekB}` },
-        ],
-        { duration: DECK },
+        [{ transform: "translateY(125%)" }, { transform: "translateY(0)" }],
+        timing,
       );
     }
   }
@@ -763,7 +721,8 @@
           return;
         }
         if (!open) {
-          expand();
+          // the word glides home from the pointer first, then unfolds
+          settleThen(expand);
           return;
         }
         collapse(i).then(() => {
@@ -814,7 +773,104 @@
     });
     rotator.addEventListener("focusout", () => (paused = false));
     syncWords();
-    if (rotating()) setPeeks();
+  }
+
+  // ---------- the word leans toward a mouse pointer (magnetic) ----------
+  // Wider screens only. As the pointer comes near, the word follows it a
+  // little (15% of the distance); when the pointer leaves, it springs back with
+  // a small overshoot. Off on phones, touch screens, with Reduce Motion, and
+  // while the list is open.
+  const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const PULL = 0.15; // how far the word follows the pointer
+  const REACH = 36; // px around the word where the pull starts
+  let pullX = 0;
+  let pullY = 0;
+  let pulling = false;
+  const pullTo = (x, y, settle) => {
+    pullX = x;
+    pullY = y;
+    rotator.style.transition = settle
+      ? "translate 560ms cubic-bezier(0.34, 1.56, 0.64, 1), width 450ms var(--rise)"
+      : "translate 180ms cubic-bezier(0.2, 0.7, 0.1, 1), width 450ms var(--rise)";
+    rotator.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+  };
+  const release = () => {
+    if (!pulling) return;
+    pulling = false;
+    pullTo(0, 0, true);
+  };
+  // Glide the word back to rest, then run next: so a click never shows the
+  // list jumping from a pulled position.
+  let settling = false;
+  function settleThen(next) {
+    if (settling) return;
+    if (Math.abs(pullX) < 0.5 && Math.abs(pullY) < 0.5) {
+      magnetReset();
+      next();
+      return;
+    }
+    settling = true;
+    pulling = false;
+    pullX = 0;
+    pullY = 0;
+    rotator.style.transition =
+      "translate 240ms cubic-bezier(0.22, 1, 0.36, 1), width 450ms var(--rise)";
+    rotator.style.translate = "0px 0px";
+    setTimeout(() => {
+      settling = false;
+      magnetReset();
+      next();
+    }, 250);
+  }
+  function magnetReset() {
+    if (!rotator) return;
+    pulling = false;
+    pullX = 0;
+    pullY = 0;
+    rotator.style.transition = "";
+    rotator.style.translate = "";
+  }
+  if (rotator && words.length) {
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (
+          e.pointerType !== "mouse" ||
+          settling ||
+          phone.matches ||
+          !fineHover.matches ||
+          reduceMotion.matches ||
+          !rotating() ||
+          open ||
+          rotator.classList.contains("is-folding")
+        ) {
+          release();
+          return;
+        }
+        // where the word sits at rest (its box minus the current pull)
+        const box = words[currentWord].getBoundingClientRect();
+        const left = box.left - pullX;
+        const top = box.top - pullY;
+        const near =
+          e.clientX > left - REACH &&
+          e.clientX < left + box.width + REACH &&
+          e.clientY > top - REACH &&
+          e.clientY < top + box.height + REACH;
+        if (!near) {
+          release();
+          return;
+        }
+        pulling = true;
+        pullTo(
+          (e.clientX - (left + box.width / 2)) * PULL,
+          (e.clientY - (top + box.height / 2)) * PULL,
+          false,
+        );
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener("mouseleave", release);
+    window.addEventListener("blur", release);
   }
 
   // ---------- link previews: the open graph image, on hover or keyboard focus ----------

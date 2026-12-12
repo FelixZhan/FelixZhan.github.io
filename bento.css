@@ -663,23 +663,30 @@ button {
 }
 
 /* Without motion (or without JavaScript) the three areas read as a sentence.
-   With motion, the word showing sits on a small stack: the other two areas'
-   colours peek out beneath it like cards. The words take turns, the top card
-   lifting away as the next rises from underneath. Clicking the word unfolds
-   all three, one per line, each in its own colour; choosing one folds them
-   back and opens its card. */
+   With motion, the words take turns in one masked slot, each rising into
+   place as the last slides up and away. Clicking the word unfolds all three,
+   one per line, each in its own colour; choosing one folds them back and opens
+   its card, and the words start turning again. On a mouse, the word leans
+   toward the pointer (bento.js). */
 .st-line {
   display: block;
 }
 
 /* the rotating word sits in line, and its slot is as wide as the word showing */
 .motion-ok .rotator {
-  /* the next two areas' colours, updated in bento.js as the words change */
-  --peek-a: var(--pine);
-  --peek-b: var(--moss);
   display: inline-grid;
   width: var(--rot-w, auto);
   transition: width 450ms var(--rise);
+}
+
+/* while the words take turns, the slot masks them top and bottom so each one
+   rises in and slides out of view (not while the list is open or folding) */
+.motion-ok .rotator:not(.is-open):not(.is-folding) {
+  overflow-y: clip;
+  /* older Safari has no overflow: clip; this masks the words there too */
+  clip-path: inset(0 -100vw);
+  padding: 0 0 0.12em;
+  margin: 0 0 -0.12em;
 }
 
 .motion-ok .rot-sep {
@@ -692,30 +699,11 @@ button {
   justify-self: start;
   align-self: start;
   visibility: hidden;
-  transition: box-shadow 450ms var(--rise);
 }
 
 .motion-ok .rot-word.is-current {
   visibility: visible;
   z-index: 2;
-  box-shadow:
-    0 0.2em 0 -0.09em var(--peek-a),
-    0 0.4em 0 -0.18em var(--peek-b);
-}
-
-/* pointing at the stack fans its layers out a little */
-.motion-ok .rotator:not(.is-open) .rot-word.is-current:focus-visible {
-  box-shadow:
-    0 0.27em 0 -0.09em var(--peek-a),
-    0 0.54em 0 -0.18em var(--peek-b);
-}
-
-@media (hover: hover) {
-  .motion-ok .rotator:not(.is-open) .rot-word.is-current:hover {
-    box-shadow:
-      0 0.27em 0 -0.09em var(--peek-a),
-      0 0.54em 0 -0.18em var(--peek-b);
-  }
 }
 
 /* the other words stay visible while they slide back behind the front one */
@@ -731,7 +719,6 @@ button {
 .motion-ok .rotator.is-open .rot-word {
   grid-area: auto;
   visibility: visible;
-  box-shadow: none;
 }
 
 /* on phones the slot holds the longest word's width (set in bento.js), so it
