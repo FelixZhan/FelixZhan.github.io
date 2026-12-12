@@ -777,11 +777,11 @@
 
   // ---------- the word leans toward a mouse pointer (magnetic) ----------
   // Wider screens only. As the pointer comes near, the word follows it a
-  // little (15% of the distance); when the pointer leaves, it springs back with
+  // little (5% of the distance); when the pointer leaves, it springs back with
   // a small overshoot. Off on phones, touch screens, with Reduce Motion, and
   // while the list is open.
   const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const PULL = 0.15; // how far the word follows the pointer
+  const PULL = 0.05; // how far the word follows the pointer
   const REACH = 36; // px around the word where the pull starts
   let pullX = 0;
   let pullY = 0;
