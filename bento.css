@@ -54,6 +54,10 @@
 
 html {
   background: var(--paper);
+  /* keep the scrollbar's space when a popup locks the page, so the page
+     never widens and reflows behind it (classic scrollbars, e.g. Windows) */
+  scrollbar-gutter: stable;
+  transition: background-color 220ms ease-out;
   color: var(--pine);
   font-family: "Inter Tight", system-ui, sans-serif;
   font-size: 100%;
@@ -62,6 +66,7 @@ html {
 }
 
 body {
+  background: var(--paper);
   font-size: 1.1875rem;
   line-height: 1.45;
 }
@@ -189,11 +194,15 @@ button {
     "honors exp";
 }
 
+/* the three research cards stack in the order the intro's words take turns */
 .col-right {
   grid-area: right;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "feat side1"
-    "feat side2";
+    "side0"
+    "side1"
+    "side2";
 }
 
 .intro {
@@ -214,6 +223,9 @@ button {
 
 .slot-feat {
   grid-area: feat;
+}
+.slot-side0 {
+  grid-area: side0;
 }
 .slot-side1 {
   grid-area: side1;
@@ -418,6 +430,131 @@ button {
   cursor: default;
 }
 
+/* the veil only exists on wider screens */
+.stack-veil {
+  display: none;
+}
+
+/* Wider screens: the three cards stack, all short, each one big button.
+   Opening one lifts it out into the middle of the column (bento.js sets its
+   top and holds the stack's rows), over a veil that darkens and blurs the
+   rest of the column. */
+@media (min-width: 701px) {
+  /* the short note can run wider in a full-width card */
+  .area .area-text {
+    max-width: 62ch;
+  }
+
+  /* the card trading places with the centre card passes in front of it */
+  .col-right > .area.is-moving {
+    z-index: 25;
+  }
+
+  .col-right > .area.is-out {
+    position: absolute;
+    grid-area: auto;
+    left: 0;
+    right: 0;
+    z-index: 30;
+  }
+
+  .col-right > .area.d-open {
+    box-shadow:
+      0 30px 70px -20px rgba(15, 42, 29, 0.5),
+      0 10px 24px -12px rgba(15, 42, 29, 0.35);
+  }
+
+  .col-right > .area.d-open:hover {
+    translate: none;
+    box-shadow:
+      0 30px 70px -20px rgba(15, 42, 29, 0.5),
+      0 10px 24px -12px rgba(15, 42, 29, 0.35);
+  }
+
+  .col-right > .area.d-open .short-only {
+    display: none;
+  }
+
+  .col-right > .area.d-open .feature-only {
+    display: block;
+  }
+
+  .col-right > .area.d-open .figure-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* the open card's text runs the full width of the card */
+  .col-right > .area.d-open .area-long,
+  .col-right > .area.d-open .pose {
+    max-width: none;
+  }
+
+  /* an open card lets its links and the dancer take clicks */
+  .col-right > .area.d-open .area-toggle::after {
+    content: none;
+  }
+
+  /* open: the marker is a − */
+  .col-right > .area.d-open .area-toggle::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='none' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M7.5 13h11' stroke='%23a9d18e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .col-right > .area.d-open .area-toggle:hover::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='%23a9d18e' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M7.5 13h11' stroke='%230f2a1d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .col-right > .area.d-open:hover .area-toggle {
+    text-decoration: none;
+  }
+
+  .col-right > .area.d-open .area-toggle:hover {
+    text-decoration: underline;
+  }
+
+  .stack-veil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border-radius: var(--radius);
+    background: rgba(15, 42, 29, 0.34);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 420ms ease,
+      visibility 0s linear 420ms;
+  }
+
+  .col-right.has-open .stack-veil {
+    opacity: 1;
+    visibility: visible;
+    cursor: pointer;
+    transition: opacity 420ms ease;
+  }
+
+  /* the card whose word is showing in the intro wears a faint ring that
+     moves with the words; hidden while a card is open */
+  .area {
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition:
+      translate 200ms var(--move),
+      box-shadow 450ms var(--move),
+      outline-color 450ms ease;
+  }
+
+  .area.is-now:not(.is-hinted) {
+    outline-color: var(--accent-light);
+  }
+
+  .col-right.has-open .area.is-now:not(.is-hinted) {
+    outline-color: transparent;
+  }
+}
+
 .area-text {
   max-width: 34ch;
 }
@@ -454,6 +591,12 @@ button {
 /* the project list sits at the foot of the card */
 .area > .projects:not(.papers) {
   margin-top: auto;
+}
+
+/* published papers continue straight on from the ongoing projects, as one
+   list (this cancels the card's 12px gap between them) */
+.area > .projects + .papers {
+  margin-top: -12px;
 }
 
 .projects li {
@@ -642,6 +785,27 @@ button {
   border-radius: var(--radius-sm);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  /* a soft lift off the page, so the word reads as a button */
+  box-shadow:
+    0 1px 1px rgba(15, 42, 29, 0.18),
+    0 3px 8px -2px rgba(15, 42, 29, 0.32);
+  transition: box-shadow 200ms var(--move), translate 200ms var(--move);
+}
+
+/* pointing at it lifts it a little further */
+@media (hover: hover) {
+  .rot-word:hover {
+    translate: 0 -1px;
+    box-shadow:
+      0 2px 2px rgba(15, 42, 29, 0.16),
+      0 6px 14px -3px rgba(15, 42, 29, 0.36);
+  }
+}
+
+/* pressed: it settles back onto the page */
+.rot-word:active {
+  translate: 0 0;
+  box-shadow: 0 1px 2px rgba(15, 42, 29, 0.22);
 }
 
 .rot-word[data-area="safety"] {
@@ -679,14 +843,21 @@ button {
   transition: width 450ms var(--rise);
 }
 
+/* the list opens and folds a quarter faster than the words turn */
+.motion-ok .rotator.is-open,
+.motion-ok .rotator.is-folding {
+  transition-duration: 340ms;
+}
+
 /* while the words take turns, the slot masks them top and bottom so each one
-   rises in and slides out of view (not while the list is open or folding) */
+   rises in and slides out of view (not while the list is open or folding).
+   The room below the word leaves space for its shadow. */
 .motion-ok .rotator:not(.is-open):not(.is-folding) {
   overflow-y: clip;
   /* older Safari has no overflow: clip; this masks the words there too */
   clip-path: inset(0 -100vw);
-  padding: 0 0 0.12em;
-  margin: 0 0 -0.12em;
+  padding: 0 0 0.4em;
+  margin: 0 0 -0.4em;
 }
 
 .motion-ok .rot-sep {
@@ -776,6 +947,11 @@ button {
   margin-top: 10px;
   font-size: 1.0625rem;
   text-align: center;
+}
+
+/* each link stays on one line ("Say hello" never splits) */
+.contact-links a {
+  white-space: nowrap;
 }
 
 .contact-links .dot {
@@ -1180,8 +1356,35 @@ p.entry-points {
   }
 }
 
+/* closing: the panel and backdrop fade out a little faster than they came */
+.detail.is-closing {
+  animation: detail-out 190ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.detail.is-closing::backdrop {
+  animation: backdrop-out 210ms ease-in forwards;
+}
+
+@keyframes detail-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
 html:has(.detail[open]) {
   overflow: hidden;
+}
+
+/* the empty scrollbar strip takes the backdrop's tint while a popup is open */
+html:has(.detail[open]:not(.is-closing)) {
+  background: #9aa5a0;
 }
 
 .detail-top {
@@ -1241,7 +1444,9 @@ html:has(.detail[open]) {
 
 @media (prefers-reduced-motion: reduce) {
   .detail[open],
-  .detail[open]::backdrop {
+  .detail[open]::backdrop,
+  .detail.is-closing,
+  .detail.is-closing::backdrop {
     animation: none;
   }
 }
@@ -1295,7 +1500,7 @@ html:has(.detail[open]) {
   padding: 14px;
 }
 
-/* typographic preview, used for LinkedIn and whenever an image won't load */
+/* typographic preview, used whenever an image won't load */
 .og-type {
   height: 100%;
   display: flex;
@@ -1316,6 +1521,54 @@ html:has(.detail[open]) {
   margin-top: 6px;
   font-size: 1rem;
   color: var(--accent-light);
+}
+
+/* LinkedIn and email: a small profile card */
+.og-profile {
+  position: relative;
+  height: 100%;
+  background: var(--paper);
+}
+
+.og-banner {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48%;
+  background: linear-gradient(115deg, var(--pine), var(--forest) 60%, var(--moss));
+}
+
+.og-profile .og-avatar {
+  position: absolute;
+  left: 14px;
+  top: calc(48% - 34px);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: var(--mist);
+}
+
+.og-who {
+  position: absolute;
+  left: 94px;
+  right: 12px;
+  top: calc(48% + 8px);
+  display: flex;
+  flex-direction: column;
+}
+
+.og-name {
+  font-size: 1.3125rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.og-role {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  color: var(--forest);
 }
 
 .og-text {
@@ -1515,8 +1768,9 @@ html:has(.detail[open]) {
     outline: none;
   }
 
-  /* inside "Experience and publications", the header already says Experience */
-  .exp.acc-part > .title {
+  /* the headers already say Experience and Outside the lab */
+  .exp.acc-part > .title,
+  .life.acc-part > .title {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1691,13 +1945,14 @@ html:has(.detail[open]) {
     row-gap: 0;
     grid-template-areas:
       "intro"
-      "research"
       "deckdots"
+      "research"
       "acc1"
       "honors"
       "acc2"
       "exp"
       "pubs"
+      "acc3"
       "life";
   }
 
@@ -1769,6 +2024,13 @@ html:has(.detail[open]) {
     cursor: pointer;
   }
 
+  /* every card title is underlined on phones, so all three read as tappable */
+  .area .area-toggle {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.12em;
+  }
+
   .slot-feat .area-toggle::after {
     content: "";
     position: absolute;
@@ -1791,7 +2053,8 @@ html:has(.detail[open]) {
       center / 100% 100% no-repeat;
   }
 
-  .area.m-open .area-toggle::before {
+  /* (also while a tap leaves the card "hovered") */
+  .col-right > .area.m-open .area-toggle::before {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='12.25' fill='%23a9d18e' stroke='%23a9d18e' stroke-width='1.5'/%3E%3Cpath d='M7.5 13h11' stroke='%230f2a1d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
       center / 100% 100% no-repeat;
   }
@@ -1806,7 +2069,8 @@ html:has(.detail[open]) {
     display: flex;
     justify-content: center;
     gap: 2px;
-    margin: 6px 0 10px;
+    /* above the cards: which card is showing */
+    margin: 2px 0 6px;
   }
 
   .deck-dot {
@@ -1861,6 +2125,10 @@ html:has(.detail[open]) {
     grid-area: acc2;
   }
 
+  .acc-life {
+    grid-area: acc3;
+  }
+
   .acc-mark {
     flex: none;
     width: 26px;
@@ -1895,13 +2163,25 @@ html:has(.detail[open]) {
 
   /* inside the accordion the header carries the rule; sub-headings step down */
   .honors.acc-part,
-  .exp.acc-part {
+  .exp.acc-part,
+  .life.acc-part {
     border-top: 0;
     padding-top: 0;
   }
 
   .pubs.acc-part {
     border-top: 1px solid var(--rule);
+  }
+
+  /* Outside the lab folds away too, so the credits keep their own space
+     under it, with room below for the back-to-top button */
+  .life.acc-part {
+    padding-bottom: 0;
+  }
+
+  .credits {
+    margin-top: 22px;
+    padding-bottom: 64px;
   }
 
   .acc-part > .title {
