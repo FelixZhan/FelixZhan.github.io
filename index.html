@@ -3,15 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Felix Zhan</title>
+    <title>Felix Zhan | PhD Student at MIT CSAIL</title>
     <meta
       name="description"
-      content="Felix Zhan is a PhD student at MIT working on AI safety, human-AI interaction and machine learning for health."
+      content="Felix Zhan is an MIT EECS PhD student at CSAIL, advised by Andrew Lo, working on trustworthy AI: AI safety, human-AI interaction and ML for health."
     />
+    <meta name="author" content="Felix Zhan" />
     <link rel="canonical" href="https://felixzhan.github.io/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://felixzhan.github.io/" />
-    <meta property="og:title" content="Felix Zhan" />
+    <meta property="og:site_name" content="Felix Zhan" />
+    <meta property="og:title" content="Felix Zhan | PhD Student at MIT CSAIL" />
     <meta
       property="og:description"
       content="PhD student at MIT working on AI safety, human-AI interaction and machine learning for health."
@@ -19,8 +21,59 @@
     <meta property="og:image" content="https://felixzhan.github.io/share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Felix Zhan, PhD student at MIT" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
+    <!-- who this page is about, for search engines (schema.org) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://felixzhan.github.io/",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://felixzhan.github.io/#person",
+          "name": "Felix Zhan",
+          "url": "https://felixzhan.github.io/",
+          "image": "https://felixzhan.github.io/images/felix.jpg",
+          "jobTitle": "PhD Student",
+          "description": "PhD student in Electrical Engineering and Computer Science at MIT, working on trustworthy AI.",
+          "affiliation": [
+            {
+              "@type": "CollegeOrUniversity",
+              "name": "Massachusetts Institute of Technology",
+              "url": "https://www.mit.edu/"
+            },
+            {
+              "@type": "ResearchOrganization",
+              "name": "MIT Computer Science and Artificial Intelligence Laboratory (CSAIL)",
+              "url": "https://www.csail.mit.edu/"
+            }
+          ],
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "Stanford University",
+            "url": "https://www.stanford.edu/"
+          },
+          "knowsAbout": [
+            "Trustworthy AI",
+            "AI safety",
+            "Human-AI interaction",
+            "Machine learning for health"
+          ],
+          "award": [
+            "NSERC Canada Graduate Research Scholarship, Doctoral",
+            "U.S. Presidential Scholar",
+            "U.S. Congressional Gold Medal"
+          ],
+          "sameAs": [
+            "https://www.linkedin.com/in/felix-zhan",
+            "https://scholar.google.com/citations?user=CsZ_UGsAAAAJ",
+            "https://orcid.org/0009-0006-1298-1012"
+          ]
+        }
+      }
+    </script>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5a3a'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23a9d18e'/%3E%3C/svg%3E"
@@ -34,7 +87,7 @@
     />
     <!-- ?v= makes browsers fetch fresh files after each update; change it when
          you edit bento.css or bento.js -->
-    <link rel="stylesheet" href="bento.css?v=20261212g" />
+    <link rel="stylesheet" href="bento.css?v=20261212i" />
     <script>
       // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
       (function () {
@@ -56,7 +109,7 @@
         }, 2500);
       })();
     </script>
-    <script src="bento.js?v=20261212g" defer></script>
+    <script src="bento.js?v=20261212i" defer></script>
   </head>
   <body>
     <div class="loader" aria-hidden="true">
@@ -243,10 +296,16 @@
                 </picture>
               </div>
               <p class="contact-links">
-                <a href="mailto:fzhan@mit.edu">Say hello</a
+                <a
+                  href="mailto:fzhan@mit.edu"
+                  data-og="card"
+                  data-og-site="Email"
+                  data-og-title="fzhan@mit.edu"
+                  >Say hello</a
                 ><span class="dot" aria-hidden="true">·</span
                 ><a
-                  href="https://linkedin.com/in/felix-zhan"
+                  href="https://www.linkedin.com/in/felix-zhan"
+                  rel="me"
                   data-og="card"
                   data-og-site="LinkedIn"
                   data-og-title="linkedin.com/in/felix-zhan"
@@ -565,7 +624,7 @@
 
         <div class="col-right" id="research">
           <article
-            class="area hai slot-feat on-dark"
+            class="area hai slot-side1 on-dark"
             id="area-hai"
             aria-labelledby="hai-title"
           >
@@ -574,7 +633,7 @@
                 class="area-toggle"
                 type="button"
                 data-area="hai"
-                aria-expanded="true"
+                aria-expanded="false"
               >
                 Human-AI interaction
               </button>
@@ -650,6 +709,10 @@
             </div>
             <ul class="projects" aria-label="Projects">
               <li>
+                Reliance on AI versus novice and expert human advisors
+                <span class="where">MIT CSAIL, with Andrew Lo, ongoing</span>
+              </li>
+              <li>
                 Seizure detection with pose estimation and temporal modeling
                 <span class="where">Cincinnati Children's</span>
               </li>
@@ -660,7 +723,7 @@
             </ul>
           </article>
           <article
-            class="area safety slot-side1 on-dark"
+            class="area safety slot-side0 on-dark"
             id="area-safety"
             aria-labelledby="safety-title"
           >
@@ -685,6 +748,9 @@
                 also to <em>act</em> for us, and
                 <a
                   href="https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590"
+                  data-og="https://media-cldnry.s-nbcnews.com/image/upload/t_nbcnews-fp-1200-630,f_auto,q_auto:best/rockcms/2024-10/241008-open-ai-ch-1314-6a6a47.jpg"
+                  data-og-site="NBC News"
+                  data-og-title="OpenAI agents hacked Hugging Face in 700-strong swarm, tried to cover tracks, investigations find"
                   >security incidents are already making the news</a
                 >. But the questions go beyond security. What will an agent do
                 when no one is watching? When it acts, can we understand why?
@@ -703,9 +769,8 @@
                 <span class="where">MIT CSAIL, ongoing</span>
               </li>
               <li>
-                Agentic language model control for dynamic UAS proximity
-                networks
-                <span class="where">Air Force Research Lab, ongoing</span>
+                Reliance on AI versus novice and expert human advisors
+                <span class="where">MIT CSAIL, with Andrew Lo, ongoing</span>
               </li>
             </ul>
             <ul
@@ -715,7 +780,7 @@
               <li>
                 <a
                   href="https://doi.org/10.1007/s00521-025-11220-7"
-                  data-og="paper"
+                  data-og="https://media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Fs00521-025-11220-7/MediaObjects/521_2025_11220_Fig1_HTML.png"
                   data-og-site="Neural Computing and Applications"
                   >Using adaptive learning and momentum to improve
                   generalization</a
@@ -727,7 +792,7 @@
               <li>
                 <a
                   href="https://doi.org/10.1109/ACCESS.2019.2943446"
-                  data-og="paper"
+                  data-og="https://ieeexplore.ieee.org/ielx7/6287639/8600701/8847395/graphical_abstract/access-gagraphic-2943446.jpg"
                   data-og-site="IEEE Access"
                   >Beyond cumulative sum charting in non-stationarity detection
                   and estimation</a
@@ -737,7 +802,7 @@
               <li>
                 <a
                   href="https://doi.org/10.1109/ACCESS.2017.2735378"
-                  data-og="paper"
+                  data-og="https://ieeexplore.ieee.org/ielx7/6287639/7859429/8000571/graphical_abstract/access-gagraphic-2735378.jpg"
                   data-og-site="IEEE Access"
                   >A novel online and non-parametric approach for drift
                   detection in big data</a
@@ -823,7 +888,7 @@
               <li>
                 <a
                   href="https://doi.org/10.1109/ACCESS.2020.2990607"
-                  data-og="paper"
+                  data-og="https://ieeexplore.ieee.org/ielx7/6287639/8948470/9078797/graphical_abstract/access-gagraphic-2990607.jpg"
                   data-og-site="IEEE Access"
                   >Robust multimodal heartbeat detection using hybrid neural
                   networks</a
@@ -893,16 +958,6 @@
                 <strong>Zhan</strong>, Breiter, et al.</span
               >
             </li>
-            <!-- <li>
-              <span class="pub-title"
-                >Preference variables represent a system suggestive of
-                entanglement</span
-              >
-              <span class="pub-meta"
-                ><cite>Scientific Reports</cite>, under review. Suresh,
-                <strong>Zhan</strong>, Breiter, et al.</span
-              >
-            </li> -->
             <li>
               <span class="pub-title"
                 >Risk factors and prodromal symptoms that predict onset and
@@ -916,7 +971,32 @@
           </ul>
         </section>
 
-        <section class="life ruled" id="life" aria-labelledby="life-title">
+        <!-- phones only: accordion header for Outside the lab -->
+        <button
+          class="acc-head acc-life"
+          id="life"
+          type="button"
+          aria-expanded="true"
+          aria-controls="life-panel"
+        >
+          <span>Outside the lab</span>
+          <svg
+            class="acc-mark"
+            viewBox="0 0 26 26"
+            width="26"
+            height="26"
+            aria-hidden="true"
+          >
+            <circle cx="13" cy="13" r="12.25" />
+            <path class="acc-v" d="M13 7.5v11" />
+            <path d="M7.5 13h11" />
+          </svg>
+        </button>
+        <section
+          class="life ruled acc-part"
+          id="life-panel"
+          aria-labelledby="life-title"
+        >
           <h2 id="life-title" class="title">Outside the lab</h2>
           <div class="entries">
             <article class="entry">

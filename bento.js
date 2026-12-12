@@ -188,13 +188,8 @@
   // ---------- research cards: swap into the tall slot ----------
 
   const cards = {};
-  const slots = {};
   document.querySelectorAll(".area").forEach((card) => {
-    const area = card.querySelector(".area-toggle").dataset.area;
-    cards[area] = card;
-    ["feat", "side1", "side2"].forEach((slot) => {
-      if (card.classList.contains(`slot-${slot}`)) slots[slot] = area;
-    });
+    cards[card.querySelector(".area-toggle").dataset.area] = card;
   });
 
   // ---------- phones: eased scrolling ----------
@@ -375,11 +370,24 @@
         return [el, g];
       }),
     );
-    return { els, copies };
+    return { els, copies, tops: new Map(els.map((el) => [el, el.offsetTop])) };
   };
-  const crossFade = (card, snap) => {
+  const crossFade = (card, snap, glide) => {
     card.querySelectorAll(":scope > .card-ghost").forEach((g) => g.remove());
     const now = shownText(card);
+    // wider screens: text in both states (the project list) glides from
+    // where it sat to where it now sits, in step with the card's height
+    if (glide)
+      now
+        .filter((el) => snap.els.includes(el))
+        .forEach((el) => {
+          const dy = snap.tops.get(el) - el.offsetTop;
+          if (Math.abs(dy) < 1) return;
+          el.animate(
+            [{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+            glide,
+          );
+        });
     // what disappeared fades out where it was
     snap.els
       .filter((el) => !now.includes(el))
@@ -466,62 +474,257 @@
       if (snaps.has(card)) crossFade(card, snaps.get(card));
     });
   };
+  // ---------- wider screens: a card opens in the middle of the stack ----------
+  // The three cards stack, all short. Opening one (its +, or its word in the
+  // intro) lifts it out of the stack and unfolds it in the middle of the
+  // research column, over a veil that darkens and blurs the rest of the
+  // column. Its −, Escape, the veil or a click elsewhere folds it back into
+  // its place. The stack's rows hold their heights while a card is out, so
+  // nothing else on the page moves.
+  const stack = document.querySelector(".col-right");
+  const veil = document.createElement("div");
+  veil.className = "stack-veil";
+  veil.setAttribute("aria-hidden", "true");
+  if (stack) stack.append(veil);
+  let openArea = null;
+  const home = new Map(); // each card's place in the stack while one is out
+  const OPEN_TIMING = { duration: 560, easing: UNFOLD, fill: "forwards" };
+  const CLOSE_TIMING = {
+    duration: 440,
+    easing: "cubic-bezier(0.45, 0, 0.2, 1)",
+    fill: "forwards",
+  };
+
+  const freeze = () => {
+    Object.values(cards).forEach((card) =>
+      home.set(card, { top: card.offsetTop, height: card.offsetHeight }),
+    );
+    stack.style.gridTemplateRows = [...home.values()]
+      .sort((a, b) => a.top - b.top)
+      .map((row) => `${row.height}px`)
+      .join(" ");
+  };
+  const thaw = () => {
+    stack.style.gridTemplateRows = "";
+    home.clear();
+  };
+  // back in its place, with nothing left over from the motion
+  const settle = (card) => {
+    if (card.motion) card.motion.cancel();
+    card.motion = null;
+    card.classList.remove("is-out");
+    card.style.top = "";
+    card.style.minHeight = "";
+    card.style.overflow = "";
+    card.querySelectorAll(":scope > .card-ghost").forEach((g) => g.remove());
+    if (!openArea) thaw();
+  };
+  const setInert = (on) =>
+    Object.entries(cards).forEach(([a, card]) => {
+      card.inert = on && a !== openArea;
+    });
+
+  // The top and bottom cards first trade places with the card in the centre
+  // slot, then open from there; once folded, they trade back.
+  const SLOTS = ["side0", "side1", "side2"];
+  const CENTRE = "side1";
+  const slotOf = (card) =>
+    SLOTS.find((slot) => card.classList.contains(`slot-${slot}`));
+  const setSlot = (card, slot) => {
+    SLOTS.forEach((s) => card.classList.remove(`slot-${s}`));
+    card.classList.add(`slot-${slot}`);
+  };
+  const SWAP_TIMING = { duration: 420, easing: "cubic-bezier(0.65, 0, 0.35, 1)" };
+  let swap = null; // the two cards that traded places, while they are traded
+  let swapMotion = [];
+  // trade two cards' slots, gliding every card that moves (FLIP)
+  const trade = (a, b, animate) => {
+    swapMotion.forEach((m) => m.cancel());
+    swapMotion = [];
+    const all = Object.values(cards);
+    const first = new Map(all.map((c) => [c, c.getBoundingClientRect().top]));
+    const slotA = slotOf(a);
+    setSlot(a, slotOf(b));
+    setSlot(b, slotA);
+    if (!animate) return Promise.resolve();
+    a.classList.add("is-moving");
+    const mine = all
+      .map((c) => {
+        const dy = first.get(c) - c.getBoundingClientRect().top;
+        if (Math.abs(dy) < 1) return null;
+        return c.animate(
+          [{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+          SWAP_TIMING,
+        );
+      })
+      .filter(Boolean);
+    swapMotion = mine;
+    const done = () => a.classList.remove("is-moving");
+    return Promise.all(mine.map((m) => m.finished)).then(done, done);
+  };
+  const tradeBack = (animate) => {
+    if (!swap) return;
+    const { a, b } = swap;
+    swap = null;
+    trade(a, b, animate);
+  };
+
+  let opening = 0; // each open request gets a number; only the latest goes on
+
+  function closeCard(animate = true) {
+    opening++;
+    if (!openArea) {
+      // closed before it had opened (still trading places): just trade back
+      tradeBack(animate && !reduceMotion.matches);
+      return;
+    }
+    const card = cards[openArea];
+    openArea = null;
+    setInert(false);
+    stack.classList.remove("has-open");
+    const move = animate && !reduceMotion.matches && card.animate;
+    // start from wherever the card is right now, even mid-motion
+    const from = { top: card.offsetTop, height: card.offsetHeight };
+    const to = home.get(card) || from;
+    const snap = move ? snapText(card) : null;
+    if (card.motion) card.motion.cancel();
+    card.classList.remove("d-open");
+    card.querySelector(".area-toggle").setAttribute("aria-expanded", "false");
+    if (!move) {
+      settle(card);
+      tradeBack(false);
+      return;
+    }
+    turnMarker(card);
+    card.style.overflow = "clip";
+    crossFade(card, snap, CLOSE_TIMING);
+    const anim = card.animate(
+      [
+        { top: `${from.top}px`, height: `${from.height}px` },
+        { top: `${to.top}px`, height: `${to.height}px` },
+      ],
+      CLOSE_TIMING,
+    );
+    card.motion = anim;
+    anim.finished.then(
+      () => {
+        if (card.motion !== anim) return;
+        settle(card);
+        // folded: now trade back to its own slot
+        if (!openArea) tradeBack(true);
+      },
+      () => {},
+    );
+  }
+
+  function openCard(area, animate = true, reveal = false) {
+    if (!stack || openArea === area) return;
+    if (openArea) closeCard(false);
+    const card = cards[area];
+    const move = animate && !reduceMotion.matches && !!card.animate;
+    const token = ++opening;
+    const centre = Object.values(cards).find((c) => slotOf(c) === CENTRE);
+    if (!centre || centre === card) {
+      liftCard(area, move, reveal);
+      return;
+    }
+    // any earlier pair goes home first, then this card takes the centre
+    tradeBack(false);
+    swap = { a: card, b: centre };
+    trade(card, centre, move).then(() => {
+      if (token === opening) liftCard(area, move, reveal);
+    });
+  }
+
+  function liftCard(area, move, reveal) {
+    const card = cards[area];
+    swapMotion.forEach((m) => m.cancel());
+    swapMotion = [];
+    card.classList.remove("is-moving");
+    if (card.motion) settle(card);
+    if (!home.size) freeze();
+    const from = home.get(card);
+    const snap = move ? snapText(card) : null;
+    openArea = area;
+    card.style.minHeight = `${from.height}px`;
+    card.classList.add("is-out", "d-open");
+    // it lands in the middle of the column (or at its top, if taller)
+    const h = card.offsetHeight;
+    const top = Math.max(0, Math.round((stack.clientHeight - h) / 2));
+    card.style.top = `${top}px`;
+    stack.classList.add("has-open");
+    setInert(true);
+    card.querySelector(".area-toggle").setAttribute("aria-expanded", "true");
+    if (reveal) showOpenCard(area);
+    if (!move) return;
+    turnMarker(card);
+    card.style.overflow = "clip";
+    crossFade(card, snap, OPEN_TIMING);
+    const anim = card.animate(
+      [
+        { top: `${from.top}px`, height: `${from.height}px` },
+        { top: `${top}px`, height: `${h}px` },
+      ],
+      OPEN_TIMING,
+    );
+    card.motion = anim;
+    anim.finished.then(
+      () => {
+        if (card.motion !== anim) return;
+        anim.cancel();
+        card.motion = null;
+        card.style.overflow = "";
+      },
+      () => {},
+    );
+  }
+
+  // bring the opened card into view if it sits off screen
+  function showOpenCard(area) {
+    const card = cards[area];
+    const top =
+      stack.getBoundingClientRect().top + parseFloat(card.style.top || 0);
+    if (top < 0 || top > window.innerHeight - 160) {
+      window.scrollTo({
+        top: window.scrollY + top - 24,
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+      });
+    }
+  }
+
+  // a new window size: put the open card back and lift it out again
+  let refit = 0;
+  window.addEventListener("resize", () => {
+    if (phone.matches || !openArea) return;
+    cancelAnimationFrame(refit);
+    refit = requestAnimationFrame(() => {
+      const area = openArea;
+      if (!area || phone.matches) return;
+      closeCard(false);
+      openCard(area, false);
+    });
+  });
+
+  let cardsOnPhone = null;
   const syncCardsForScreen = () => {
+    // act only when the page really crosses between phone and wider layouts
+    if (cardsOnPhone === phone.matches) return;
+    cardsOnPhone = phone.matches;
+    closeCard(false);
     if (phone.matches) {
       const open = Object.keys(cards).find((a) =>
         cards[a].classList.contains("m-open"),
       );
       setPhoneOpen(open, false);
       markDeck();
-    } else {
-      applySlots();
     }
   };
 
-  const applySlots = () => {
-    Object.entries(slots).forEach(([slot, area]) => {
-      const card = cards[area];
-      card.classList.remove("slot-feat", "slot-side1", "slot-side2");
-      card.classList.add(`slot-${slot}`);
-      if (slot !== "feat") card.classList.remove("is-shut");
-      card
-        .querySelector(".area-toggle")
-        .setAttribute(
-          "aria-expanded",
-          String(slot === "feat" && !card.classList.contains("is-shut")),
-        );
-    });
-  };
-
-  const bringIntoView = (area) => {
-    const box = cards[area].getBoundingClientRect();
-    if (box.top < 0 || box.top > window.innerHeight - 160) {
-      cards[area].scrollIntoView({
-        behavior: reduceMotion.matches ? "auto" : "smooth",
-        block: "start",
-      });
-    }
-  };
-
-  // the card in the tall slot can fold back to its short note (− / +)
-  const setShut = (area, shut) => {
-    const card = cards[area];
-    if (card.classList.contains("is-shut") === shut) return;
-    const fade = !reduceMotion.matches && card.animate;
-    const snap = fade ? snapText(card) : null;
-    card.classList.toggle("is-shut", shut);
-    if (fade) {
-      // keep the fading copy of longer text inside the card's edges
-      card.style.overflow = "clip";
-      crossFade(card, snap);
-      clearTimeout(card.clipT);
-      card.clipT = setTimeout(() => (card.style.overflow = ""), 320);
-    }
-    card
-      .querySelector(".area-toggle")
-      .setAttribute("aria-expanded", String(!shut));
-    turnMarker(card);
-  };
+  // the card whose word is showing in the intro wears a faint ring
+  const markNow = (area) =>
+    Object.entries(cards).forEach(([a, card]) =>
+      card.classList.toggle("is-now", a === area),
+    );
 
   const feature = (area) => {
     showWord(words.findIndex((w) => w.dataset.area === area));
@@ -534,39 +737,33 @@
       if (deck) glideToEl(deck);
       return;
     }
-    const from = Object.keys(slots).find((slot) => slots[slot] === area);
-    if (!from || from === "feat") {
-      setShut(area, false);
-      bringIntoView(area);
-      return;
-    }
-    turnMarker(cards[area]);
-    slots[from] = slots.feat;
-    slots.feat = area;
-
-    if (document.startViewTransition && !reduceMotion.matches) {
-      document
-        .startViewTransition(applySlots)
-        .finished.then(() => bringIntoView(area));
-    } else {
-      applySlots();
-      bringIntoView(area);
-    }
+    openCard(area, true, true);
   };
+
+  // Escape, the veil, or a click anywhere outside the open card folds it back
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || phone.matches || !openArea) return;
+    if (document.querySelector("dialog[open], .rotator.is-open")) return;
+    const card = cards[openArea];
+    const hadFocus = card.contains(document.activeElement);
+    closeCard();
+    if (hadFocus) card.querySelector(".area-toggle").focus();
+  });
+  document.addEventListener("click", (e) => {
+    if (phone.matches || !openArea || !e.target.isConnected) return;
+    if (cards[openArea].contains(e.target)) return;
+    if (e.target.closest(".rotator, dialog")) return;
+    closeCard();
+  });
 
   document.querySelectorAll(".area-toggle").forEach((toggle) => {
     toggle.addEventListener("click", () => {
+      const area = toggle.dataset.area;
       if (!phone.matches) {
-        const area = toggle.dataset.area;
-        // the tall card's − folds it to its short note; its + unfolds it
-        if (slots.feat === area) {
-          setShut(area, !cards[area].classList.contains("is-shut"));
-          return;
-        }
-        feature(area);
+        if (openArea === area) closeCard();
+        else openCard(area, true, true);
         return;
       }
-      const area = toggle.dataset.area;
       const isOpen = cards[area].classList.contains("m-open");
       setPhoneOpen(isOpen ? null : area);
       if (!isOpen) showCard(deckCards.indexOf(cards[area]));
@@ -707,6 +904,7 @@
       words[currentWord].classList.remove("is-current");
       words[i].classList.add("is-current");
       currentWord = i;
+      markNow(words[i].dataset.area);
     }
     rotator.classList.remove("is-open");
     rotator.classList.add("is-folding");
@@ -743,6 +941,7 @@
     out.classList.remove("is-current");
     into.classList.add("is-current");
     currentWord = i;
+    if (rotating()) markNow(into.dataset.area);
     // focus left on the word (after a click) moves to the word now showing
     const hadFocus = document.activeElement === out;
     syncWords();
@@ -755,12 +954,12 @@
       out.animate(
         [
           { visibility: "visible", transform: "translateY(0)" },
-          { visibility: "visible", transform: "translateY(-140%)" },
+          { visibility: "visible", transform: "translateY(-160%)" },
         ],
         timing,
       );
       into.animate(
-        [{ transform: "translateY(125%)" }, { transform: "translateY(0)" }],
+        [{ transform: "translateY(160%)" }, { transform: "translateY(0)" }],
         timing,
       );
     }
@@ -771,6 +970,8 @@
   // two seconds after the list folds back.
   const tick = () => {
     if (open || hold || paused || document.hidden) return;
+    // nothing moves behind an open popup, so its blurred backdrop stays still
+    if (document.querySelector("dialog[open]")) return;
     showWord((currentWord + 1) % words.length);
   };
 
@@ -790,8 +991,21 @@
     // The first click unfolds the words; a word chosen from the list folds
     // them back, then opens its card. Without motion the three words are a
     // plain sentence and each opens its card at once.
+    // a click darkens the word for a moment, then it fades quickly back
+    const pressFlash = (word) => {
+      if (!word.animate || reduceMotion.matches) return;
+      word.animate(
+        [
+          { filter: "brightness(1)" },
+          { filter: "brightness(0.78)", offset: 0.18 },
+          { filter: "brightness(1)" },
+        ],
+        { duration: 380, easing: "ease-out" },
+      );
+    };
     words.forEach((word, i) =>
       word.addEventListener("click", () => {
+        pressFlash(word);
         if (!rotating()) {
           feature(word.dataset.area);
           return;
@@ -849,6 +1063,8 @@
     });
     rotator.addEventListener("focusout", () => (paused = false));
     syncWords();
+    if (rotating() && words[currentWord])
+      markNow(words[currentWord].dataset.area);
   }
 
   // ---------- the word leans toward a mouse pointer (magnetic) ----------
@@ -940,6 +1156,14 @@
     rotator.style.translate = "";
   }
   if (rotator && words.length) {
+    // Where the word sits at rest, measured once and reused: reading layout
+    // on every mouse move can force the browser to lay the page out mid-frame
+    // while something else is animating. Scrolling, resizing, a new word or a
+    // second's age makes it measure again.
+    let restBox = null;
+    const forgetBox = () => (restBox = null);
+    window.addEventListener("scroll", forgetBox, { passive: true });
+    window.addEventListener("resize", forgetBox);
     window.addEventListener(
       "pointermove",
       (e) => {
@@ -957,9 +1181,21 @@
           return;
         }
         // where the word sits at rest (its box minus the current lean)
-        const box = words[currentWord].getBoundingClientRect();
-        const left = box.left - pullX;
-        const top = box.top - pullY;
+        const now = performance.now();
+        if (!restBox || restBox.word !== currentWord || now - restBox.at > 1000) {
+          const b = words[currentWord].getBoundingClientRect();
+          restBox = {
+            left: b.left - pullX,
+            top: b.top - pullY,
+            width: b.width,
+            height: b.height,
+            word: currentWord,
+            at: now,
+          };
+        }
+        const box = restBox;
+        const left = box.left;
+        const top = box.top;
         const edge = pulling ? LET_GO : REACH;
         const near =
           e.clientX > left - edge &&
@@ -1008,13 +1244,27 @@
       return block;
     };
 
+    // LinkedIn and email: a profile card with the portrait already on the
+    // page, so it costs no extra download
+    const profileCard = () => {
+      const block = document.createElement("div");
+      block.className = "og-profile";
+      block.innerHTML =
+        '<span class="og-banner"></span><img class="og-avatar" alt="" /><span class="og-who"><span class="og-name">Felix Zhan</span><span class="og-role">PhD student, MIT EECS</span></span>';
+      const avatar = block.querySelector("img");
+      const photo = document.querySelector(".portrait img");
+      avatar.addEventListener("error", () => avatar.remove());
+      avatar.src = photo ? photo.currentSrc || photo.src : "images/felix-240.webp";
+      return block;
+    };
+
     // One media element per link, built once and reused.
     const mediaFor = new Map();
     const getMedia = (link) => {
       if (mediaFor.has(link)) return mediaFor.get(link);
       let node;
       if (link.dataset.og === "card") {
-        node = typeCard("Felix Zhan", "PhD student, MIT EECS");
+        node = profileCard();
       } else if (link.dataset.og === "paper") {
         // no publisher image to borrow: a typographic card with the journal
         node = typeCard(link.dataset.ogSite || "", "Open the paper");
@@ -1141,9 +1391,40 @@
         detail.showModal();
       });
     });
+    // Closing fades the panel and its backdrop out quickly, the way they came
+    // in, rather than cutting them off. Close, Escape and a backdrop click
+    // all close it this way.
+    let closing = 0;
+    const closeDetail = () => {
+      if (!detail.open || closing) return;
+      if (reduceMotion.matches) {
+        detail.close();
+        return;
+      }
+      const done = () => {
+        clearTimeout(closing);
+        closing = 0;
+        detail.removeEventListener("animationend", onEnd);
+        detail.classList.remove("is-closing");
+        detail.close();
+      };
+      const onEnd = (e) => {
+        if (e.target === detail && !e.pseudoElement) done();
+      };
+      detail.addEventListener("animationend", onEnd);
+      detail.classList.add("is-closing");
+      // in case the animation never reports back
+      closing = setTimeout(done, 300);
+    };
+    detail.addEventListener("cancel", (e) => {
+      // Escape: fade out too (the browser may insist on closing at once)
+      if (!e.cancelable) return;
+      e.preventDefault();
+      closeDetail();
+    });
     detail
       .querySelector(".detail-close")
-      .addEventListener("click", () => detail.close());
+      .addEventListener("click", closeDetail);
     // a click on the darkened backdrop closes the panel
     detail.addEventListener("click", (e) => {
       if (e.target === detail) {
@@ -1153,7 +1434,7 @@
           e.clientX <= r.right &&
           e.clientY >= r.top &&
           e.clientY <= r.bottom;
-        if (!inside) detail.close();
+        if (!inside) closeDetail();
       }
     });
   }
@@ -1232,8 +1513,44 @@
     if (document.fonts) document.fonts.ready.then(() => { sizeTrack(); focus(); });
     window.addEventListener("resize", () => { sizeTrack(); focus(); });
     // the visitor's own scrolling hands focus back to the list
-    ["wheel", "touchstart", "keydown"].forEach((type) =>
+    ["touchstart", "keydown"].forEach((type) =>
       track.addEventListener(type, () => (chosen = -1), { passive: true })
+    );
+
+    // Wider screens: one wheel or trackpad gesture moves exactly one role,
+    // however small or large the gesture, so no role is ever skipped. A
+    // gesture is a run of wheel events with no pause longer than 140ms: a
+    // trackpad's trailing momentum belongs to its swipe, while each click of
+    // a mouse wheel is its own gesture, however soon it follows the last one.
+    // At the first or last role, scrolling further moves the page instead.
+    let quiet = 0; // timer: the gesture has ended once the wheel is quiet
+    let locked = false;
+    const armUnlock = () => {
+      clearTimeout(quiet);
+      quiet = setTimeout(() => (locked = false), 140);
+    };
+    track.addEventListener(
+      "wheel",
+      (e) => {
+        if (!wide.matches || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) {
+          chosen = -1;
+          return;
+        }
+        if (locked) {
+          e.preventDefault();
+          armUnlock();
+          return;
+        }
+        if (e.deltaY === 0) return;
+        const now = Math.max(0, items.findIndex((it) => it.classList.contains("is-focus")));
+        const next = now + (e.deltaY > 0 ? 1 : -1);
+        if (next < 0 || next >= items.length) return; // let the page scroll on
+        e.preventDefault();
+        centre(next);
+        locked = true;
+        armUnlock();
+      },
+      { passive: false },
     );
     dots.forEach((dot, i) => dot.addEventListener("click", () => centre(i)));
     // a dimmed role steps to centre stage when clicked
@@ -1525,7 +1842,9 @@
     const x = box.left + (box.width - w) / 2;
     const y = box.top + (box.height - h) / 2;
     const from = loaderFigure.getBoundingClientRect();
-    const inView = y >= 0 && y + h <= window.innerHeight;
+    // the figure is hidden while its card is short: fade the loader instead
+    const inView =
+      box.width > 0 && box.height > 0 && y >= 0 && y + h <= window.innerHeight;
 
     afterReveal();
 
