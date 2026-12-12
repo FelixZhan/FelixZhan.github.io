@@ -339,10 +339,92 @@
   // time. Opening and closing glide the card's height and fade the new text
   // in, so the change feels like the card unfolding rather than jumping.
   const UNFOLD = "cubic-bezier(0.22, 1, 0.36, 1)";
+  // Cross-fade a card's text as it opens or closes. Text that disappears
+  // leaves a still copy in place that fades out quickly; text that appears
+  // fades in just after, so the two never sit on top of each other. Text in
+  // both states (the project list) stays put. Copies are inert and hidden
+  // from screen readers.
+  const shownText = (card) =>
+    [...card.children].filter(
+      (el) =>
+        !el.matches("h2") &&
+        !el.classList.contains("card-ghost") &&
+        el.offsetParent !== null,
+    );
+  const snapText = (card) => {
+    const els = shownText(card);
+    const copies = new Map(
+      els.map((el) => {
+        const g = el.cloneNode(true);
+        // the copy must stay visible whatever state the card switches to
+        g.classList.remove("short-only", "feature-only");
+        g.classList.add("card-ghost");
+        g.style.display = getComputedStyle(el).display;
+        g.removeAttribute("id");
+        g.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+        g.setAttribute("aria-hidden", "true");
+        g.inert = true;
+        Object.assign(g.style, {
+          position: "absolute",
+          left: `${el.offsetLeft}px`,
+          top: `${el.offsetTop}px`,
+          width: `${el.offsetWidth}px`,
+          margin: "0",
+          pointerEvents: "none",
+        });
+        return [el, g];
+      }),
+    );
+    return { els, copies };
+  };
+  const crossFade = (card, snap) => {
+    card.querySelectorAll(":scope > .card-ghost").forEach((g) => g.remove());
+    const now = shownText(card);
+    // what disappeared fades out where it was
+    snap.els
+      .filter((el) => !now.includes(el))
+      .forEach((el) => {
+        const g = snap.copies.get(el);
+        card.append(g);
+        g.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 170,
+          easing: "cubic-bezier(0.4, 0, 1, 1)",
+          fill: "forwards",
+        }).finished.then(
+          () => g.remove(),
+          () => g.remove(),
+        );
+      });
+    // what appeared fades in once the old text is nearly gone
+    now
+      .filter((el) => !snap.els.includes(el))
+      .forEach((el, i) =>
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(6px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            duration: 400,
+            delay: 140 + i * 50,
+            easing: "cubic-bezier(0.25, 1, 0.5, 1)",
+            fill: "backwards",
+          },
+        ),
+      );
+  };
+
   const setPhoneOpen = (area, animate = true) => {
     const list = Object.values(cards);
     const move = animate && phone.matches && !reduceMotion.matches;
     const before = new Map(list.map((c) => [c, c.offsetHeight]));
+    const snaps = new Map(
+      move
+        ? Object.entries(cards)
+            .filter(([a, c]) => c.classList.contains("m-open") !== (a === area))
+            .map(([, c]) => [c, snapText(c)])
+        : [],
+    );
     const changed = [];
     Object.entries(cards).forEach(([a, card]) => {
       const on = a === area;
@@ -379,24 +461,9 @@
         () => {},
       );
     });
-    // the text that just appeared settles in, a beat after the card moves
+    // the old text fades out where it was as the new text fades in
     changed.forEach((card) => {
-      [...card.children]
-        .filter((el) => !el.matches("h2") && el.offsetParent !== null)
-        .forEach((el, i) =>
-          el.animate(
-            [
-              { opacity: 0, transform: "translateY(8px)" },
-              { opacity: 1, transform: "none" },
-            ],
-            {
-              duration: 420,
-              delay: 90 + i * 60,
-              easing: "cubic-bezier(0.25, 1, 0.5, 1)",
-              fill: "backwards",
-            },
-          ),
-        );
+      if (snaps.has(card)) crossFade(card, snaps.get(card));
     });
   };
   const syncCardsForScreen = () => {
@@ -440,7 +507,16 @@
   const setShut = (area, shut) => {
     const card = cards[area];
     if (card.classList.contains("is-shut") === shut) return;
+    const fade = !reduceMotion.matches && card.animate;
+    const snap = fade ? snapText(card) : null;
     card.classList.toggle("is-shut", shut);
+    if (fade) {
+      // keep the fading copy of longer text inside the card's edges
+      card.style.overflow = "clip";
+      crossFade(card, snap);
+      clearTimeout(card.clipT);
+      card.clipT = setTimeout(() => (card.style.overflow = ""), 320);
+    }
     card
       .querySelector(".area-toggle")
       .setAttribute("aria-expanded", String(!shut));
@@ -776,58 +852,91 @@
   }
 
   // ---------- the word leans toward a mouse pointer (magnetic) ----------
-  // Wider screens only. As the pointer comes near, the word follows it a
-  // little (5% of the distance); when the pointer leaves, it springs back with
-  // a small overshoot. Off on phones, touch screens, with Reduce Motion, and
-  // while the list is open.
+  // Wider screens only. Near the pointer, the word leans a little toward it
+  // (5% of the distance) and settles back when the pointer leaves. A spring
+  // updated once per frame moves it, so the motion stays smooth however fast
+  // or unevenly the mouse reports. Off on phones, touch screens, with Reduce
+  // Motion, and while the list is open.
   const fineHover = window.matchMedia("(hover: hover) and (pointer: fine)");
   const PULL = 0.05; // how far the word follows the pointer
   const REACH = 36; // px around the word where the pull starts
-  let pullX = 0;
+  const LET_GO = 48; // px where it lets go (a little wider, so the edge can't flicker)
+  const STIFF = 0.09; // spring pull toward the target, per frame
+  const DAMP = 0.74; // how much speed carries over, per frame
+  let pullX = 0; // where the word is now
   let pullY = 0;
+  let velX = 0;
+  let velY = 0;
+  let goalX = 0; // where it is heading
+  let goalY = 0;
   let pulling = false;
-  const pullTo = (x, y, settle) => {
-    pullX = x;
-    pullY = y;
-    rotator.style.transition = settle
-      ? "translate 560ms cubic-bezier(0.34, 1.56, 0.64, 1), width 450ms var(--rise)"
-      : "translate 180ms cubic-bezier(0.2, 0.7, 0.1, 1), width 450ms var(--rise)";
-    rotator.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+  let springFrame = 0;
+  let onRest = null; // runs once the word is back home and still
+  const springStep = () => {
+    velX = (velX + (goalX - pullX) * STIFF) * DAMP;
+    velY = (velY + (goalY - pullY) * STIFF) * DAMP;
+    pullX += velX;
+    pullY += velY;
+    const still =
+      Math.abs(goalX - pullX) < 0.05 &&
+      Math.abs(goalY - pullY) < 0.05 &&
+      Math.abs(velX) < 0.02 &&
+      Math.abs(velY) < 0.02;
+    if (still) {
+      pullX = goalX;
+      pullY = goalY;
+      velX = 0;
+      velY = 0;
+    }
+    rotator.style.translate =
+      pullX === 0 && pullY === 0
+        ? ""
+        : `${pullX.toFixed(2)}px ${pullY.toFixed(2)}px`;
+    if (still) {
+      springFrame = 0;
+      if (onRest && goalX === 0 && goalY === 0) {
+        const done = onRest;
+        onRest = null;
+        done();
+      }
+      return;
+    }
+    springFrame = requestAnimationFrame(springStep);
+  };
+  const aim = (x, y) => {
+    goalX = x;
+    goalY = y;
+    if (!springFrame) springFrame = requestAnimationFrame(springStep);
   };
   const release = () => {
     if (!pulling) return;
     pulling = false;
-    pullTo(0, 0, true);
+    aim(0, 0);
   };
   // Glide the word back to rest, then run next: so a click never shows the
   // list jumping from a pulled position.
   let settling = false;
   function settleThen(next) {
     if (settling) return;
-    if (Math.abs(pullX) < 0.5 && Math.abs(pullY) < 0.5) {
+    pulling = false;
+    if (Math.abs(pullX) < 0.3 && Math.abs(pullY) < 0.3) {
       magnetReset();
       next();
       return;
     }
     settling = true;
-    pulling = false;
-    pullX = 0;
-    pullY = 0;
-    rotator.style.transition =
-      "translate 240ms cubic-bezier(0.22, 1, 0.36, 1), width 450ms var(--rise)";
-    rotator.style.translate = "0px 0px";
-    setTimeout(() => {
+    onRest = () => {
       settling = false;
-      magnetReset();
       next();
-    }, 250);
+    };
+    aim(0, 0);
   }
   function magnetReset() {
     if (!rotator) return;
+    cancelAnimationFrame(springFrame);
+    springFrame = 0;
     pulling = false;
-    pullX = 0;
-    pullY = 0;
-    rotator.style.transition = "";
+    pullX = pullY = velX = velY = goalX = goalY = 0;
     rotator.style.translate = "";
   }
   if (rotator && words.length) {
@@ -847,24 +956,24 @@
           release();
           return;
         }
-        // where the word sits at rest (its box minus the current pull)
+        // where the word sits at rest (its box minus the current lean)
         const box = words[currentWord].getBoundingClientRect();
         const left = box.left - pullX;
         const top = box.top - pullY;
+        const edge = pulling ? LET_GO : REACH;
         const near =
-          e.clientX > left - REACH &&
-          e.clientX < left + box.width + REACH &&
-          e.clientY > top - REACH &&
-          e.clientY < top + box.height + REACH;
+          e.clientX > left - edge &&
+          e.clientX < left + box.width + edge &&
+          e.clientY > top - edge &&
+          e.clientY < top + box.height + edge;
         if (!near) {
           release();
           return;
         }
         pulling = true;
-        pullTo(
+        aim(
           (e.clientX - (left + box.width / 2)) * PULL,
           (e.clientY - (top + box.height / 2)) * PULL,
-          false,
         );
       },
       { passive: true },
