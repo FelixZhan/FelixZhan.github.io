@@ -780,7 +780,9 @@ button {
 /* Each area word wears its card's colour, so the word and the card it opens match. */
 .rot-word {
   cursor: pointer;
-  padding: 0 0.24em 0.04em;
+  /* the font sits high in its box: more room above than below centres the
+     letters (cap top to baseline) inside the highlight */
+  padding: 0.1em 0.24em 0;
   /* the same corner rounding as the photo */
   border-radius: var(--radius-sm);
   -webkit-box-decoration-break: clone;
