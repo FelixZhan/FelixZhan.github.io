@@ -1971,6 +1971,8 @@ html:has(.detail[open]:not(.is-closing)) {
     margin-inline: calc(var(--pad) * -1);
     /* room either side so the first and last cards can sit in the centre */
     padding-inline: 10vw;
+    /* clear space under the cards, open or closed, before the next bar */
+    padding-bottom: 28px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
