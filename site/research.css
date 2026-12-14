@@ -34,7 +34,7 @@
 .research-deck {
   display: grid;
   min-height: var(--initial-accordion-height, 0px);
-  justify-items: start;
+  justify-items: center;
   perspective: 1600px;
   touch-action: pan-y;
 }
@@ -48,7 +48,6 @@
   position: relative;
   grid-area: 1 / 1;
   width: 74%;
-  margin-inline-start: 15px;
   border-radius: 14px;
   color: var(--card-ink);
   cursor: pointer;

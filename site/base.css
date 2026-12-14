@@ -297,8 +297,9 @@ button { font: inherit; }
 .bio:has(.rot[aria-expanded="true"]) :is(.lead-copy, .bio-body) { filter: blur(4px); }
 .lead-topic {
   position: relative;
-  display: inline-grid;
-  vertical-align: bottom;
+  display: grid;
+  width: max-content;
+  margin: 0.12em auto 0;
   white-space: nowrap;
 }
 
@@ -322,12 +323,12 @@ button { font: inherit; }
   --topic-row-height: max(32px, 1.23em);
   --topic-gap: 0.28em;
   position: absolute;
-  inset: 50% auto auto 0;
+  inset: 50% auto auto 50%;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--topic-gap);
   width: max-content;
-  translate: 0 -50%;
+  translate: -50% -50%;
 }
 .topic-menu[hidden] { display: none; }
 .rot[aria-expanded="true"] { opacity: 0; }
@@ -357,14 +358,13 @@ button { font: inherit; }
 
 .rot-word {
   grid-area: 1 / 1;
-  justify-self: start;
+  justify-self: center;
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
   visibility: hidden;
   transform: translateY(112%);
 }
-.rot-word::after { content: "."; }
 .rot-chip {
   padding: 0 0.18em 0.08em;
   border-radius: 0.25em;
@@ -430,7 +430,7 @@ button { font: inherit; }
   color: color-mix(in srgb, var(--forest) calc(var(--k, 0) * 100%), var(--pale));
 }
 .is-hero-intro .hero-arrow { visibility: hidden; }
-:root:not(.is-hero-intro) .hero-arrow { animation: hero-arrow-slide 900ms cubic-bezier(0.4, 0, 0.2, 1) var(--slide-delay) both; }
+:root:not(.is-hero-intro) .hero-arrow { animation: hero-arrow-slide 720ms cubic-bezier(0.4, 0, 0.2, 1) var(--slide-delay) both; }
 @keyframes hero-arrow-slide { to { top: var(--arrow-bottom); } }
 .hero-arrow:hover:not([data-link-activated]) { background: rgb(237 243 232 / 12%); }
 .hero-arrow svg {
@@ -488,9 +488,6 @@ button { font: inherit; }
   .name { top: 24svh; }
   .bio { position: relative; inset: auto; width: min(100%, 470px); margin: calc(33svh + 8vw + clamp(12px, 2svh, 18px)) auto 0; }
   .lead { font-size: clamp(1.25rem, 5.25vw, 1.75rem); text-align: center; }
-  .lead-topic { display: grid; width: max-content; margin: 0.12em auto 0; }
-  .rot-word { justify-self: center; }
-  .topic-menu { inset-inline-start: 50%; justify-items: center; translate: -50% -50%; }
   .bio-body { grid-template-columns: min(38%, 180px) 1fr; }
   .bio-links { flex-direction: column; align-items: center; gap: 0.25em; }
   .bio-links span { display: none; }
