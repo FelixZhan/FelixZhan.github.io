@@ -32,11 +32,13 @@
 .research a:hover:not([data-link-activated]), .research-dialog a:hover:not([data-link-activated]) { text-decoration-thickness: 2px; }
 
 .research-deck {
+  position: relative;
+  left: var(--research-heading-offset, 0px);
   display: grid;
   min-height: var(--initial-accordion-height, 0px);
   justify-items: center;
   perspective: 1600px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .research-card {
   --card-ink: var(--pale);

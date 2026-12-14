@@ -133,6 +133,7 @@
 .footer-links a { white-space: nowrap; }
 
 @media (max-width: 700px) {
+  .contact { min-height: 100dvh; }
   .contact-center { gap: clamp(12px, 2vh, 18px); padding-top: 7svh; }
   .contact h2 { font-size: clamp(3rem, 13vw, 5.65rem); }
   .footer-section { display: none; }

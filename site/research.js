@@ -83,52 +83,90 @@
     if (event.target.getAttribute("role") === "tab") tabs[active].focus();
   });
 
-  deck.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0 || drag) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
-  });
-  deck.addEventListener("dragstart", (event) => event.preventDefault());
-  deck.addEventListener("pointermove", (event) => {
-    if (drag?.id !== event.pointerId) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
+  function moveDrag(x, y, time, capture) {
+    const dx = x - drag.x;
+    const dy = y - drag.y;
     if (!drag.moving) {
       if (Math.abs(dy) >= 6 && Math.abs(dy) > Math.abs(dx)) {
         drag = null;
-        return;
+        return false;
       }
-      if (Math.abs(dx) < 6) return;
+      if (Math.abs(dx) < 6) return false;
       cancelAnimationFrame(frame);
-      deck.setPointerCapture(event.pointerId);
+      capture?.();
       deck.classList.add("is-dragging");
-      Object.assign(drag, { moving: true, from: position, last: position, time: event.timeStamp, velocity: 0 });
+      Object.assign(drag, { moving: true, from: position, last: position, time, velocity: 0 });
     }
     const raw = drag.from - dx / Math.max(spacing * 1.6, 1);
     const edge = clamp(raw, 0, cards.length - 1);
     const excess = raw - edge;
     position = edge + excess / (1 + Math.abs(excess) * 5);
-    const elapsed = event.timeStamp - drag.time;
+    const elapsed = time - drag.time;
     if (elapsed >= 8) {
       drag.velocity = (position - drag.last) / elapsed * 1000;
       drag.last = position;
-      drag.time = event.timeStamp;
+      drag.time = time;
     }
     renderCards();
-  });
-  function finishDrag(event) {
-    if (drag?.id !== event.pointerId) return;
+    return true;
+  }
+  function finishDrag(endTime, commit, touchDistance = null) {
     const { moving, velocity, time } = drag;
     drag = null;
     if (!moving) return;
     deck.classList.remove("is-dragging");
     ignoreClickUntil = performance.now() + 300;
-    const momentum = event.type === "pointerup" && event.timeStamp - time < 100 ? velocity : 0;
+    if (!commit) {
+      go(active);
+      return;
+    }
+    const momentum = endTime - time < 100 ? velocity : 0;
+    if (touchDistance !== null) {
+      const threshold = Math.min(44, deck.clientWidth * 0.13);
+      const step = Math.abs(touchDistance) >= threshold ? -Math.sign(touchDistance) : 0;
+      go(active + step, true, momentum);
+      return;
+    }
     go(position + clamp(momentum * 0.16, -0.65, 0.65), true, momentum);
   }
-  deck.addEventListener("pointerup", finishDrag);
-  deck.addEventListener("pointercancel", finishDrag);
-  deck.addEventListener("lostpointercapture", finishDrag);
-  deck.addEventListener("pointerleave", () => { if (drag && !drag.moving) drag = null; });
+  deck.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "touch" || !event.isPrimary || event.button !== 0 || drag) return;
+    drag = { kind: "pointer", id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+  });
+  deck.addEventListener("dragstart", (event) => event.preventDefault());
+  deck.addEventListener("pointermove", (event) => {
+    if (drag?.kind !== "pointer" || drag.id !== event.pointerId) return;
+    moveDrag(event.clientX, event.clientY, event.timeStamp, () => deck.setPointerCapture(event.pointerId));
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    deck.addEventListener(type, (event) => {
+      if (drag?.kind === "pointer" && drag.id === event.pointerId) finishDrag(event.timeStamp, type === "pointerup");
+    });
+  }
+  deck.addEventListener("pointerleave", () => { if (drag?.kind === "pointer" && !drag.moving) drag = null; });
+
+  deck.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1) {
+      if (drag?.kind === "touch") finishDrag(event.timeStamp, false);
+      return;
+    }
+    if (drag) return;
+    const touch = event.changedTouches[0];
+    drag = { kind: "touch", id: touch.identifier, x: touch.clientX, y: touch.clientY, moving: false };
+  }, { passive: true });
+  deck.addEventListener("touchmove", (event) => {
+    if (drag?.kind !== "touch") return;
+    const touch = Array.from(event.changedTouches).find(({ identifier }) => identifier === drag.id);
+    if (!touch) return;
+    if (moveDrag(touch.clientX, touch.clientY, event.timeStamp) && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  for (const type of ["touchend", "touchcancel"]) {
+    deck.addEventListener(type, (event) => {
+      if (drag?.kind !== "touch") return;
+      const touch = Array.from(event.changedTouches).find(({ identifier }) => identifier === drag.id);
+      if (touch) finishDrag(event.timeStamp, type === "touchend", touch.clientX - drag.x);
+    }, { passive: true });
+  }
   deck.addEventListener("click", (event) => {
     if (performance.now() < ignoreClickUntil) {
       event.preventDefault();
@@ -188,7 +226,15 @@
   const toggles = [...accordion.querySelectorAll(".accordion-toggle")];
   const panels = toggles.map((toggle) => document.getElementById(toggle.getAttribute("aria-controls")));
   const publicationBody = research.querySelector(".publication-list");
+  const headingText = document.createRange();
+  headingText.selectNodeContents(document.querySelector("#research-title"));
   function measureLayout() {
+    const heading = headingText.getBoundingClientRect();
+    const galleryBox = gallery.getBoundingClientRect();
+    const centerDifference = (heading.left + heading.right - galleryBox.left - galleryBox.right) / 2;
+    const sideRoom = (deck.clientWidth - cards[0].offsetWidth) / 2;
+    deck.style.setProperty("--research-heading-offset", `${clamp(centerDifference, -sideRoom, sideRoom)}px`);
+
     // Subtract the three live panel heights and add the natural publications
     // height back, so the card always uses the original accordion configuration.
     const closedHeight = accordion.getBoundingClientRect().height - panels.reduce(

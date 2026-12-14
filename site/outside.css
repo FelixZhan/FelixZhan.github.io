@@ -63,6 +63,7 @@
 .dance-joints { fill: var(--forest); }
 
 .dance-archive { grid-column: 6 / -1; font-family: "Inter Tight", system-ui, sans-serif; }
+.dance-archive h3, .dance-name { font-family: var(--display); }
 .dance-archive h3 {
   margin: 0;
   padding: 0 0 clamp(12px, 1.75vh, 18px);
