@@ -14,7 +14,7 @@
 }
 .research:focus { outline: none; }
 .research > h2 {
-  margin: 0 0 clamp(24px, 4.5vh, 52px);
+  margin: 0 0 clamp(14px, 2.2vh, 22px);
   color: var(--forest);
   font: 500 clamp(2.5rem, 5.6vw, 5.25rem)/0.9 var(--display);
   letter-spacing: -0.005em;
@@ -34,7 +34,7 @@
 .research-deck {
   display: grid;
   min-height: var(--initial-accordion-height, 0px);
-  justify-items: center;
+  justify-items: start;
   perspective: 1600px;
   touch-action: pan-y;
 }
@@ -312,7 +312,7 @@
   content: "";
 }
 .accordion-body { margin: 0; padding: 0 0 21px; }
-#panel-experience .accordion-body { padding-block-end: 0; }
+:is(#panel-honors, #panel-experience) .accordion-body { padding-block-end: 0; }
 .publication-list, .accordion-records, .experience-list { margin: 0; list-style: none; }
 .accordion-records, .experience-list { padding: 0; }
 .publication-list li, .accordion-records li, .experience-list li { border-bottom: 1px solid var(--hair); }
