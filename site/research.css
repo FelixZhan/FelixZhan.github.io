@@ -109,6 +109,7 @@
   --read-more-border: color-mix(in srgb, var(--card-background), var(--card-ink));
   --read-more-pressed: var(--pale);
   --read-more-pressed-ink: var(--pine);
+  --read-more-width-motion: width 260ms cubic-bezier(0.22, 0.68, 0.26, 1);
   position: absolute;
   inset: 0 0 auto auto;
   width: 32px;
@@ -124,7 +125,7 @@
   line-height: 18px;
   white-space: nowrap;
   cursor: pointer;
-  transition: width 190ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 140ms ease;
+  transition: var(--read-more-width-motion), background-color 180ms ease;
 }
 .topic-health .read-more {
   --read-more-fill: #dcead2;
@@ -138,7 +139,7 @@
 .read-more:active {
   background: var(--read-more-pressed);
   color: var(--read-more-pressed-ink);
-  transition-duration: 0s;
+  transition: var(--read-more-width-motion);
 }
 .read-more-mark {
   position: absolute;
@@ -147,7 +148,7 @@
   width: 12px;
   height: 12px;
   transform: translate(50%, -50%);
-  transition: opacity 90ms ease;
+  transition: opacity 125ms ease;
 }
 .read-more-mark::before, .read-more-mark::after {
   position: absolute;
@@ -160,7 +161,7 @@
   transform: translate(-50%, -50%);
   content: "";
 }
-.read-more-mark::after { transform: translate(-50%, -50%) rotate(90deg); }
+.read-more-mark::after { transform: translate(-50%, -50%) rotate(90deg); transition: opacity 125ms ease; }
 .read-more[aria-expanded="true"] .read-more-mark::after { opacity: 0; }
 .read-more:is(:hover, :focus-visible) .read-more-mark { opacity: 0; }
 .read-more .button-label {
@@ -169,9 +170,9 @@
   left: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
-  transition: opacity 95ms ease;
+  transition: opacity 150ms ease;
 }
-.read-more:is(:hover, :focus-visible) .button-label { opacity: 1; transition-delay: 55ms; }
+.read-more:is(:hover, :focus-visible) .button-label { opacity: 1; transition-delay: 75ms; }
 .read-more .button-label::after {
   position: absolute;
   inset: auto 0 -2px;
@@ -182,7 +183,7 @@
   content: "";
 }
 .read-more:is(:hover, :focus-visible) .button-label::after {
-  animation: read-more-underline 380ms cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation: read-more-underline 420ms cubic-bezier(0.2, 0.7, 0.1, 1) 75ms both;
 }
 @keyframes read-more-underline { to { transform: scaleX(1); } }
 .card-copy {
@@ -416,7 +417,7 @@
   .accordion-toggle { min-height: 54px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .accordion-panel, .accordion-mark::after, .honor-record, .experience-list::before, .read-more, .read-more-mark, .read-more .button-label { transition: none; }
+  .accordion-panel, .accordion-mark::after, .honor-record, .experience-list::before, .read-more, .read-more-mark, .read-more-mark::after, .read-more .button-label { transition: none; }
   .research-dialog[open] { animation: none; }
   .read-more:is(:hover, :focus-visible) .button-label::after { animation: none; transform: scaleX(1); }
 }

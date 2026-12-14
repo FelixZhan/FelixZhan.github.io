@@ -365,9 +365,9 @@
   nameText.addEventListener("animationend", (event) => {
     if (event.animationName === "hero-name-enter") finishIntro();
   });
-  reduce.addEventListener("change", (event) => { if (event.matches) finishIntro(); });
+  reduce.addEventListener("change", (event) => { if (event.matches) revealHero(); });
   const arrowCanAdvance = () => root.classList.contains("is-hero-revealed") &&
-    !heroArrow.getAnimations().some((animation) => animation.transitionProperty === "top" &&
+    !heroArrow.getAnimations().some((animation) => animation.animationName === "hero-arrow-slide" &&
       (animation.playState === "running" || animation.pending));
   const updateArrowLabel = () => {
     heroArrow.setAttribute("aria-label", arrowCanAdvance() ? "Go to Research interests" : "Reveal About");
@@ -382,9 +382,10 @@
     schedule();
     requestAnimationFrame(updateArrowLabel);
   };
-  ["transitionrun", "transitionend", "transitioncancel"].forEach((type) => {
+  ["animationstart", "animationend", "animationcancel"].forEach((type) => {
     heroArrow.addEventListener(type, (event) => {
-      if (event.propertyName === "top") {
+      if (type === "animationstart" && event.animationName === "hero-arrow-in") revealHero();
+      if (event.animationName === "hero-arrow-slide") {
         requestAnimationFrame(updateArrowLabel);
         schedule();
       }
@@ -398,7 +399,16 @@
       if (!target) return;
       e.preventDefault();
       if (a === heroArrow && !arrowCanAdvance()) {
-        revealHero();
+        if (reduce.matches) {
+          revealHero();
+        } else {
+          const animations = heroArrow.getAnimations({ subtree: true });
+          const fade = animations.find((animation) => animation.animationName === "hero-arrow-in");
+          const crossfadeTime = fade?.effect.getTiming().delay;
+          if (fade && fade.currentTime < crossfadeTime) {
+            animations.forEach((animation) => { animation.currentTime = crossfadeTime; });
+          }
+        }
         return;
       }
       if (a.matches(".hero-arrow, .dash-item") || target.id === "contact" || target.id === "hero-name") {
@@ -591,6 +601,7 @@
     fitName();
     placeName();
     name.style.setProperty("--hero-name-travel", `${Math.max(0, window.innerHeight - name.offsetTop)}px`);
+    hero.style.setProperty("--hero-name-bottom", `${name.offsetTop + name.offsetHeight}px`);
     sizeRot();
     placeOrbB();
     orbs.forEach((orb) => {
@@ -609,7 +620,7 @@
     layout();
     if (window.scrollY > 0) revealHero();
     if (root.classList.contains("is-hero-intro")) root.classList.add("is-hero-entering");
-    if (!root.classList.contains("is-hero-revealed")) heroTimer = setTimeout(revealHero, 2500);
+    if (reduce.matches && !root.classList.contains("is-hero-revealed")) heroTimer = setTimeout(revealHero, 1500);
   });
   window.addEventListener("resize", () => requestAnimationFrame(layout));
 })();
