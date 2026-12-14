@@ -372,25 +372,26 @@
     );
     return { els, copies, tops: new Map(els.map((el) => [el, el.offsetTop])) };
   };
-  const crossFade = (card, snap, glide) => {
+  // `fadeAll`: text in both states fades out and in like the rest, rather
+  // than staying or gliding.
+  const crossFade = (card, snap, glide, fadeAll = false) => {
     card.querySelectorAll(":scope > .card-ghost").forEach((g) => g.remove());
     const now = shownText(card);
+    const kept = fadeAll ? [] : now.filter((el) => snap.els.includes(el));
     // wider screens: text in both states (the project list) glides from
     // where it sat to where it now sits, in step with the card's height
     if (glide)
-      now
-        .filter((el) => snap.els.includes(el))
-        .forEach((el) => {
-          const dy = snap.tops.get(el) - el.offsetTop;
-          if (Math.abs(dy) < 1) return;
-          el.animate(
-            [{ transform: `translateY(${dy}px)` }, { transform: "none" }],
-            glide,
-          );
-        });
+      kept.forEach((el) => {
+        const dy = snap.tops.get(el) - el.offsetTop;
+        if (Math.abs(dy) < 1) return;
+        el.animate(
+          [{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+          { duration: glide.duration, easing: glide.easing },
+        );
+      });
     // what disappeared fades out where it was
     snap.els
-      .filter((el) => !now.includes(el))
+      .filter((el) => !kept.includes(el))
       .forEach((el) => {
         const g = snap.copies.get(el);
         card.append(g);
@@ -405,7 +406,7 @@
       });
     // what appeared fades in once the old text is nearly gone
     now
-      .filter((el) => !snap.els.includes(el))
+      .filter((el) => !kept.includes(el))
       .forEach((el, i) =>
         el.animate(
           [
@@ -513,15 +514,42 @@
     stack.style.gridTemplateRows = "";
     home.clear();
   };
+  // While a card changes size, its text keeps the width (and the gaps) it
+  // will have at the end, so lines never rewrap mid-motion and nothing
+  // below them jumps. The card clips whatever runs past its edge meanwhile.
+  const lockText = (card) => {
+    const cs = getComputedStyle(card);
+    const w =
+      card.clientWidth -
+      parseFloat(cs.paddingLeft) -
+      parseFloat(cs.paddingRight);
+    const els = shownText(card).concat(card.querySelector(":scope > h2") || []);
+    // read every margin (an auto one included) before setting any width
+    const margins = els.map((el) => getComputedStyle(el).marginTop);
+    els.forEach((el, i) => {
+      el.style.width = `${w}px`;
+      el.style.marginTop = margins[i];
+    });
+    card.locked = els;
+  };
+  const unlockText = (card) => {
+    (card.locked || []).forEach((el) => {
+      el.style.width = "";
+      el.style.marginTop = "";
+    });
+    card.locked = null;
+  };
   // back in its place, with nothing left over from the motion
   const settle = (card) => {
     if (card.motion) card.motion.cancel();
     card.motion = null;
+    unlockText(card);
     card.classList.remove("is-out");
     card.style.top = "";
     card.style.left = "";
     card.style.right = "";
     card.style.width = "";
+    card.style.height = "";
     card.style.minHeight = "";
     card.style.overflow = "";
     card.querySelectorAll(":scope > .card-ghost").forEach((g) => g.remove());
@@ -532,8 +560,10 @@
       card.inert = on && a !== openArea;
     });
 
-  // The top and bottom cards first trade places with the card in the centre
-  // slot, then open from there; once folded, they trade back.
+  // The top and bottom cards trade places with the card in the centre slot
+  // as they open: in one movement, the card lifts out of its own place into
+  // the middle of the column while the centre card glides into the place it
+  // left. Folding is the same movement in reverse.
   const SLOTS = ["side0", "side1", "side2"];
   const CENTRE = "side1";
   const slotOf = (card) =>
@@ -542,75 +572,99 @@
     SLOTS.forEach((s) => card.classList.remove(`slot-${s}`));
     card.classList.add(`slot-${slot}`);
   };
-  const SWAP_TIMING = { duration: 420, easing: "cubic-bezier(0.65, 0, 0.35, 1)" };
-  let swap = null; // the two cards that traded places, while they are traded
+  // the card out of the centre slot, the card it traded with, and where it
+  // sat before, while they are traded
+  let swap = null;
   let swapMotion = [];
-  // trade two cards' slots, gliding every card that moves (FLIP)
-  const trade = (a, b, animate) => {
+  // Move cards to new slots, gliding every other card that moves (FLIP).
+  // The card being lifted or folded is left out: it makes its own way.
+  // `rows`, if given, holds the stack's rows for the new order.
+  const reslot = (moves, skip, timing, rows) => {
+    const all = Object.values(cards).filter((c) => c !== skip);
+    // glides still running start again from where they are right now
+    const first = new Map(all.map((c) => [c, c.getBoundingClientRect().top]));
     swapMotion.forEach((m) => m.cancel());
     swapMotion = [];
-    const all = Object.values(cards);
-    const first = new Map(all.map((c) => [c, c.getBoundingClientRect().top]));
-    const slotA = slotOf(a);
-    setSlot(a, slotOf(b));
-    setSlot(b, slotA);
-    if (!animate) return Promise.resolve();
-    a.classList.add("is-moving");
-    const mine = all
+    moves.forEach(([card, slot]) => setSlot(card, slot));
+    if (rows) stack.style.gridTemplateRows = rows;
+    if (!timing) return;
+    swapMotion = all
       .map((c) => {
         const dy = first.get(c) - c.getBoundingClientRect().top;
         if (Math.abs(dy) < 1) return null;
         return c.animate(
           [{ transform: `translateY(${dy}px)` }, { transform: "none" }],
-          SWAP_TIMING,
+          timing,
         );
       })
       .filter(Boolean);
-    swapMotion = mine;
-    const done = () => a.classList.remove("is-moving");
-    return Promise.all(mine.map((m) => m.finished)).then(done, done);
   };
-  const tradeBack = (animate) => {
-    if (!swap) return;
-    const { a, b } = swap;
-    swap = null;
-    trade(a, b, animate);
-  };
-
-  let opening = 0; // each open request gets a number; only the latest goes on
+  // where a card sits in the column right now, partway through a motion included
+  const boxIn = (card) => ({
+    top: card.offsetTop,
+    height: card.offsetHeight,
+    left: card.offsetLeft,
+    width: card.offsetWidth,
+  });
 
   function closeCard(animate = true) {
-    opening++;
-    if (!openArea) {
-      // closed before it had opened (still trading places): just trade back
-      tradeBack(animate && !reduceMotion.matches);
-      return;
-    }
+    if (!openArea) return;
     const card = cards[openArea];
     openArea = null;
     setInert(false);
     stack.classList.remove("has-open");
     const move = animate && !reduceMotion.matches && card.animate;
     // start from wherever the card is right now, even mid-motion
-    const from = {
-      top: card.offsetTop,
-      height: card.offsetHeight,
-      left: card.offsetLeft,
-      width: card.offsetWidth,
-    };
-    const to = home.get(card) || from;
+    const from = boxIn(card);
     const snap = move ? snapText(card) : null;
     if (card.motion) card.motion.cancel();
+    card.motion = null;
+    unlockText(card);
     card.classList.remove("d-open");
     card.querySelector(".area-toggle").setAttribute("aria-expanded", "false");
+    let to = home.get(card) || from;
+    // a card that traded places to open trades back as it folds: the centre
+    // card glides home at the same time, and the rows take the heights of
+    // the cards' own places again
+    const pair = swap;
+    swap = null;
+    if (pair) {
+      const order = new Map([
+        [pair.slot, pair.a],
+        [CENTRE, pair.b],
+      ]);
+      Object.values(cards).forEach((c) => {
+        if (!order.has(slotOf(c))) order.set(slotOf(c), c);
+      });
+      const rows = SLOTS.map((s) => {
+        const c = order.get(s);
+        return `${(home.get(c) || boxIn(c)).height}px`;
+      }).join(" ");
+      reslot(
+        [
+          [pair.a, pair.slot],
+          [pair.b, CENTRE],
+        ],
+        card,
+        move ? { duration: CLOSE_TIMING.duration, easing: CLOSE_TIMING.easing } : null,
+        rows,
+      );
+      to = pair.origin;
+    }
     if (!move) {
       settle(card);
-      tradeBack(false);
       return;
     }
     turnMarker(card);
     card.style.overflow = "clip";
-    crossFade(card, snap, CLOSE_TIMING);
+    // lay the short card's text out where it will end up, so it fades in
+    // without rewrapping as the card widens
+    card.style.top = `${to.top}px`;
+    card.style.left = `${to.left}px`;
+    card.style.width = `${to.width}px`;
+    card.style.height = `${to.height}px`;
+    lockText(card);
+    crossFade(card, snap, null, true);
     const anim = card.animate(
       [
         {
@@ -633,8 +687,6 @@
       () => {
         if (card.motion !== anim) return;
         settle(card);
-        // folded: now trade back to its own slot
-        if (!openArea) tradeBack(true);
       },
       () => {},
     );
@@ -645,28 +697,33 @@
     if (openArea) closeCard(false);
     const card = cards[area];
     const move = animate && !reduceMotion.matches && !!card.animate;
-    const token = ++opening;
-    const centre = Object.values(cards).find((c) => slotOf(c) === CENTRE);
-    if (!centre || centre === card) {
-      liftCard(area, move, reveal);
-      return;
-    }
-    // any earlier pair goes home first, then this card takes the centre
-    tradeBack(false);
-    swap = { a: card, b: centre };
-    trade(card, centre, move).then(() => {
-      if (token === opening) liftCard(area, move, reveal);
+    // where the card is now: in its place, or partway through folding back
+    const from = boxIn(card);
+    // a card still folding back lands at once
+    Object.values(cards).forEach((c) => {
+      if (c.classList.contains("is-out")) settle(c);
     });
+    const centre = Object.values(cards).find((c) => slotOf(c) === CENTRE);
+    if (centre && centre !== card) {
+      const slot = slotOf(card);
+      swap = { a: card, b: centre, slot, origin: from };
+      reslot(
+        [
+          [card, CENTRE],
+          [centre, slot],
+        ],
+        card,
+        move ? { duration: OPEN_TIMING.duration, easing: OPEN_TIMING.easing } : null,
+      );
+    }
+    liftCard(area, move, reveal, from);
   }
 
-  function liftCard(area, move, reveal) {
+  function liftCard(area, move, reveal, start) {
     const card = cards[area];
-    swapMotion.forEach((m) => m.cancel());
-    swapMotion = [];
-    card.classList.remove("is-moving");
     if (card.motion) settle(card);
     if (!home.size) freeze();
-    const from = home.get(card);
+    const from = start || home.get(card);
     const snap = move ? snapText(card) : null;
     openArea = area;
     card.classList.add("is-out", "d-open");
@@ -687,6 +744,9 @@
     if (!move) return;
     turnMarker(card);
     card.style.overflow = "clip";
+    // the text is set at the open card's width from the first frame, so it
+    // never rewraps (and nothing below it jumps) while the card narrows
+    lockText(card);
     crossFade(card, snap, OPEN_TIMING);
     const anim = card.animate(
       [
@@ -707,6 +767,7 @@
         anim.cancel();
         card.motion = null;
         card.style.overflow = "";
+        unlockText(card);
       },
       () => {},
     );
@@ -879,8 +940,8 @@
   };
 
   // The list opens and folds about a quarter faster than the words turn.
-  const OPEN_MS = 420;
-  const OPEN_STAGGER = 34;
+  const OPEN_MS = 260;
+  const OPEN_STAGGER = 18;
   const FOLD_MS = 315;
   // Where each word is on screen right now and how visible it is, mid-motion
   // included, so a new motion can start from exactly there.
@@ -898,14 +959,16 @@
   // The words slide out of the stack into a list, one per line.
   function expand() {
     if (open || !rotator || !rotating()) return;
-    magnetReset();
     clearInterval(timer);
     clearTimeout(hold);
     hold = 0;
     const folding = rotator.classList.contains("is-folding");
+    // measured where the words are on screen (the magnetic lean included),
+    // then the lean is dropped: the fan-out starts at once, from right there
     const front = words[currentWord].getBoundingClientRect();
     const before = wordsNow();
     const h0 = statement.getBoundingClientRect().height;
+    magnetReset();
     stopMotion();
     open = true;
     foldToken++;
@@ -1079,8 +1142,8 @@
         }
         const folding = rotator.classList.contains("is-folding");
         if (!open && !folding) {
-          // the word glides home from the pointer first, then unfolds
-          settleThen(expand);
+          // the list fans out at once, from wherever the word is leaning
+          expand();
           return;
         }
         // open, still opening or already folding: the word clicked is the
@@ -1449,17 +1512,23 @@
   // ---------- experience detail panel ----------
 
   const detail = document.querySelector(".detail");
+  // opens the panel with a title and its contents; null where dialogs aren't supported
+  let openDetail = null;
   if (detail && detail.showModal) {
     const detailTitle = detail.querySelector("#detail-title");
     const detailBody = detail.querySelector(".detail-body");
+    openDetail = (title, body) => {
+      detailTitle.textContent = title;
+      detailBody.replaceChildren(body);
+      detail.showModal();
+    };
     document.querySelectorAll(".exp-item").forEach((item) => {
-      item.addEventListener("click", () => {
-        detailTitle.textContent = item.dataset.org;
-        detailBody.replaceChildren(
+      item.addEventListener("click", () =>
+        openDetail(
+          item.dataset.org,
           item.nextElementSibling.content.cloneNode(true),
-        );
-        detail.showModal();
-      });
+        ),
+      );
     });
     // Closing fades the panel and its backdrop out quickly, the way they came
     // in, rather than cutting them off. Close, Escape and a backdrop click
@@ -1510,84 +1579,110 @@
   }
 
   // ---------- experience stage ----------
+  // Wider screens: every role shows at once, as its place and title; its
+  // details open in the same panel as the honors. One role at a time is in
+  // focus, in full ink, and the rest wait in the wings: scrolling over the
+  // list moves the focus one role per gesture, and a soft highlight glides
+  // to it. On phones it is a plain list with the details shown.
 
   const stage = document.querySelector(".stage");
   if (stage) {
     const track = stage.querySelector(".stage-track");
     const items = [...track.querySelectorAll(".stage-item")];
+    const heads = items.map((item) => item.querySelector(".stage-open"));
     const dots = [...stage.querySelectorAll(".stage-dot")];
-    let frame = 0;
-    stage.classList.add("is-live");
+    const wide = window.matchMedia("(min-width: 701px)");
+    // the panels need dialogs; without them the details stay in the list
+    if (openDetail) stage.classList.add("is-live");
+    const live = () => wide.matches && stage.classList.contains("is-live");
 
-    // A role chosen from a dot or a click stays in focus until the visitor
-    // scrolls again, even if the list can't scroll it all the way up.
-    let chosen = -1;
+    // the highlight that glides to the role in focus
+    const glow = document.createElement("li");
+    glow.className = "stage-glow";
+    glow.setAttribute("aria-hidden", "true");
+    track.prepend(glow);
 
-    const focus = () => {
-      frame = 0;
-      const max = track.scrollHeight - track.clientHeight;
-      const atEnd = track.scrollTop >= max - 2;
-      track.classList.toggle("is-scrolled", track.scrollTop > 2);
-      track.classList.toggle("at-end", atEnd);
-      const line = track.getBoundingClientRect().top + 24;
-      let best = 0;
-      let bestDistance = Infinity;
-      items.forEach((item, i) => {
-        const d = Math.abs(item.getBoundingClientRect().top - line);
-        if (d < bestDistance) {
-          bestDistance = d;
-          best = i;
+    let current = 0;
+    const placeGlow = (animate) => {
+      const head = heads[current];
+      if (!head || !live()) return;
+      if (!animate) glow.classList.add("is-still");
+      glow.style.transform = `translateY(${items[current].offsetTop + head.offsetTop}px)`;
+      glow.style.height = `${head.offsetHeight}px`;
+      if (!animate) {
+        void glow.offsetWidth;
+        glow.classList.remove("is-still");
+      }
+    };
+    const focusRole = (i, animate = true) => {
+      current = Math.max(0, Math.min(items.length - 1, i));
+      items.forEach((item, n) => item.classList.toggle("is-focus", n === current));
+      dots.forEach((dot, n) => {
+        dot.classList.toggle("is-on", n === current);
+        dot.setAttribute("aria-current", String(n === current));
+      });
+      placeGlow(animate && !reduceMotion.matches);
+    };
+
+    // each role is a button on wider screens, and plain text on phones
+    const syncHeads = () => {
+      heads.forEach((head) => {
+        if (live()) {
+          head.setAttribute("role", "button");
+          head.tabIndex = 0;
+          head.setAttribute("aria-haspopup", "dialog");
+        } else {
+          head.removeAttribute("role");
+          head.removeAttribute("tabindex");
+          head.removeAttribute("aria-haspopup");
         }
       });
-      if (chosen >= 0) best = chosen;
-      else if (atEnd && max > 0) best = items.length - 1;
-      items.forEach((item, i) => item.classList.toggle("is-focus", i === best));
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("is-on", i === best);
-        dot.setAttribute("aria-current", String(i === best));
-      });
+      placeGlow(false);
     };
+    syncHeads();
+    wide.addEventListener("change", syncHeads);
+    // a new window size, a late font or text-only zoom moves the roles
+    window.addEventListener("resize", () => placeGlow(false));
+    if (document.fonts) document.fonts.ready.then(() => placeGlow(false));
+    if (window.ResizeObserver)
+      new ResizeObserver(() => placeGlow(false)).observe(track);
 
-    const centre = (i) => {
+    // the panel: the role and its dates, then what the work was
+    const showRole = (i) => {
       const item = items[i];
-      chosen = i;
-      focus();
-      track.scrollTo({
-        top: item.offsetTop - 4,
-        behavior: reduceMotion.matches ? "auto" : "smooth",
+      const role = document.createElement("div");
+      role.className = "role";
+      const head = document.createElement("p");
+      head.className = "role-head";
+      const title = document.createElement("span");
+      title.textContent = item.querySelector(".stage-role").textContent.trim();
+      head.append(title, item.querySelector(".stage-head .when").cloneNode(true));
+      const points = document.createElement("ul");
+      points.append(
+        ...[...item.querySelectorAll(".stage-points > li")].map((li) =>
+          li.cloneNode(true),
+        ),
+      );
+      role.append(head, points);
+      openDetail(item.querySelector(".stage-org").textContent.trim(), role);
+    };
+    heads.forEach((head, i) => {
+      head.addEventListener("click", () => {
+        if (!live()) return;
+        focusRole(i);
+        showRole(i);
       });
-    };
+      head.addEventListener("keydown", (e) => {
+        if (!live() || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault();
+        focusRole(i);
+        showRole(i);
+      });
+      // tabbing to a role brings it into focus
+      head.addEventListener("focus", () => live() && focusRole(i));
+    });
 
-    track.addEventListener("scroll", () => {
-      if (!frame) frame = requestAnimationFrame(focus);
-    }, { passive: true });
-    // The box shows about two and three-quarter roles: the first two in full
-    // and most of the third, so there is always a visible cue that the list scrolls.
-    const wide = window.matchMedia("(min-width: 701px)");
-    const sizeTrack = () => {
-      if (wide.matches) {
-        track.tabIndex = 0;
-        track.setAttribute("aria-label", "Experience, scrollable");
-      } else {
-        track.removeAttribute("tabindex");
-        track.setAttribute("aria-label", "Experience");
-      }
-      if (!wide.matches || items.length < 3) {
-        track.style.height = "";
-        return;
-      }
-      const h = items[0].offsetHeight + items[1].offsetHeight + items[2].offsetHeight * 0.7;
-      track.style.height = `${Math.round(h)}px`;
-    };
-    sizeTrack();
-    if (document.fonts) document.fonts.ready.then(() => { sizeTrack(); focus(); });
-    window.addEventListener("resize", () => { sizeTrack(); focus(); });
-    // the visitor's own scrolling hands focus back to the list
-    ["touchstart", "keydown"].forEach((type) =>
-      track.addEventListener(type, () => (chosen = -1), { passive: true })
-    );
-
-    // Wider screens: one wheel or trackpad gesture moves exactly one role,
+    // One wheel or trackpad gesture moves the focus exactly one role,
     // however small or large the gesture, so no role is ever skipped. A
     // gesture is a run of wheel events with no pause longer than 140ms: a
     // trackpad's trailing momentum belongs to its swipe, while each click of
@@ -1602,34 +1697,25 @@
     track.addEventListener(
       "wheel",
       (e) => {
-        if (!wide.matches || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) {
-          chosen = -1;
+        if (!live() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX))
           return;
-        }
         if (locked) {
           e.preventDefault();
           armUnlock();
           return;
         }
         if (e.deltaY === 0) return;
-        const now = Math.max(0, items.findIndex((it) => it.classList.contains("is-focus")));
-        const next = now + (e.deltaY > 0 ? 1 : -1);
+        const next = current + (e.deltaY > 0 ? 1 : -1);
         if (next < 0 || next >= items.length) return; // let the page scroll on
         e.preventDefault();
-        centre(next);
+        focusRole(next);
         locked = true;
         armUnlock();
       },
       { passive: false },
     );
-    dots.forEach((dot, i) => dot.addEventListener("click", () => centre(i)));
-    // a dimmed role steps to centre stage when clicked
-    items.forEach((item, i) =>
-      item.addEventListener("click", (e) => {
-        if (!item.classList.contains("is-focus") && !e.target.closest("a")) centre(i);
-      })
-    );
-    focus();
+    dots.forEach((dot, i) => dot.addEventListener("click", () => focusRole(i)));
+    focusRole(0, false);
   }
 
   // ---------- phones: accordion (Impact and honors / Experience and publications) ----------

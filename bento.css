@@ -445,11 +445,6 @@ button {
     max-width: 62ch;
   }
 
-  /* the card trading places with the centre card passes in front of it */
-  .col-right > .area.is-moving {
-    z-index: 25;
-  }
-
   .col-right > .area.is-out {
     position: absolute;
     grid-area: auto;
@@ -846,7 +841,10 @@ button {
 }
 
 /* the list opens and folds a quarter faster than the words turn */
-.motion-ok .rotator.is-open,
+.motion-ok .rotator.is-open {
+  transition-duration: 260ms;
+}
+
 .motion-ok .rotator.is-folding {
   transition-duration: 340ms;
 }
@@ -1026,11 +1024,13 @@ button {
   grid-column: 1 / -1;
 }
 
-/* ---------- experience: a scrolling stage ----------
-   Roles scroll inside a fixed-height box; the one nearest the middle is in
-   full ink, the rest wait in the wings. On phones it is a plain list. */
+/* ---------- experience: a stage ----------
+   Wider screens: every role shows at once; scrolling over the list moves
+   the focus from role to role (bento.js), and each role opens its details
+   in a panel. Without JavaScript the roles scroll in a fixed-height box
+   with their details. On phones it is a plain list. */
 
-/* the stage: roles scroll in a fixed-height box, the one at the top in focus */
+/* the stage: the roles, with the keypoint path of dots beside them */
 .stage {
   --track-h: clamp(400px, 34vw, 520px);
   display: grid;
@@ -1063,30 +1063,15 @@ button {
   );
 }
 
-/* fade an edge only while there is more to scroll that way */
-.stage-track.is-scrolled {
-  --fade-top: transparent;
-}
-
-.stage-track.at-end {
-  --fade-bottom: #000;
-}
-
 .stage-track::-webkit-scrollbar {
   display: none;
 }
 
-/* the focus line sits near the top; room above the first role
-   and below the last lets each one reach it */
-/* scrolling stops when the last role reaches the bottom of the card */
+/* a little room under the last role in the scroll box */
 .stage-track::after {
   content: "";
   display: block;
   height: 10px;
-}
-
-.stage-track:focus-visible {
-  outline-offset: 6px;
 }
 
 .stage-item {
@@ -1095,7 +1080,8 @@ button {
   transition: opacity 280ms var(--move);
 }
 
-.stage-item:first-child {
+.stage-item:first-child,
+.stage-glow + .stage-item {
   border-top: 0;
 }
 
@@ -1182,14 +1168,72 @@ button {
     0 0 0 3px var(--accent);
 }
 
+/* the highlight behind the role in focus (wider screens only) */
+.stage-glow {
+  display: none;
+}
+
+/* Wider screens: every role shows at once, as its place, dates and title,
+   and opens its details in a panel, like the honors. The role in focus is
+   in full ink on a soft highlight that glides from role to role; the rest
+   wait in the wings. */
 @media (min-width: 701px) {
-  .stage.is-live .stage-item:not(.is-focus) {
-    opacity: 0.42;
+  .stage.is-live .stage-track {
+    height: auto;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .stage.is-live .stage-track::after {
+    content: none;
+  }
+
+  .stage.is-live .stage-item {
+    position: relative;
+    padding: 0;
+  }
+
+  .stage.is-live .stage-points {
+    display: none;
+  }
+
+  .stage.is-live .stage-open {
+    padding: 9px 6px 10px;
+    margin: 0 -6px;
+    border-radius: 8px;
     cursor: pointer;
   }
 
-  .stage.is-live .stage-item:not(.is-focus) .stage-points {
-    opacity: 0.55;
+  .stage.is-live .stage-role {
+    margin: 1px 0 0;
+  }
+
+  .stage.is-live .stage-glow {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: -6px;
+    right: -6px;
+    border-radius: 8px;
+    background: var(--mist);
+    pointer-events: none;
+    transition:
+      transform 380ms var(--move),
+      height 380ms var(--move);
+  }
+
+  .stage-glow.is-still {
+    transition: none;
+  }
+
+  .stage.is-live .stage-item:not(.is-focus) {
+    opacity: 0.42;
+  }
+
+  /* pointing at a role in the wings brings it part way back */
+  .stage.is-live .stage-item:not(.is-focus):hover {
+    opacity: 0.72;
   }
 }
 
@@ -1214,6 +1258,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .stage-item,
   .stage-points,
+  .stage-glow,
   .stage-dot::after {
     transition: none;
   }
