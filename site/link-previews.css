@@ -1,0 +1,85 @@
+.og {
+  --og-rule: rgb(15 42 29 / 16%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: min(288px, calc(100vw - 24px));
+  border: 1px solid var(--og-rule);
+  border-radius: 12px;
+  background: var(--dew);
+  color: var(--pine);
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgb(15 42 29 / 6%), 0 18px 40px rgb(15 42 29 / 18%);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms ease-out, visibility 0s linear 140ms;
+}
+.og.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 140ms ease-out;
+}
+.og-media {
+  aspect-ratio: 1.9;
+  background: #dce9d6;
+  border-bottom: 1px solid var(--og-rule);
+}
+.og-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #fff;
+}
+.og-media img.og-contain { object-fit: contain; padding: 14px; }
+.og-type {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px 16px;
+  background: var(--forest);
+  color: var(--pale);
+}
+.og-type-name { font-size: 1.65rem; line-height: 1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.og-type-sub { margin-top: 6px; color: var(--sage); font-size: 0.9375rem; }
+.og-profile {
+  position: relative;
+  height: 100%;
+  background: var(--dew);
+}
+.og-banner {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48%;
+  background: linear-gradient(115deg, var(--pine), var(--forest) 64%, #6f9e5c);
+}
+.og-profile .og-avatar {
+  position: absolute;
+  top: calc(48% - 28px);
+  left: 14px;
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--dew);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.og-who { position: absolute; inset: calc(48% + 10px) 12px auto 86px; display: grid; gap: 2px; }
+.og-name { font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.02em; }
+.og-role { color: var(--forest); font-size: 0.875rem; }
+.og-text { padding: 10px 14px 12px; }
+.og-site { display: block; margin-bottom: 2px; color: var(--forest); font-size: 0.9375rem; }
+.og-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+@media (prefers-reduced-motion: reduce) {
+  .og, .og.is-open { transition: none; }
+}

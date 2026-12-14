@@ -6,7 +6,7 @@
     <title>Felix Zhan | PhD Student at MIT CSAIL</title>
     <meta
       name="description"
-      content="Felix Zhan is an MIT EECS PhD student at CSAIL, advised by Andrew Lo, working on trustworthy AI: AI safety, human-AI interaction and ML for health."
+      content="Felix Zhan is an MIT CSAIL PhD student advised by Andrew Lo and an NSERC doctoral fellow working on human-AI interaction, AI safety, and machine learning for health."
     />
     <meta name="author" content="Felix Zhan" />
     <link rel="canonical" href="https://felixzhan.github.io/" />
@@ -23,7 +23,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Felix Zhan, PhD student at MIT" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#0a2017" />
     <!-- who this page is about, for search engines (schema.org) -->
     <script type="application/ld+json">
       {
@@ -85,1029 +85,381 @@
       type="font/woff2"
       crossorigin
     />
-    <!-- ?v= makes browsers fetch fresh files after each update; change it when
-         you edit bento.css or bento.js -->
-    <link rel="stylesheet" href="bento.css?v=20261213a" />
+    <link rel="stylesheet" href="site/base.css?v=20261214-1">
+    <link rel="stylesheet" href="site/research.css?v=20261214-1">
+    <link rel="stylesheet" href="site/outside.css?v=20261214-1">
+    <link rel="stylesheet" href="site/contact.css?v=20261214-1">
+    <link rel="stylesheet" href="site/link-previews.css?v=20261214-1">
     <script>
-      // motion-ok: rotating word and name rise. is-loading: keypoint intro, once per visit.
-      (function () {
-        var d = document.documentElement;
-        try {
-          var still = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-          ).matches;
-          if (!still) {
-            d.classList.add("motion-ok", "name-hidden");
-            if (!sessionStorage.getItem("fz-intro"))
-              d.classList.add("is-loading");
-          }
-        } catch (e) {}
-        // If the script never arrives, show everything as plain, still content.
-        setTimeout(function () {
-          if (!window.fzIntroStarted)
-            d.classList.remove("is-loading", "name-hidden", "motion-ok");
-        }, 2500);
-      })();
+      if ((!location.hash || location.hash === '#about') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('is-hero-intro');
+      }
     </script>
-    <script src="bento.js?v=20261213a" defer></script>
+    <script src="site/main.js?v=20261214-1" defer></script>
+    <script src="site/research.js?v=20261214-1" defer></script>
+    <script src="site/outside.js?v=20261214-1" defer></script>
+    <script src="site/contact.js?v=20261214-1" defer></script>
+    <script src="site/link-previews.js?v=20261214-1" defer></script>
   </head>
-  <body>
-    <div class="loader" aria-hidden="true">
-      <svg
-        class="figure"
-        viewBox="0 0 100 150"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <line x1="93" y1="59" x2="71" y2="71" pathLength="1" />
-        <line x1="71" y1="71" x2="49" y2="81" pathLength="1" />
-        <line x1="40" y1="137" x2="39" y2="109" pathLength="1" />
-        <line x1="39" y1="109" x2="38" y2="82" pathLength="1" />
-        <line x1="49" y1="81" x2="38" y2="82" pathLength="1" />
-        <line x1="41" y1="47" x2="49" y2="81" pathLength="1" />
-        <line x1="25" y1="43" x2="38" y2="82" pathLength="1" />
-        <line x1="33" y1="45" x2="41" y2="47" pathLength="1" />
-        <line x1="33" y1="45" x2="25" y2="43" pathLength="1" />
-        <line x1="41" y1="47" x2="56" y2="43" pathLength="1" />
-        <line x1="25" y1="43" x2="12" y2="33" pathLength="1" />
-        <line x1="56" y1="43" x2="71" y2="39" pathLength="1" />
-        <line x1="12" y1="33" x2="3" y2="22" pathLength="1" />
-        <line x1="28.3" y1="28.4" x2="33" y2="45" pathLength="1" />
-        <circle class="head" cx="28.3" cy="28.4" r="6.5" />
-        <circle cx="28.3" cy="28.4" r="2.2" />
-        <circle cx="33" cy="45" r="2.2" />
-        <circle cx="41" cy="47" r="2.2" />
-        <circle cx="25" cy="43" r="2.2" />
-        <circle cx="56" cy="43" r="2.2" />
-        <circle cx="12" cy="33" r="2.2" />
-        <circle cx="71" cy="39" r="2.2" />
-        <circle cx="3" cy="22" r="2.2" />
-        <circle cx="49" cy="81" r="2.2" />
-        <circle cx="38" cy="82" r="2.2" />
-        <circle cx="71" cy="71" r="2.2" />
-        <circle cx="39" cy="109" r="2.2" />
-        <circle cx="93" cy="59" r="2.2" />
-        <circle cx="40" cy="137" r="2.2" />
-      </svg>
-    </div>
+<body>
+  <header class="bar" data-bar inert>
+    <span class="bar-section"><span data-section-label>About</span></span>
+    <span class="bar-name" aria-hidden="true">FELIX ZHAN</span>
+    <span class="bar-contact"><a href="#contact" data-og="site/link-images/contact.jpg" data-og-site="Felix Zhan">Contact</a></span>
+  </header>
 
-    <main class="page">
-      <h1 class="name">
-        <span class="rise"><span>Felix</span></span>
-        <span class="rise"><span>Zhan</span></span>
-      </h1>
+  <nav class="dash-nav" aria-label="Page sections">
+    <a class="dash-item is-current" href="#about" aria-label="About" aria-current="location"><span class="dash-track" aria-hidden="true"></span><span class="dash-label" aria-hidden="true">About</span></a>
+    <a class="dash-item" href="#research" aria-label="Research"><span class="dash-track" aria-hidden="true"></span><span class="dash-label" aria-hidden="true">Research</span></a>
+    <a class="dash-item" href="#outside" aria-label="Outside the lab"><span class="dash-track" aria-hidden="true"></span><span class="dash-label" aria-hidden="true">Outside the lab</span></a>
+    <a class="dash-item" href="#contact" aria-label="Contact"><span class="dash-track" aria-hidden="true"></span><span class="dash-label" aria-hidden="true">Contact</span></a>
+  </nav>
 
-      <!-- phones only: a short section menu between two rules (hidden on wider screens) -->
-      <nav class="m-nav" aria-label="Sections">
-        <a href="#research">Research</a>
-        <span class="m-dot" aria-hidden="true">·</span>
-        <a href="#honors">Honors</a>
-        <span class="m-dot" aria-hidden="true">·</span>
-        <a href="#experience">Experience</a>
-        <span class="m-dot" aria-hidden="true">·</span>
-        <a href="#life">Outside the lab</a>
-      </nav>
-
-      <div class="bento">
-        <div class="col-left">
-          <section class="intro ruled" aria-labelledby="intro-title">
-            <h2 id="intro-title" class="sr-only">About</h2>
-            <div class="intro-text">
-              <p class="statement">
-                <span class="st-line"
-                  >I'm a PhD student <br class="m-br" />at MIT,</span
-                >
-                <span class="st-line"
-                  >working on <br class="m-br" />
-                  <span class="rotator"
-                    ><button
-                      class="rot-word is-current"
-                      type="button"
-                      data-area="safety"
-                      aria-controls="area-safety"
-                    >
-                      AI safety</button
-                    ><span class="rot-sep">, </span
-                    ><button
-                      class="rot-word"
-                      type="button"
-                      data-area="hai"
-                      aria-controls="area-hai"
-                    >
-                      human-AI interaction</button
-                    ><span class="rot-sep"> and </span
-                    ><button
-                      class="rot-word"
-                      type="button"
-                      data-area="health"
-                      aria-controls="area-health"
-                    >
-                      ML for health
-                    </button></span
-                  ></span
-                >
-              </p>
-              <p class="sr-only">
-                Research areas: AI safety, human-AI interaction and machine
-                learning for health. Choose one to open it in the large card.
-              </p>
-              <p class="meta">
-                I'm fortunate to be advised by Prof. Andrew Lo through MIT
-                CSAIL. I received my B.S. and M.S. in Computer Science from
-                Stanford specializing in AI and human-computer interaction,
-                respectively. I work on trustworthy AI: systems that stay within
-                safe bounds, that people trust the right amount, and that are
-                reliable in high-stakes settings.
-              </p>
-              <h3 class="sr-only">News</h3>
-              <ul class="news">
-                <li>
-                  <span class="when">Nov 2026</span>
-                  <span
-                    >Social media use and depression across 11 years of U.S.
-                    adult data, out in
-                    <cite>npj Mental Health Research</cite>.</span
-                  >
-                </li>
-                <li>
-                  <span class="when">Sep 2026</span>
-                  <span>Started my PhD in EECS at MIT!</span>
-                </li>
-                <li>
-                  <span class="when">May 2026</span>
-                  <span
-                    >Awarded the NSERC Canada Graduate Research Scholarship,
-                    with international tenure.</span
-                  >
-                </li>
-              </ul>
-            </div>
-
-            <div class="portrait-col">
-              <div class="portrait">
-                <svg
-                  class="portrait-sketch"
-                  viewBox="0 0 100 125"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <line x1="50" y1="40" x2="54.5" y2="35.5" />
-                  <line x1="50" y1="40" x2="45.5" y2="35.5" />
-                  <line x1="54.5" y1="35.5" x2="60" y2="38" />
-                  <line x1="45.5" y1="35.5" x2="40" y2="38" />
-                  <line x1="60" y1="38" x2="70" y2="64" />
-                  <line x1="40" y1="38" x2="30" y2="64" />
-                  <line x1="70" y1="64" x2="30" y2="64" />
-                  <line x1="70" y1="64" x2="78" y2="96" />
-                  <line x1="30" y1="64" x2="22" y2="96" />
-                  <line x1="70" y1="64" x2="61" y2="118" />
-                  <line x1="30" y1="64" x2="39" y2="118" />
-                  <line x1="61" y1="118" x2="39" y2="118" />
-                  <circle cx="50" cy="40" r="2.4" />
-                  <circle cx="54.5" cy="35.5" r="2.4" />
-                  <circle cx="45.5" cy="35.5" r="2.4" />
-                  <circle cx="60" cy="38" r="2.4" />
-                  <circle cx="40" cy="38" r="2.4" />
-                  <circle cx="70" cy="64" r="2.4" />
-                  <circle cx="30" cy="64" r="2.4" />
-                  <circle cx="78" cy="96" r="2.4" />
-                  <circle cx="22" cy="96" r="2.4" />
-                  <circle cx="61" cy="118" r="2.4" />
-                  <circle cx="39" cy="118" r="2.4" />
-                </svg>
-                <!-- WebP at two sizes (phones get the small one), JPEG as the fallback -->
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcset="
-                      images/felix-240.webp 240w,
-                      images/felix-451.webp 451w
-                    "
-                    sizes="(max-width: 700px) 120px, (max-width: 1100px) 150px, (max-width: 1776px) calc(17vw - 38px), 264px"
-                  />
-                  <img
-                    src="images/felix.jpg"
-                    alt="Felix Zhan"
-                    width="451"
-                    height="583"
-                    decoding="async"
-                    onerror="this.closest('picture').remove()"
-                  />
-                </picture>
-              </div>
-              <p class="contact-links">
-                <a
-                  href="mailto:fzhan@mit.edu"
-                  data-og="card"
-                  data-og-site="Email"
-                  data-og-title="fzhan@mit.edu"
-                  >Say hello</a
-                ><span class="dot" aria-hidden="true">·</span
-                ><a
-                  href="https://www.linkedin.com/in/felix-zhan"
-                  rel="me"
-                  data-og="card"
-                  data-og-site="LinkedIn"
-                  data-og-title="linkedin.com/in/felix-zhan"
-                  >LinkedIn</a
-                >
-              </p>
-            </div>
-          </section>
-          <!-- phones only: accordion header for the honors part -->
-          <button
-            class="acc-head acc-honors"
-            id="honors"
-            type="button"
-            aria-expanded="true"
-            aria-controls="honors-panel"
-          >
-            <span>Impact and honors</span>
-            <svg
-              class="acc-mark"
-              viewBox="0 0 26 26"
-              width="26"
-              height="26"
-              aria-hidden="true"
-            >
-              <circle cx="13" cy="13" r="12.25" />
-              <path class="acc-v" d="M13 7.5v11" />
-              <path d="M7.5 13h11" />
-            </svg>
-          </button>
-          <section
-            class="honors ruled acc-part"
-            id="honors-panel"
-            aria-labelledby="honors-title"
-          >
-            <h2 id="honors-title" class="title">
-              18 publications, 350+ citations
-            </h2>
-            <ul class="plain-list">
-              <li>
-                <button
-                  class="exp-item honor-item"
-                  type="button"
-                  aria-haspopup="dialog"
-                  data-org="NSERC Canada Graduate Research Scholarship"
-                >
-                  NSERC Canada Graduate Research Scholarship, Doctoral
-                  <span class="meta">2026–29; Top 20% of 750 awardees</span>
-                </button>
-                <template>
-                  <div class="role">
-                    <p class="role-head">
-                      <span>Doctoral (CGRS D)</span
-                      ><span class="when">2026–29</span>
-                    </p>
-                    <p class="role-where">
-                      CAD $120,000: $40,000 a year for 3 years
-                    </p>
-                    <ul>
-                      <li>
-                        Awarded international tenure, which lets a recipient
-                        hold the fellowship outside Canada and is restricted to
-                        the top 20% of national recipients.
-                      </li>
-                      <li>
-                        Nominated by the University of Waterloo, one of 105
-                        nominees, then selected through national peer review.
-                      </li>
-                    </ul>
-                  </div>
-                </template>
-              </li>
-              <li>
-                <button
-                  class="exp-item honor-item"
-                  type="button"
-                  aria-haspopup="dialog"
-                  data-org="Clarendon Scholarship"
-                >
-                  Clarendon Scholarship (Offer)
-                  <span class="meta"
-                    >2026; Top 2% of graduate applicants to the University of
-                    Oxford</span
-                  >
-                </button>
-                <template>
-                  <div class="role">
-                    <p class="role-head">
-                      <span>University of Oxford</span
-                      ><span class="when">2026</span>
-                    </p>
-                    <ul>
-                      <li>
-                        Awarded to the top 2% of graduate applicants to the
-                        University of Oxford.
-                      </li>
-                      <li>
-                        Historically, at most one Computer Science applicant
-                        receives it each year.
-                      </li>
-                    </ul>
-                  </div>
-                </template>
-              </li>
-              <li>
-                <button
-                  class="exp-item honor-item"
-                  type="button"
-                  aria-haspopup="dialog"
-                  data-org="DoD SMART Scholarship"
-                >
-                  DoD SMART Scholarship (Offer)
-                  <span class="meta">2026; 8% award rate</span>
-                </button>
-                <template>
-                  <div class="role">
-                    <p class="role-head">
-                      <span>U.S. Department of Defense</span
-                      ><span class="when">2026</span>
-                    </p>
-                    <ul>
-                      <li>
-                        Ranked first among applicants by the sponsoring
-                        facility, Wright-Patterson Air Force Base.
-                      </li>
-                      <li>
-                        One of 650 awardees from just under 9,000 applicants, an
-                        8% award rate.
-                      </li>
-                    </ul>
-                  </div>
-                </template>
-              </li>
-              <li>
-                U.S. Presidential Scholar
-                <span class="meta">2021, one of 161</span>
-              </li>
-              <li>
-                U.S. Congressional Gold Medal
-                <span class="meta">2020</span>
-              </li>
-            </ul>
-          </section>
-          <!-- phones only: accordion header for experience and publications -->
-          <button
-            class="acc-head acc-work"
-            id="experience"
-            type="button"
-            aria-expanded="true"
-            aria-controls="exp-panel pubs-panel"
-          >
-            <span>Experience and publications</span>
-            <svg
-              class="acc-mark"
-              viewBox="0 0 26 26"
-              width="26"
-              height="26"
-              aria-hidden="true"
-            >
-              <circle cx="13" cy="13" r="12.25" />
-              <path class="acc-v" d="M13 7.5v11" />
-              <path d="M7.5 13h11" />
-            </svg>
-          </button>
-          <section
-            class="exp ruled acc-part"
-            id="exp-panel"
-            aria-labelledby="exp-title"
-          >
-            <h2 id="exp-title" class="title">Experience</h2>
-            <div class="stage">
-              <ol class="stage-track" aria-label="Experience">
-                <li class="stage-item">
-                  <div class="stage-open">
-                    <p class="stage-head">
-                      <span class="stage-org">MIT CSAIL</span
-                      ><span class="when">2026–Present</span>
-                    </p>
-                    <p class="stage-role">PhD Student, EECS</p>
-                  </div>
-                  <ul class="stage-points">
-                    <li>
-                      With Andrew Lo: a drift-aware alignment framework for
-                      safer health AI defaults.
-                    </li>
-                    <li>
-                      Missingness-aware cross-cancer prognostic modeling in
-                      clinical trials.
-                    </li>
-                  </ul>
-                </li>
-                <li class="stage-item">
-                  <div class="stage-open">
-                    <p class="stage-head">
-                      <span class="stage-org">Stanford University</span
-                      ><span class="when">2023–26</span>
-                    </p>
-                    <p class="stage-role">Researcher</p>
-                  </div>
-                  <ul class="stage-points">
-                    <li>
-                      With Eric Stice: risk factors and prodromal symptoms that
-                      predict atypical anorexia nervosa.
-                    </li>
-                    <li>
-                      With Hans Breiter: judgment behavior for rapid prediction
-                      of consumer behavior.
-                    </li>
-                  </ul>
-                </li>
-                <li class="stage-item">
-                  <div class="stage-open">
-                    <p class="stage-head">
-                      <span class="stage-org">Air Force Research Lab</span
-                      ><span class="when">2022–23, 2026</span>
-                    </p>
-                    <p class="stage-role">Research Intern</p>
-                  </div>
-                  <ul class="stage-points">
-                    <li>
-                      2026: agentic language model control for dynamic UAS
-                      proximity networks.
-                    </li>
-                    <li>
-                      2022–23: deep learning robust to missing modalities on MIT
-                      arrhythmia data; evaluated 50+ models for the MAVIC
-                      imagery challenges.
-                    </li>
-                  </ul>
-                </li>
-                <li class="stage-item">
-                  <div class="stage-open">
-                    <p class="stage-head">
-                      <span class="stage-org">Cincinnati Children's</span
-                      ><span class="when">2023–24</span>
-                    </p>
-                    <p class="stage-role">Research Assistant, Danzer Lab</p>
-                  </div>
-                  <ul class="stage-points">
-                    <li>
-                      Seizure detection with pose estimation (DeepLabCut) and
-                      temporal modeling (MoSeq).
-                    </li>
-                    <li>
-                      Built an alternative to EthoVision with the
-                      neuroscientists using it, shaped by user interviews.
-                    </li>
-                  </ul>
-                </li>
-                <li class="stage-item">
-                  <div class="stage-open">
-                    <p class="stage-head">
-                      <span class="stage-org">Amazon Web Services</span
-                      ><span class="when">2024, 2025</span>
-                    </p>
-                    <p class="stage-role">Software Development Engineer Intern</p>
-                  </div>
-                  <ul class="stage-points">
-                    <li>
-                      2025: an AI-based DDoS protection testing tool, now in
-                      production; runtime cut by 98% on 20 TB+ of data. Second
-                      return offer.
-                    </li>
-                    <li>
-                      2024: led a real-time incident communication tool solo in
-                      3 months, scoped as a 9-month, 6-person project.
-                    </li>
-                  </ul>
-                </li>
-                <li class="stage-item">
-                  <div class="stage-open">
-                    <p class="stage-head">
-                      <span class="stage-org">Institute of Youth in Policy</span
-                      ><span class="when">2022–24</span>
-                    </p>
-                    <p class="stage-role">Design Consultant</p>
-                  </div>
-                  <ul class="stage-points">
-                    <li>
-                      Redesigned the 2022 annual report, which reached 145,000+
-                      people.
-                    </li>
-                    <li>
-                      Helped rebrand the logo and homepage, raising average
-                      visit duration by 90%+.
-                    </li>
-                  </ul>
-                </li>
-              </ol>
-              <div class="stage-dots">
-                <button
-                  class="stage-dot"
-                  type="button"
-                  aria-label="Show MIT CSAIL"
-                ></button>
-                <button
-                  class="stage-dot"
-                  type="button"
-                  aria-label="Show Stanford University"
-                ></button>
-                <button
-                  class="stage-dot"
-                  type="button"
-                  aria-label="Show Air Force Research Lab"
-                ></button>
-                <button
-                  class="stage-dot"
-                  type="button"
-                  aria-label="Show Cincinnati Children's"
-                ></button>
-                <button
-                  class="stage-dot"
-                  type="button"
-                  aria-label="Show Amazon Web Services"
-                ></button>
-                <button
-                  class="stage-dot"
-                  type="button"
-                  aria-label="Show Institute of Youth in Policy"
-                ></button>
-              </div>
-            </div>
-          </section>
+  <main>
+    <section class="hero" id="about" data-section="About" aria-labelledby="hero-name" tabindex="-1">
+      <div class="field gradient-grain" aria-hidden="true">
+        <div class="orbs">
+          <div class="orb orb-c gradient-grain" data-orb="c" data-depth="6"></div>
+          <div class="orb orb-a gradient-grain" data-orb="a" data-depth="9"></div>
+          <div class="orb orb-d gradient-grain" data-orb="d" data-depth="4"></div>
+          <div class="orb orb-b gradient-grain" data-orb="b" data-depth="2.5"></div>
         </div>
+      </div>
 
-        <div class="col-right" id="research">
-          <article
-            class="area hai slot-side1 on-dark"
-            id="area-hai"
-            aria-labelledby="hai-title"
-          >
-            <h2 id="hai-title" class="title">
-              <button
-                class="area-toggle"
-                type="button"
-                data-area="hai"
-                aria-expanded="false"
-              >
-                Human-AI interaction
-              </button>
-            </h2>
-            <p class="area-text short-only">
-              I'm interested in how our relationship with (and trust in) AI
-              changes over time. I want to build trustworthy AI that supports
-              people's wellbeing and leaves them more capable than it found
-              them.
-            </p>
-            <div class="feature-only area-long">
-              <p>
-                I'm interested in how people come to trust AI over weeks and
-                months, and whether that trust is earned. The goal isn't more
-                trust or less, but the right amount, so people end up more
-                capable than before.
-              </p>
-              <p>
-                I want to build systems that support a person's overall
-                wellbeing: their body, their mind, their relationships, even
-                their own judgment. The best of these systems, I think, will
-                leave us more capable than they found us.
-              </p>
+      <h1 class="name" id="hero-name" tabindex="-1"><span class="name-text">FELIX ZHAN</span></h1>
+
+      <div class="bio" inert>
+        <p class="lead">
+          <span class="lead-copy">I'm a PhD student at MIT, working on</span>
+          <span class="lead-topic">
+            <button class="rot" type="button" aria-label="Choose a research area: human-AI interaction" aria-controls="topic-menu" aria-expanded="false">
+              <span class="rot-word is-on" data-topic="human" aria-hidden="true"><span class="rot-chip">human-AI interaction</span></span>
+              <span class="rot-word" data-topic="safety" aria-hidden="true"><span class="rot-chip">AI safety</span></span>
+              <span class="rot-word" data-topic="health" aria-hidden="true"><span class="rot-chip">ML for health</span></span>
+            </button>
+            <span class="topic-menu" id="topic-menu" role="group" aria-label="Research areas" hidden>
+              <a class="topic-choice rot-chip" href="#research" data-topic="human" data-research-card="0">human-AI interaction</a>
+              <a class="topic-choice rot-chip" href="#research" data-topic="safety" data-research-card="1">AI safety</a>
+              <a class="topic-choice rot-chip" href="#research" data-topic="health" data-research-card="2">ML for health</a>
+            </span>
+          </span>
+        </p>
+        <div class="bio-body">
+          <div>
+            <img class="portrait" src="images/felix-451.webp" alt="Felix Zhan" width="451" height="583">
+            <div class="bio-links">
+              <a href="mailto:fzhan@mit.edu">Email</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://www.linkedin.com/in/felix-zhan">LinkedIn</a>
             </div>
-            <div class="feature-only figure-wrap">
-              <button
-                class="figure-btn"
-                type="button"
-                aria-label="Change the dancer's pose. Now: Arabesque"
-              >
-                <svg
-                  class="figure"
-                  viewBox="0 0 100 150"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <line x1="93" y1="59" x2="71" y2="71" />
-                  <line x1="71" y1="71" x2="49" y2="81" />
-                  <line x1="40" y1="137" x2="39" y2="109" />
-                  <line x1="39" y1="109" x2="38" y2="82" />
-                  <line x1="49" y1="81" x2="38" y2="82" />
-                  <line x1="41" y1="47" x2="49" y2="81" />
-                  <line x1="25" y1="43" x2="38" y2="82" />
-                  <line x1="33" y1="45" x2="41" y2="47" />
-                  <line x1="33" y1="45" x2="25" y2="43" />
-                  <line x1="41" y1="47" x2="56" y2="43" />
-                  <line x1="25" y1="43" x2="12" y2="33" />
-                  <line x1="56" y1="43" x2="71" y2="39" />
-                  <line x1="12" y1="33" x2="3" y2="22" />
-                  <line x1="28.3" y1="28.4" x2="33" y2="45" />
-                  <circle class="head" cx="28.3" cy="28.4" r="6.5" />
-                  <circle cx="28.3" cy="28.4" r="2.2" />
-                  <circle cx="33" cy="45" r="2.2" />
-                  <circle cx="41" cy="47" r="2.2" />
-                  <circle cx="25" cy="43" r="2.2" />
-                  <circle cx="56" cy="43" r="2.2" />
-                  <circle cx="12" cy="33" r="2.2" />
-                  <circle cx="71" cy="39" r="2.2" />
-                  <circle cx="3" cy="22" r="2.2" />
-                  <circle cx="49" cy="81" r="2.2" />
-                  <circle cx="38" cy="82" r="2.2" />
-                  <circle cx="71" cy="71" r="2.2" />
-                  <circle cx="39" cy="109" r="2.2" />
-                  <circle cx="93" cy="59" r="2.2" />
-                  <circle cx="40" cy="137" r="2.2" />
-                </svg>
-              </button>
-              <p class="pose">
-                <span class="pose-name" aria-live="polite">Arabesque</span>
-                Fourteen keypoints, the way a pose model sees a dancer. Tap to
-                change the pose.
-              </p>
-            </div>
-            <ul class="projects" aria-label="Projects">
-              <li>
-                Reliance on AI versus novice and expert human advisors
-                <span class="where">MIT CSAIL, ongoing</span>
-              </li>
-              <li>
-                Seizure detection with pose estimation and temporal modeling
-                <span class="where">Cincinnati Children's</span>
-              </li>
-              <li>
-                Judgment behavior for rapid prediction of consumer behavior
-                <span class="where">With Hans Breiter</span>
-              </li>
-            </ul>
-          </article>
-          <article
-            class="area safety slot-side0 on-dark"
-            id="area-safety"
-            aria-labelledby="safety-title"
-          >
-            <h2 id="safety-title" class="title">
-              <button
-                class="area-toggle"
-                type="button"
-                data-area="safety"
-                aria-expanded="false"
-              >
-                AI safety
-              </button>
-            </h2>
-            <p class="area-text short-only">
-              I want to keep AI safe for the people who use it, especially as
-              agents start acting on our behalf. This means that AI would stay
-              within limits we can check, even as the world around it changes.
-            </p>
-            <div class="feature-only area-long">
-              <p>
-                More and more, we rely on AI systems not just to answer us but
-                also to <em>act</em> for us, and
-                <a
-                  href="https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590"
-                  data-og="https://media-cldnry.s-nbcnews.com/image/upload/t_nbcnews-fp-1200-630,f_auto,q_auto:best/rockcms/2024-10/241008-open-ai-ch-1314-6a6a47.jpg"
-                  data-og-site="NBC News"
-                  data-og-title="OpenAI agents hacked Hugging Face in 700-strong swarm, tried to cover tracks, investigations find"
-                  >security incidents are already making the news</a
-                >. But the questions go beyond security. What will an agent do
-                when no one is watching? When it acts, can we understand why?
-                And will it still behave once the situation changes around it?
-              </p>
-              <p>
-                As AI moves into our inboxes, our search engines and even our
-                clinics, I want its actions to stay within limits we can check,
-                and its reasoning clear enough that a person can question it
-                before it matters.
-              </p>
-            </div>
-            <ul class="projects" aria-label="Current projects">
-              <li>
-                A drift-aware alignment framework for safer health AI defaults
-                <span class="where">MIT CSAIL, ongoing</span>
-              </li>
-              <li>
-                Reliance on AI versus novice and expert human advisors
-                <span class="where">MIT CSAIL, ongoing</span>
-              </li>
-            </ul>
-            <ul
-              class="feature-only projects papers"
-              aria-label="Related papers"
-            >
-              <li>
-                <a
-                  href="https://doi.org/10.1007/s00521-025-11220-7"
-                  data-og="https://media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Fs00521-025-11220-7/MediaObjects/521_2025_11220_Fig1_HTML.png"
-                  data-og-site="Neural Computing and Applications"
-                  >Using adaptive learning and momentum to improve
-                  generalization</a
-                >
-                <span class="where"
-                  ><cite>Neural Computing and Applications</cite>, 2025</span
-                >
-              </li>
-              <li>
-                <a
-                  href="https://doi.org/10.1109/ACCESS.2019.2943446"
-                  data-og="https://ieeexplore.ieee.org/ielx7/6287639/8600701/8847395/graphical_abstract/access-gagraphic-2943446.jpg"
-                  data-og-site="IEEE Access"
-                  >Beyond cumulative sum charting in non-stationarity detection
-                  and estimation</a
-                >
-                <span class="where"><cite>IEEE Access</cite>, 2019</span>
-              </li>
-              <li>
-                <a
-                  href="https://doi.org/10.1109/ACCESS.2017.2735378"
-                  data-og="https://ieeexplore.ieee.org/ielx7/6287639/7859429/8000571/graphical_abstract/access-gagraphic-2735378.jpg"
-                  data-og-site="IEEE Access"
-                  >A novel online and non-parametric approach for drift
-                  detection in big data</a
-                >
-                <span class="where"><cite>IEEE Access</cite>, 2017</span>
-              </li>
-            </ul>
-          </article>
-          <article
-            class="area health slot-side2 on-dark"
-            id="area-health"
-            aria-labelledby="health-title"
-          >
-            <h2 id="health-title" class="title">
-              <button
-                class="area-toggle"
-                type="button"
-                data-area="health"
-                aria-expanded="false"
-              >
-                Machine learning for health
-              </button>
-            </h2>
-            <p class="area-text short-only">
-              What's after prediction? It isn't enough to simply know that an
-              adolescent is at risk for an eating disorder. I want to know
-              <em>when</em> that risk appears and <em>why</em>, so clinicians
-              have more to act on.
-            </p>
-            <div class="feature-only area-long">
-              <p>
-                I'm interested in the step after prediction. A model can tell us
-                someone is at risk; it rarely tells us why, or what would help.
-                For example, a model with 90% precision might flag a 15-year-old
-                as high-risk for anorexia, and still leave their clinician with
-                nothing to act on. And the reasons for that risk change as they
-                grow: something that matters at 13 may no longer matter at 17.
-              </p>
-              <p>
-                I want to build tools that learn <em>when</em> risk appears and
-                <em>why</em>, with the limited data real clinics have, not the
-                large datasets models usually need. In medicine, a decision
-                should be defensible, not just accurate.
-              </p>
-            </div>
-            <ul class="projects" aria-label="Current projects">
-              <li>
-                Missingness-aware cross-cancer prognostic modeling in clinical
-                trials
-                <span class="where">MIT CSAIL, ongoing</span>
-              </li>
-              <li>
-                Risk factors that predict onset and persistence of atypical
-                anorexia nervosa
-                <span class="where">Stanford, with Eric Stice, ongoing</span>
-              </li>
-            </ul>
-            <ul
-              class="feature-only projects papers"
-              aria-label="Related papers"
-            >
-              <li>
-                <a
-                  href="https://doi.org/10.1038/s44184-026-00237-y"
-                  data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Figa_HTML.png"
-                  data-og-site="npj Mental Health Research"
-                  >Social media use and depression across 11 years of U.S. adult
-                  data</a
-                >
-                <span class="where"
-                  ><cite>npj Mental Health Research</cite>, 2026</span
-                >
-              </li>
-              <li>
-                <a
-                  href="https://doi.org/10.1038/s41598-026-48501-7"
-                  data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png"
-                  data-og-site="Scientific Reports"
-                  >Judgment behaviors differentiate depression from anxiety</a
-                >
-                <span class="where"><cite>Scientific Reports</cite>, 2026</span>
-              </li>
-              <li>
-                <a
-                  href="https://doi.org/10.1109/ACCESS.2020.2990607"
-                  data-og="https://ieeexplore.ieee.org/ielx7/6287639/8948470/9078797/graphical_abstract/access-gagraphic-2990607.jpg"
-                  data-og-site="IEEE Access"
-                  >Robust multimodal heartbeat detection using hybrid neural
-                  networks</a
-                >
-                <span class="where"><cite>IEEE Access</cite>, 2020</span>
-              </li>
-            </ul>
-          </article>
+          </div>
+          <p>I'm fortunate to be advised by Professor Andrew W. Lo through <a href="https://www.csail.mit.edu/" data-og="site/link-images/csail.jpg" data-og-site="MIT CSAIL" data-og-title="Computer Science and Artificial Intelligence Laboratory">MIT CSAIL</a> and the <a href="https://lfe.mit.edu/" data-og="site/link-images/lfe.jpg" data-og-site="MIT" data-og-title="Laboratory for Financial Engineering">Laboratory for Financial Engineering</a>. My research is also supported by an NSERC Doctoral Fellowship. I received my B.S. and M.S. in Computer Science from <a href="https://www.cs.stanford.edu/" data-og="site/link-images/stanford-cs.jpg" data-og-site="Stanford University" data-og-title="Department of Computer Science">Stanford</a>, specializing in AI and human-computer interaction, respectively.</p>
         </div>
+      </div>
 
-        <section
-          class="pubs ruled acc-part"
-          id="pubs-panel"
-          aria-labelledby="pubs-title"
-        >
-          <h2 id="pubs-title" class="title">Selected papers</h2>
-          <ul class="pub-list">
-            <li>
-              <a
-                class="pub-title"
-                href="https://doi.org/10.1038/s44184-026-00237-y"
-                data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Figa_HTML.png"
-                data-og-site="npj Mental Health Research"
-                >Social media use and depression across 11 years of U.S. adult
-                data</a
-              >
-              <span class="pub-meta"
-                ><cite>npj Mental Health Research</cite>, 2026. Block, Suresh,
-                Avant, Bari, Vike, <strong>Zhan</strong>, Breiter.
-                <strong>Jointly supervised.</strong></span
-              >
-            </li>
-            <li>
-              <a
-                class="pub-title"
-                href="https://doi.org/10.1038/s41598-026-48501-7"
-                data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png"
-                data-og-site="Scientific Reports"
-                >Judgment behaviors differentiate depression from anxiety</a
-              >
-              <span class="pub-meta"
-                ><cite>Scientific Reports</cite>, 2026. Vike, Bari, Strawn,
-                <strong>Zhan</strong>, Kim, Breiter.</span
-              >
-            </li>
-            <li>
-              <a
-                class="pub-title"
-                href="https://doi.org/10.3389/fnmol.2025.1686023"
-                data-og="https://www.frontiersin.org/api/ipx/w=1200&amp;f=png&amp;v=8/https://www.frontiersin.org/files/Articles/1686023/fnmol-18-1686023-HTML/image_m/fnmol-18-1686023-g001.jpg"
-                data-og-site="Frontiers in Molecular Neuroscience"
-                >Focal postnatal deletion of Tsc2 causes epilepsy</a
-              >
-              <span class="pub-meta"
-                ><cite>Frontiers in Molecular Neuroscience</cite>, 2025. McCoy,
-                Dusing, Jerow, Winstel, <strong>Zhan</strong>, et al.</span
-              >
-            </li>
-            <li>
-              <span class="pub-title"
-                >Predicting depressive symptoms, sub-types and severity levels
-                with machine learning using computational cognition and
-                contextual variables</span
-              >
-              <span class="pub-meta"
-                ><cite>Scientific Reports</cite>, under review. Bari,
-                <strong>Zhan</strong>, Breiter, et al.</span
-              >
-            </li>
-            <li>
-              <span class="pub-title"
-                >Risk factors and prodromal symptoms that predict onset and
-                persistence of atypical anorexia nervosa</span
-              >
-              <span class="pub-meta"
-                ><cite>Psychological Medicine</cite>, submitted. Stice,
-                <strong>Zhan</strong>, Shah, Yamamiya.</span
-              >
-            </li>
-          </ul>
-        </section>
-
-        <!-- phones only: accordion header for Outside the lab -->
-        <button
-          class="acc-head acc-life"
-          id="life"
-          type="button"
-          aria-expanded="true"
-          aria-controls="life-panel"
-        >
-          <span>Outside the lab</span>
-          <svg
-            class="acc-mark"
-            viewBox="0 0 26 26"
-            width="26"
-            height="26"
-            aria-hidden="true"
-          >
-            <circle cx="13" cy="13" r="12.25" />
-            <path class="acc-v" d="M13 7.5v11" />
-            <path d="M7.5 13h11" />
-          </svg>
-        </button>
-        <section
-          class="life ruled acc-part"
-          id="life-panel"
-          aria-labelledby="life-title"
-        >
-          <h2 id="life-title" class="title">Outside the lab</h2>
-          <div class="entries">
-            <article class="entry">
-              <h3 class="entry-head">
-                <span
-                  >President,
-                  <a
-                    href="https://stanfordaasa.weebly.com/"
-                    data-og="https://stanfordaasa.weebly.com/uploads/1/1/0/7/110733737/editor/logo-fat.png?1682661836"
-                    data-og-fit="contain"
-                    data-og-site="stanfordaasa.weebly.com"
-                    data-og-title="Asian American Students' Association"
-                    >Asian American Students' Association</a
-                  ></span
-                >
-                <span class="when">2022–24</span>
-              </h3>
-              <ul class="entry-points">
-                <li>
-                  Represented AASA and 20+ affiliated cultural groups, securing
-                  $200,000+ in grant funding.
-                </li>
-                <li>
-                  Organized cultural events and workshops for 2,000+ students a
-                  year.
-                </li>
-              </ul>
+      <a class="hero-arrow" href="#research" aria-label="Reveal About">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5v28m-11-11 11 11 11-11"/></svg>
+      </a>
+    </section>
+    <section class="research" id="research" data-section="Research" aria-labelledby="research-title" tabindex="-1">
+      <h2 id="research-title">RESEARCH INTERESTS</h2>
+      <div class="research-layout">
+        <div class="research-gallery" aria-label="Research areas">
+          <div class="research-deck">
+            <article class="research-card topic-human" id="card-human" role="tabpanel" aria-labelledby="tab-human" aria-hidden="true">
+              <div class="research-card-content" inert>
+                <div class="card-heading">
+                  <h3>Human-AI interaction</h3>
+                  <button class="read-more" type="button" aria-expanded="false" aria-controls="long-human">
+                    <span class="read-more-mark" aria-hidden="true"></span><span class="button-label">Read more</span>
+                  </button>
+                </div>
+                <div class="card-copy">
+                  <p class="card-statement">I'm interested in how our relationship with (and trust in) AI changes over time. I want to build trustworthy AI that supports people's wellbeing and leaves them more capable than it found them.</p>
+                  <div class="card-long" id="long-human" hidden>
+                    <p>I'm interested in how people come to trust AI over weeks and months, and whether that trust is earned. The goal isn't more trust or less, but the right amount, so people end up more capable than before.</p>
+                    <p>I want to build systems that support a person's overall wellbeing: their body, their mind, their relationships, even their own judgment. The best of these systems, I think, will leave us more capable than they found us.</p>
+                  </div>
+                </div>
+                <ul class="card-work" aria-label="Projects">
+                  <li>Reliance on AI versus novice and expert human advisors<span class="card-source">MIT CSAIL, ongoing</span></li>
+                  <li>Seizure detection with pose estimation and temporal modeling<span class="card-source">Cincinnati Children's</span></li>
+                  <li>Judgment behavior for rapid prediction of consumer behavior<span class="card-source">With Hans Breiter</span></li>
+                </ul>
+              </div>
             </article>
-            <article class="entry">
-              <h3 class="entry-head">
-                <span
-                  >President,
-                  <a
-                    href="https://web.stanford.edu/group/commonorigins/"
-                    data-og="https://web.stanford.edu/group/commonorigins/images/cologo2324.png"
-                    data-og-fit="contain"
-                    data-og-site="web.stanford.edu"
-                    data-og-title="Common Origins"
-                    >Common Origins</a
-                  ></span
-                >
-                <span class="when">2022–24</span>
-              </h3>
-              <ul class="entry-points">
-                <li>
-                  Directed strategy and secured $60,000+ in grant funding.
-                </li>
-                <li>
-                  Directed Breaking Ground, an annual showcase with 300+
-                  performers and 4,000+ attendees.
-                </li>
-              </ul>
+            <article class="research-card topic-safety is-active" id="card-safety" role="tabpanel" aria-labelledby="tab-safety">
+              <div class="research-card-content">
+                <div class="card-heading">
+                  <h3>AI safety</h3>
+                  <button class="read-more" type="button" aria-expanded="false" aria-controls="long-safety">
+                    <span class="read-more-mark" aria-hidden="true"></span><span class="button-label">Read more</span>
+                  </button>
+                </div>
+                <div class="card-copy">
+                  <p class="card-statement">I want to keep AI safe for the people who use it, especially as agents start acting on our behalf. This means that AI would stay within limits we can check, even as the world around it changes.</p>
+                  <div class="card-long" id="long-safety" hidden>
+                    <p>More and more, we rely on AI systems not just to answer us but also to <em>act</em> for us, and <a href="https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590">security incidents are already making the news</a>. But the questions go beyond security. What will an agent do when no one is watching? When it acts, can we understand why? And will it still behave once the situation changes around it?</p>
+                    <p>As AI moves into our inboxes, our search engines and even our clinics, I want its actions to stay within limits we can check, and its reasoning clear enough that a person can question it before it matters.</p>
+                  </div>
+                </div>
+                <ul class="card-work" aria-label="Projects and papers">
+                  <li>A drift-aware alignment framework for safer health AI defaults<span class="card-source">MIT CSAIL, ongoing</span></li>
+                  <li>Reliance on AI versus novice and expert human advisors<span class="card-source">MIT CSAIL, ongoing</span></li>
+                  <li><a href="https://doi.org/10.1007/s00521-025-11220-7" data-og="https://media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Fs00521-025-11220-7/MediaObjects/521_2025_11220_Fig1_HTML.png" data-og-site="Neural Computing and Applications">Using adaptive learning and momentum to improve generalization</a><span class="card-source">Neural Computing and Applications, 2025</span></li>
+                  <li><a href="https://doi.org/10.1109/ACCESS.2019.2943446" data-og="https://ieeexplore.ieee.org/ielx7/6287639/8600701/8847395/graphical_abstract/access-gagraphic-2943446.jpg" data-og-site="IEEE Access">Beyond cumulative sum charting in non-stationarity detection and estimation</a><span class="card-source">IEEE Access, 2019</span></li>
+                  <li><a href="https://doi.org/10.1109/ACCESS.2017.2735378" data-og="https://ieeexplore.ieee.org/ielx7/6287639/7859429/8000571/graphical_abstract/access-gagraphic-2735378.jpg" data-og-site="IEEE Access">A novel online and non-parametric approach for drift detection in big data</a><span class="card-source">IEEE Access, 2017</span></li>
+                </ul>
+              </div>
             </article>
-            <article class="entry entry-wide">
-              <h3 class="entry-head">
-                <span>Dance Info</span>
-              </h3>
-              <ul class="entry-points">
-                <li>
-                  Member of Mocha Moves and Ridonkulous, competitive dance teams
-                  at MIT.
-                </li>
-                <li>
-                  TA/CA, for Stanford's Theater and Performance Studies. I was
-                  the first hip-hop TA!
-                </li>
-                <li>
-                  Selected to debut original choreography at the Young
-                  Choreographer's Festival in 2024, 2025 and 2026.
-                </li>
-                <li>
-                  Dancer, Professor Ronnie Reddick's
-                  <cite>Spring Rise Up: Show Up and Show Out!</cite>
-                </li>
-                <li>
-                  Collaborator, Professor Raissa Simpson's
-                  <cite>Ode to Intimacy</cite>.
-                </li>
-              </ul>
+            <article class="research-card topic-health" id="card-health" role="tabpanel" aria-labelledby="tab-health" aria-hidden="true">
+              <div class="research-card-content" inert>
+                <div class="card-heading">
+                  <h3>Machine learning for health</h3>
+                  <button class="read-more" type="button" aria-expanded="false" aria-controls="long-health">
+                    <span class="read-more-mark" aria-hidden="true"></span><span class="button-label">Read more</span>
+                  </button>
+                </div>
+                <div class="card-copy">
+                  <p class="card-statement">What's after prediction? It isn't enough to simply know that an adolescent is at risk for an eating disorder. I want to know when that risk appears and why, so clinicians have more to act on.</p>
+                  <div class="card-long" id="long-health" hidden>
+                    <p>I'm interested in the step after prediction. A model can tell us someone is at risk; it rarely tells us why, or what would help. For example, a model with 90% precision might flag a 15-year-old as high-risk for anorexia, and still leave their clinician with nothing to act on. And the reasons for that risk change as they grow: something that matters at 13 may no longer matter at 17.</p>
+                    <p>I want to build tools that learn <em>when</em> risk appears and <em>why</em>, with the limited data real clinics have, not the large datasets models usually need. In medicine, a decision should be defensible, not just accurate.</p>
+                  </div>
+                </div>
+                <ul class="card-work" aria-label="Projects and papers">
+                  <li>Missingness-aware cross-cancer prognostic modeling in clinical trials<span class="card-source">MIT CSAIL, ongoing</span></li>
+                  <li>Risk factors that predict onset and persistence of atypical anorexia nervosa<span class="card-source">Stanford, with Eric Stice, ongoing</span></li>
+                  <li><a href="https://doi.org/10.1038/s44184-026-00237-y" data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Figa_HTML.png" data-og-site="npj Mental Health Research">Social media use and depression across 11 years of U.S. adult data</a><span class="card-source">npj Mental Health Research, 2026</span></li>
+                  <li><a href="https://doi.org/10.1038/s41598-026-48501-7" data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png" data-og-site="Scientific Reports">Judgment behaviors differentiate depression from anxiety</a><span class="card-source">Scientific Reports, 2026</span></li>
+                  <li><a href="https://doi.org/10.1109/ACCESS.2020.2990607" data-og="https://ieeexplore.ieee.org/ielx7/6287639/8948470/9078797/graphical_abstract/access-gagraphic-2990607.jpg" data-og-site="IEEE Access">Robust multimodal heartbeat detection using hybrid neural networks</a><span class="card-source">IEEE Access, 2020</span></li>
+                </ul>
+              </div>
             </article>
           </div>
-        </section>
-      </div>
+          <div class="gallery-controls">
+            <div class="gallery-tabs" role="tablist" aria-label="Research areas">
+              <button id="tab-human" type="button" role="tab" aria-controls="card-human" aria-selected="false" tabindex="-1">Human-AI interaction</button>
+              <button id="tab-safety" type="button" role="tab" aria-controls="card-safety" aria-selected="true">AI safety</button>
+              <button id="tab-health" type="button" role="tab" aria-controls="card-health" aria-selected="false" tabindex="-1">ML for health</button>
+            </div>
+            <div class="gallery-arrows">
+              <button type="button" data-previous aria-label="Previous research area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <button type="button" data-next aria-label="Next research area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+            </div>
+          </div>
+        </div>
 
-      <p class="credits">
-        Design influences:
-        <a href="https://barbianaliu.com">Barbiana Liu</a> and
-        <a href="https://bentolio.vercel.app">Abdul Rauf</a>.
-      </p>
-
-      <!-- phones only: back to the top -->
-      <button class="to-top" type="button" aria-label="Back to top">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path d="M12 19V5M6 11l6-6 6 6" />
-        </svg>
-      </button>
-    </main>
-    <dialog class="detail" aria-labelledby="detail-title">
-      <div class="detail-top">
-        <h2 id="detail-title" class="title"></h2>
-        <button class="detail-close" type="button">Close</button>
+        <div class="research-accordion">
+          <section class="accordion-item" id="pubs-panel">
+            <h3><button class="accordion-toggle" id="toggle-publications" type="button" aria-expanded="true" aria-controls="panel-publications">Selected publications<span class="accordion-mark" aria-hidden="true"></span></button></h3>
+            <div class="accordion-panel is-open" id="panel-publications" role="region" aria-labelledby="toggle-publications">
+              <div class="accordion-clip">
+                <ul class="accordion-body publication-list">
+                  <li><a class="record-title" href="https://doi.org/10.1038/s44184-026-00237-y" data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Figa_HTML.png" data-og-site="npj Mental Health Research">Social media use and depression across 11 years of U.S. adult data</a><p class="record-meta"><cite>npj Mental Health Research</cite>, 2026. Block, Suresh, Avant, Bari, Vike, <strong>Zhan</strong>, Breiter. <strong>Jointly supervised.</strong></p></li>
+                  <li><a class="record-title" href="https://doi.org/10.1038/s41598-026-48501-7" data-og="https://media.springernature.com/m685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png" data-og-site="Scientific Reports">Judgment behaviors differentiate depression from anxiety</a><p class="record-meta"><cite>Scientific Reports</cite>, 2026. Vike, Bari, Strawn, <strong>Zhan</strong>, Kim, Breiter.</p></li>
+                  <li><a class="record-title" href="https://doi.org/10.3389/fnmol.2025.1686023" data-og="https://www.frontiersin.org/api/ipx/w=1200&amp;f=png&amp;v=8/https://www.frontiersin.org/files/Articles/1686023/fnmol-18-1686023-HTML/image_m/fnmol-18-1686023-g001.jpg" data-og-site="Frontiers in Molecular Neuroscience">Focal postnatal deletion of Tsc2 causes epilepsy</a><p class="record-meta"><cite>Frontiers in Molecular Neuroscience</cite>, 2025. McCoy, Dusing, Jerow, Winstel, <strong>Zhan</strong>, et al.</p></li>
+                  <li><span class="record-title">Predicting depressive symptoms, sub-types and severity levels with machine learning using computational cognition and contextual variables</span><p class="record-meta"><cite>Scientific Reports</cite>, under review. Bari, <strong>Zhan</strong>, Breiter, et al.</p></li>
+                  <li><span class="record-title">Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa</span><p class="record-meta"><cite>Psychological Medicine</cite>, submitted. Stice, <strong>Zhan</strong>, Shah, Yamamiya.</p></li>
+                </ul>
+              </div>
+            </div>
+          </section>
+          <section class="accordion-item" id="honors">
+            <h3><button class="accordion-toggle" id="toggle-honors" type="button" aria-expanded="false" aria-controls="panel-honors">Honors<span class="accordion-mark" aria-hidden="true"></span></button></h3>
+            <div class="accordion-panel" id="panel-honors" role="region" aria-labelledby="toggle-honors" inert>
+              <div class="accordion-clip">
+                <div class="accordion-body">
+                  <p class="record-note">18 publications, 350+ citations</p>
+                  <ul class="accordion-records">
+                    <li><button class="record-button honor-record" type="button" aria-haspopup="dialog" data-detail="detail-nserc"><span class="record-title">NSERC Canada Graduate Research Scholarship, Doctoral</span><span class="record-date">2026–29</span><span class="record-meta">Canada’s premier federal STEM doctoral fellowship · International tenure reserved for the top 20% of awardees</span></button></li>
+                    <li><button class="record-button honor-record" type="button" aria-haspopup="dialog" data-detail="detail-clarendon"><span class="record-title">Clarendon Scholarship (offer)</span><span class="record-date">2026</span><span class="record-meta">Top 2% of graduate applicants to Oxford</span></button></li>
+                    <li><button class="record-button honor-record" type="button" aria-haspopup="dialog" data-detail="detail-smart"><span class="record-title">DoD SMART Scholarship (offer)</span><span class="record-date">2026</span><span class="record-meta">Top 8% of applicants</span></button></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="accordion-item" id="experience">
+            <h3><button class="accordion-toggle" id="toggle-experience" type="button" aria-expanded="false" aria-controls="panel-experience">Experience<span class="accordion-mark" aria-hidden="true"></span></button></h3>
+            <div class="accordion-panel" id="panel-experience" role="region" aria-labelledby="toggle-experience" inert>
+              <div class="accordion-clip">
+                <div class="accordion-body">
+                  <ol class="experience-list">
+                    <li><button class="record-button is-current" type="button" aria-haspopup="dialog" data-detail="detail-mit"><span class="record-title">MIT CSAIL</span><span class="record-date">2026–now</span><span class="record-meta">PhD Student, EECS</span></button></li>
+                    <li><button class="record-button" type="button" aria-haspopup="dialog" data-detail="detail-stanford"><span class="record-title">Stanford University</span><span class="record-date">2023–26</span><span class="record-meta">Researcher</span></button></li>
+                    <li><button class="record-button" type="button" aria-haspopup="dialog" data-detail="detail-afrl"><span class="record-title">Air Force Research Lab</span><span class="record-date">2026</span><span class="record-meta">Research Intern</span></button></li>
+                    <li><button class="record-button" type="button" aria-haspopup="dialog" data-detail="detail-aws"><span class="record-title">Amazon Web Services</span><span class="record-date">2024–25</span><span class="record-meta">Software Development Engineer Intern</span></button></li>
+                    <li><button class="record-button" type="button" aria-haspopup="dialog" data-detail="detail-cincinnati"><span class="record-title">Cincinnati Children's</span><span class="record-date">2023–24</span><span class="record-meta">Research Assistant, Danzer Lab</span></button></li>
+                    <li><button class="record-button" type="button" aria-haspopup="dialog" data-detail="detail-yip"><span class="record-title">Institute of Youth in Policy</span><span class="record-date">2022–24</span><span class="record-meta">Design Consultant</span></button></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
+    </section>
+    <section class="outside" id="outside" data-section="Outside the lab" aria-labelledby="outside-title" tabindex="-1">
+      <div class="outside-layout" id="life">
+        <h2 id="outside-title">OUTSIDE<br>THE LAB</h2>
+
+        <div class="outside-leadership">
+          <article>
+            <h3>President, <a href="https://stanfordaasa.weebly.com/" data-og="https://stanfordaasa.weebly.com/uploads/1/1/0/7/110733737/editor/logo-fat.png?1682661836" data-og-fit="contain" data-og-site="stanfordaasa.weebly.com" data-og-title="Asian American Students&#x27; Association">Asian American Students' Association</a></h3>
+            <p class="outside-meta">Stanford, 2022–24</p>
+            <p>Represented AASA and 20+ affiliated cultural groups, securing $200,000+ in grants, and ran events and workshops for 2,000+ students a year.</p>
+          </article>
+          <article>
+            <h3>President, <a href="https://web.stanford.edu/group/commonorigins/" data-og="https://web.stanford.edu/group/commonorigins/images/cologo2324.png" data-og-fit="contain" data-og-site="web.stanford.edu" data-og-title="Common Origins">Common Origins</a></h3>
+            <p class="outside-meta">Stanford, 2022–24</p>
+            <p>Directed strategy, secured $60,000+ in grants and directed Breaking Ground, an annual showcase with 300+ performers and 4,000+ attendees.</p>
+          </article>
+        </div>
+
+        <div class="dance-preview gradient-grain">
+          <svg class="dance-figure" viewBox="-12 0 124 156" role="img" aria-label="Keypoint dancer in Arabesque pose">
+            <g class="dance-bones"></g>
+            <g class="dance-joints"></g>
+            <circle class="dance-head" r="6.5"></circle>
+          </svg>
+        </div>
+
+        <div class="dance-archive">
+          <h3>Dance</h3>
+          <span id="dance-new-tab" class="visually-hidden">Opens in a new tab</span>
+          <ul class="dance-rows">
+            <li class="dance-row" data-pose="0">
+              <a class="dance-row-content" href="https://stanforddaily.com/2026/03/01/third-young-choreographers-festival/" target="_blank" rel="noopener" aria-describedby="dance-new-tab"
+                 data-og-site="The Stanford Daily" data-og-title="Young Choreographers Festival accentuates the art of interaction"
+                 data-og="https://stanforddaily.com/wp-content/uploads/2026/02/20260227-Young-Choreographers-4.jpg">
+                <span class="dance-copy"><span class="dance-name">Young Choreographers Festival</span><span class="outside-meta">Original choreography</span></span>
+                <span class="dance-date"><time datetime="2026-02">Feb 2026</time><time datetime="2025-02">Feb 2025</time><time datetime="2024-04">April 2024</time></span>
+                <svg class="dance-link-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5"/></svg>
+              </a>
+            </li>
+            <li class="dance-row" data-pose="1">
+              <a class="dance-row-content" href="https://web.archive.org/web/20250523021337/http://taps.stanford.edu/springriseup25" target="_blank" rel="noopener" aria-describedby="dance-new-tab"
+                 data-og-site="Stanford TAPS · Archive" data-og-title="Ode to Intimacy · Spring Rise Up 2025"
+                 data-og="https://web.archive.org/web/20250523021337im_/https://taps.stanford.edu/wp-content/uploads/2025/05/springriseup25-web-detail.jpg">
+                <span class="dance-copy"><span class="dance-name">Ode to Intimacy</span><span class="outside-meta">Collaborator, Prof. Raissa Simpson</span></span>
+                <time class="dance-date" datetime="2025-05">May 2025</time>
+                <svg class="dance-link-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5"/></svg>
+              </a>
+            </li>
+            <li class="dance-row" data-pose="4">
+              <a class="dance-row-content" href="https://web.archive.org/web/20230530022330/https://taps.stanford.edu/springriseup/" target="_blank" rel="noopener" aria-describedby="dance-new-tab"
+                 data-og-site="Stanford TAPS · Archive" data-og-title="Show Up to Show Out · Spring Rise Up"
+                 data-og="https://localist-images.azureedge.net/photos/43137296747096/huge/0c293891ef1d218296c5e6e0faa7099c58f4aa18.jpg">
+                <span class="dance-copy"><span class="dance-name">Show Up to Show Out</span><span class="outside-meta">Dancer, Prof. Ronnie Reddick</span></span>
+                <time class="dance-date" datetime="2025-05">May 2025</time>
+                <svg class="dance-link-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5"/></svg>
+              </a>
+            </li>
+            <li class="dance-row" data-pose="2">
+              <div class="dance-row-content">
+                <div class="dance-copy">
+                  <span class="dance-name">
+                    <a href="https://engage.mit.edu/mocha/home/" target="_blank" rel="noopener" aria-describedby="dance-new-tab"
+                       data-og-site="MIT Engage" data-og-title="Mocha Moves Dance Squad" data-og-fit="contain"
+                       data-og="https://engage.mit.edu/upload/mit/2023/s2_image_upload_2488114_purple_mocha_logo_914171631.png">Mocha Moves</a> and
+                    <a href="https://ridonk.vercel.app/" target="_blank" rel="noopener" aria-describedby="dance-new-tab"
+                       data-og-site="MIT Ridonkulous" data-og-title="Ridonkulous Dance Crew"
+                       data-og="https://ridonk.vercel.app/_next/image?q=75&amp;url=%2Fphotos%2Fteam-new.png&amp;w=640">Ridonkulous</a>
+                  </span>
+                  <span class="outside-meta">Member, competitive dance teams</span>
+                </div>
+                <span class="dance-date">MIT</span>
+              </div>
+            </li>
+            <li class="dance-row" data-pose="3">
+              <div class="dance-row-content" tabindex="0">
+                <div class="dance-copy"><span class="dance-name">Hip-hop TA</span><span class="outside-meta">Theater and Performance Studies; the first hip-hop TA</span></div>
+                <span class="dance-date">Stanford<br>2024–26</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <section class="contact gradient-grain" id="contact" data-section="Contact" aria-labelledby="contact-title" tabindex="-1">
+      <canvas class="contact-envelope-trail" aria-hidden="true"></canvas>
+      <div class="contact-center">
+        <h2 id="contact-title">DROP ME<br>AN <a href="mailto:fzhan@mit.edu">EMAIL</a></h2>
+        <div class="contact-address-row">
+          <span id="contact-address">fzhan [at] mit [dot] edu</span>
+          <span class="copy-control">
+            <button class="copy-address" type="button" aria-label="Copy email address">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></svg>
+            </button>
+            <span class="copy-status" role="status"></span>
+          </span>
+          <input class="copy-fallback" type="text" aria-label="Email address to copy" readonly hidden>
+          <span class="copy-manual-status" role="status"></span>
+        </div>
+      </div>
+      <footer class="contact-footer">
+        <p class="design-credits">Design influences: <a href="https://barbianaliu.com/">Barbiana Liu</a>, <a href="https://bentolio.vercel.app/">Abdul Rauf</a> and <a href="https://florentbiffi.com/">Florent Biffi</a>.</p>
+        <div class="footer-bar">
+          <span class="footer-section">Contact</span>
+          <a class="footer-name" href="#hero-name" aria-label="Felix Zhan, back to top">FELIX ZHAN</a>
+          <nav class="footer-links" aria-label="Contact and profile links">
+            <a href="https://www.linkedin.com/in/felix-zhan">LinkedIn</a>
+            <a href="https://scholar.google.com/citations?hl=en&amp;user=CsZ_UGsAAAAJ">Google Scholar</a>
+            <a href="Felix_Zhan_CV.pdf">CV (PDF)</a>
+          </nav>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <dialog class="research-dialog" id="research-detail" aria-labelledby="detail-title">
+    <div class="detail-pane">
+      <form method="dialog"><button class="detail-close" aria-label="Close details" autofocus>×</button></form>
+      <h2 id="detail-title"></h2>
       <div class="detail-body"></div>
-    </dialog>
-  </body>
+    </div>
+  </dialog>
+
+  <template id="detail-nserc" data-title="NSERC Canada Graduate Research Scholarship">
+    <p class="detail-subtitle">Doctoral (CGRS D), 2026–29</p>
+    <p>Awarded Canada’s premier federal STEM doctoral fellowship, comparable to the U.S. NSF Graduate Research Fellowship. Selection involved two stages: nomination under an institutional quota, followed by a national peer-review competition.</p>
+    <p class="detail-note">CAD $120,000: $40,000 a year for 3 years</p>
+    <ul>
+      <li>Nominated by the University of Waterloo as one of 105 nominees.</li>
+      <li>Received international tenure, reserved for the top 20% of the 750 national awardees. It allows the fellowship to be held outside Canada.</li>
+    </ul>
+  </template>
+  <template id="detail-clarendon" data-title="Clarendon Scholarship (offer)">
+    <p class="detail-subtitle">University of Oxford, 2026</p>
+    <ul><li>Awarded to the top 2% of graduate applicants to the University of Oxford.</li><li>Historically, at most one Computer Science applicant receives it each year.</li></ul>
+  </template>
+  <template id="detail-smart" data-title="DoD SMART Scholarship (offer)">
+    <p class="detail-subtitle">U.S. Department of Defense, 2026</p>
+    <ul><li>Selected among the top 8% of applicants, with 650 awards from just under 9,000 applications.</li><li>Ranked first among applicants by the sponsoring facility, Wright-Patterson Air Force Base.</li></ul>
+  </template>
+  <template id="detail-mit" data-title="MIT CSAIL">
+    <p class="detail-subtitle">PhD Student, EECS · 2026–now</p>
+    <ul><li>With Andrew Lo: a drift-aware alignment framework for safer health AI defaults.</li><li>Missingness-aware cross-cancer prognostic modeling in clinical trials.</li></ul>
+  </template>
+  <template id="detail-stanford" data-title="Stanford University">
+    <p class="detail-subtitle">Researcher · 2023–26</p>
+    <ul><li>With Eric Stice: risk factors and prodromal symptoms that predict atypical anorexia nervosa.</li><li>With Hans Breiter: judgment behavior for rapid prediction of consumer behavior.</li></ul>
+  </template>
+  <template id="detail-afrl" data-title="Air Force Research Lab">
+    <p class="detail-subtitle">Research Intern · 2026</p>
+    <ul><li>2026: Agentic language model control for dynamic UAS proximity networks.</li><li>2022–23: Deep learning robust to missing modalities on MIT arrhythmia data. Evaluated 50+ models for the MAVIC imagery challenges.</li></ul>
+  </template>
+  <template id="detail-aws" data-title="Amazon Web Services">
+    <p class="detail-subtitle">Software Development Engineer Intern · 2024–25</p>
+    <ul><li>2025: Built an AI-based DDoS protection testing tool now in production, cut runtime by 98% on 20 TB+ of data, and received a second return offer.</li><li>2024: Led a real-time incident communication tool solo in 3 months, scoped as a 9-month, 6-person project.</li></ul>
+  </template>
+  <template id="detail-cincinnati" data-title="Cincinnati Children's">
+    <p class="detail-subtitle">Research Assistant, Danzer Lab · 2023–24</p>
+    <ul><li>Seizure detection with pose estimation (DeepLabCut) and temporal modeling (MoSeq).</li><li>Built an alternative to EthoVision with the neuroscientists using it, shaped by user interviews.</li></ul>
+  </template>
+  <template id="detail-yip" data-title="Institute of Youth in Policy">
+    <p class="detail-subtitle">Design Consultant · 2022–24</p>
+    <ul><li>Redesigned the 2022 annual report, which reached 145,000+ people.</li><li>Helped rebrand the logo and homepage, raising average visit duration by 90%+.</li></ul>
+  </template>
+</body>
 </html>
