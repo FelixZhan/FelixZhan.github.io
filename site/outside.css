@@ -136,7 +136,8 @@
 @media (max-width: 900px) {
   .outside-layout { grid-template-columns: minmax(0, 1fr); }
   .outside h2, .outside-leadership, .dance-archive { grid-column: 1; }
-  .outside h2 { transform: none; }
+  .outside h2 { transform: none; font-size: clamp(1.75rem, 8.4vw, 3.5rem); white-space: nowrap; }
+  .outside h2 br { display: none; }
   .outside-leadership { padding-top: 0; }
   .dance-preview { display: none; }
   .dance-name { font-size: clamp(1.15rem, 4.7vw, 1.55rem); }

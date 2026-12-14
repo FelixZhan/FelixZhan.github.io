@@ -80,17 +80,15 @@
 .copy-address svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .copy-status {
   position: absolute;
-  inset: 50% auto auto 50%;
+  inset: calc(100% + 5px) auto auto 50%;
   font-size: 0.8125rem;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
 }
 .is-copied .copy-status { animation: copy-confirmation 1s ease both; }
-.is-copied .copy-address svg { animation: copy-icon 1s ease both; }
 @keyframes copy-confirmation { 0%, 100% { opacity: 0; } 15%, 82% { opacity: 1; } }
-@keyframes copy-icon { 0%, 100% { opacity: 1; } 15%, 82% { opacity: 0; } }
 .copy-fallback {
   position: absolute;
   inset: calc(100% + 4px) 0 auto;
@@ -135,8 +133,8 @@
 .footer-links a { white-space: nowrap; }
 
 @media (max-width: 700px) {
-  .contact-center { padding-top: 7svh; }
-  .contact h2 { font-size: clamp(2.75rem, 12vw, 5.65rem); }
+  .contact-center { gap: clamp(12px, 2vh, 18px); padding-top: 7svh; }
+  .contact h2 { font-size: clamp(3rem, 13vw, 5.65rem); }
   .footer-section { display: none; }
   .footer-bar {
     grid-template-columns: minmax(0, 1fr);
@@ -151,6 +149,5 @@
 @media (prefers-reduced-motion: reduce) {
   .contact h2 a:is(:hover:not([data-link-activated]), :focus-visible)::after { animation: none; }
   .is-copied .copy-status { animation: none; opacity: 1; }
-  .is-copied .copy-address svg { animation: none; opacity: 0; }
   .contact-envelope-trail { display: none; }
 }

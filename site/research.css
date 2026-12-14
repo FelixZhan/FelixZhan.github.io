@@ -41,6 +41,8 @@
 .research-card {
   --card-ink: var(--pale);
   --card-background: var(--forest);
+  --card-gradient-start: #2c6f4d;
+  --card-gradient-end: #143d2a;
   --card-rule: color-mix(in srgb, var(--card-ink) 24%, transparent);
   --card-shadow: 0 23px 41px rgb(6 21 14 / 39%), 0 8px 15px rgb(6 21 14 / 26%), 0 2px 4px rgb(6 21 14 / 23%);
   position: relative;
@@ -48,7 +50,6 @@
   width: 74%;
   margin-inline-start: 15px;
   border-radius: 14px;
-  background: var(--card-background);
   color: var(--card-ink);
   cursor: pointer;
   opacity: var(--card-opacity, 1);
@@ -77,19 +78,30 @@
 }
 .research-card.is-active { cursor: auto; z-index: var(--card-layer, 30); }
 .research-deck.is-dragging, .research-deck.is-dragging .research-card { cursor: grabbing; user-select: none; }
-.topic-safety { --card-background: var(--pine); }
+.topic-safety {
+  --card-background: var(--pine);
+  --card-gradient-start: #2a5b43;
+  --card-gradient-end: #091e15;
+}
 .topic-health {
   --card-background: var(--sage);
+  --card-gradient-start: #e1efd6;
+  --card-gradient-end: #8bb879;
   --card-ink: var(--pine);
   --card-shadow: 0 20px 34px rgb(10 32 23 / 25%), 0 5px 11px rgb(10 32 23 / 17%);
 }
 .research-card-content {
+  --grain-opacity: 0.19;
   container-type: inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: clamp(17px, 2.25vw, 32px);
+  border-radius: inherit;
+  background: linear-gradient(145deg, var(--card-gradient-start), var(--card-gradient-end));
 }
+.research-card-content.gradient-grain::before { background-size: 230px; }
 .card-heading {
   --read-more-width: 6.4rem;
   position: relative;
@@ -220,7 +232,7 @@
 }
 .card-source {
   display: block;
-  color: color-mix(in srgb, var(--card-ink) 75%, transparent);
+  color: color-mix(in srgb, var(--card-ink) 90%, transparent);
   font-size: clamp(0.8125rem, 0.9vw, 0.9375rem);
   font-weight: 400;
 }
@@ -347,27 +359,21 @@
 }
 .record-button .record-meta { grid-column: 1 / -1; margin: 0; }
 .record-date { color: var(--muted); font-size: 0.8125rem; }
-.honor-record {
-  border-radius: 8px;
-  transition: background-color 230ms ease, color 160ms ease;
-}
-.honor-record:is(:hover, :focus-visible) { background: var(--record-highlight); color: var(--forest); }
-
-.experience-list { position: relative; isolation: isolate; }
+:is(.accordion-records, .experience-list) { position: relative; isolation: isolate; }
 @media (min-width: 901px) {
-  .experience-list::before {
+  :is(.accordion-records, .experience-list)::before {
     position: absolute;
     z-index: -1;
-    inset: var(--experience-top, 0) -8px auto;
-    height: var(--experience-height, 0);
+    inset: var(--record-highlight-top, 0) -8px auto;
+    height: var(--record-highlight-height, 0);
     border-radius: 8px;
     background: var(--record-highlight);
     transition: top 420ms cubic-bezier(0.2, 0.7, 0.1, 1), height 420ms cubic-bezier(0.2, 0.7, 0.1, 1);
     content: "";
   }
-  .experience-list .record-button { opacity: 0.55; }
-  .experience-list .record-button:hover { opacity: 0.85; }
-  .experience-list .record-button.is-current { opacity: 1; }
+  :is(.accordion-records, .experience-list) .record-button { opacity: 0.55; }
+  :is(.accordion-records, .experience-list) .record-button:hover { opacity: 0.85; }
+  :is(.accordion-records, .experience-list) .record-button.is-current { opacity: 1; }
 }
 
 .research-dialog {
@@ -406,18 +412,21 @@
 }
 
 @media (max-width: 900px) {
-  .research { padding-bottom: 36px; }
+  .research { padding-bottom: 36px; -webkit-tap-highlight-color: transparent; }
+  .research > h2 { margin-bottom: clamp(32px, 5vh, 52px); }
   .research-layout { grid-template-columns: minmax(0, 1fr); }
-  .research-card { width: 84%; }
+  .research-deck { perspective-origin: center top; }
+  .research-card { width: 84%; transform-origin: center top; }
+  .gallery-tabs { display: none; }
+  .gallery-controls { justify-content: center; }
 }
 @media (max-width: 490px) {
-  .gallery-tabs { gap: 0 0.65rem; }
   .gallery-arrows { gap: 5px; }
   .gallery-arrows button { width: 38px; height: 38px; }
   .accordion-toggle { min-height: 54px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .accordion-panel, .accordion-mark::after, .honor-record, .experience-list::before, .read-more, .read-more-mark, .read-more-mark::after, .read-more .button-label { transition: none; }
+  .accordion-panel, .accordion-mark::after, :is(.accordion-records, .experience-list)::before, .read-more, .read-more-mark, .read-more-mark::after, .read-more .button-label { transition: none; }
   .research-dialog[open] { animation: none; }
   .read-more:is(:hover, :focus-visible) .button-label::after { animation: none; transform: scaleX(1); }
 }

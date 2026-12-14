@@ -162,7 +162,7 @@
         showCopy(expanded);
         return;
       }
-      const fadeOut = copy.animate([{ opacity }, { opacity: 0 }], { duration: 150, easing: "ease-in", fill: "forwards" });
+      const fadeOut = copy.animate([{ opacity }, { opacity: 0 }], { duration: 195, easing: "ease-in", fill: "forwards" });
       animation = fadeOut;
       try {
         await fadeOut.finished;
@@ -172,7 +172,7 @@
       }
       if (animation !== fadeOut) return;
       showCopy(expanded);
-      const fadeIn = copy.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, easing: "ease-out" });
+      const fadeIn = copy.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
       animation = fadeIn;
       fadeOut.cancel();
       try {
@@ -232,32 +232,37 @@
   document.fonts.ready.then(restorePanelLink);
   window.addEventListener("hashchange", restorePanelLink);
 
-  const experience = research.querySelector(".experience-list");
-  const roles = [...experience.querySelectorAll(".record-button")];
-  let roleIndex = 0;
-  function highlightRole(index) {
-    roleIndex = index;
-    roles.forEach((role, i) => role.classList.toggle("is-current", i === roleIndex));
-    experience.style.setProperty("--experience-top", `${roles[index].offsetTop}px`);
-    experience.style.setProperty("--experience-height", `${roles[index].offsetHeight}px`);
-  }
-  roles.forEach((role, index) => {
-    role.addEventListener("focus", () => highlightRole(index));
-    role.addEventListener("pointerenter", () => { if (desktop.matches) highlightRole(index); });
-  });
-  new ResizeObserver(() => highlightRole(roleIndex)).observe(experience);
-  let previousWheel = -Infinity;
-  let consumedWheel = false;
-  experience.addEventListener("wheel", (event) => {
-    if (!desktop.matches || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    if (event.timeStamp - previousWheel > 140) {
-      const nextRole = roleIndex + Math.sign(event.deltaY);
-      consumedWheel = nextRole >= 0 && nextRole < roles.length;
-      if (consumedWheel) highlightRole(nextRole);
+  function setupRecordHighlight(list, scrollThrough = false) {
+    const records = [...list.querySelectorAll(".record-button")];
+    let current = 0;
+    function highlight(index) {
+      current = index;
+      records.forEach((record, i) => record.classList.toggle("is-current", i === current));
+      list.style.setProperty("--record-highlight-top", `${records[index].offsetTop}px`);
+      list.style.setProperty("--record-highlight-height", `${records[index].offsetHeight}px`);
     }
-    previousWheel = event.timeStamp;
-    if (consumedWheel) event.preventDefault();
-  }, { passive: false });
+    records.forEach((record, index) => {
+      record.addEventListener("focus", () => highlight(index));
+      record.addEventListener("pointerenter", () => { if (desktop.matches) highlight(index); });
+    });
+    new ResizeObserver(() => highlight(current)).observe(list);
+    if (!scrollThrough) return;
+
+    let previousWheel = -Infinity;
+    let consumedWheel = false;
+    list.addEventListener("wheel", (event) => {
+      if (!desktop.matches || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (event.timeStamp - previousWheel > 140) {
+        const next = current + Math.sign(event.deltaY);
+        consumedWheel = next >= 0 && next < records.length;
+        if (consumedWheel) highlight(next);
+      }
+      previousWheel = event.timeStamp;
+      if (consumedWheel) event.preventDefault();
+    }, { passive: false });
+  }
+  setupRecordHighlight(research.querySelector(".accordion-records"));
+  setupRecordHighlight(research.querySelector(".experience-list"), true);
 
   const dialog = document.querySelector("#research-detail");
   const detailTitle = dialog.querySelector("#detail-title");
