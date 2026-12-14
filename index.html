@@ -3,6 +3,40 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+
+      gtag('js', new Date());
+      (() => {
+        const landingUrl = new URL(window.location.href);
+        const params = landingUrl.searchParams;
+        if (
+          params.get('utm_source') !== 'felixzhan.com' ||
+          params.get('utm_medium') !== 'referral' ||
+          params.get('utm_campaign') !== 'domain_forward'
+        ) {
+          return;
+        }
+
+        const taggedLocation = landingUrl.href;
+        gtag('set', 'page_location', taggedLocation);
+
+        // A cosmetic URL edit should not trigger a history-based GA4 page view.
+        const replaceAddress = history.replaceState.bind(history);
+        gtag('get', 'G-YXRV11LYVQ', 'client_id', (clientId) => {
+          if (!clientId || window.location.href !== taggedLocation) return;
+
+          params.delete('utm_source');
+          params.delete('utm_medium');
+          params.delete('utm_campaign');
+          replaceAddress(history.state, '', landingUrl.href);
+        });
+      })();
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KP6M3548"></script>
     <title>Felix Zhan | PhD Student at MIT CSAIL</title>
     <meta
       name="description"
