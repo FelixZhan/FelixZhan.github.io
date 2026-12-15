@@ -1,8 +1,9 @@
-// Felix Zhan: opening layout, page navigation, and shared motion settings.
+// Felix Zhan: the first screen. A static field of spheres, the name fitted
+// edge to edge, and the name shrinking into the header as you scroll.
 (() => {
   const root = document.documentElement;
+  root.classList.add("js"); // site.css hides the in-page name for the flying copy
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
   // one column (phones and portrait tablets)
   const phone = window.matchMedia("(max-width: 900px)");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -15,11 +16,10 @@
   const barContact = bar.querySelector(".bar-contact");
   const name = document.querySelector(".name");
   const nameText = name.querySelector(".name-text");
+  const fly = document.querySelector(".fly");
+  const flyName = fly.querySelector(".fly-name");
   const field = document.querySelector(".field");
-  const hero = field.closest(".hero");
-  const bio = hero.querySelector(".bio");
   const sections = [...document.querySelectorAll("main > section")];
-  const contact = document.getElementById("contact");
 
   // ---------- colour helpers ----------
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -66,52 +66,41 @@
     d: { at: [0.7, 0.25], stops: [["#6f9e5c", 0], ["#3f7350", 0.35], ["#1d4a33", 0.8], ["#163d2a", 1]] },
   };
   const MASK = [0.66, 0.96]; // the spheres fade out over this part of the field
-  const orbs = [...document.querySelectorAll(".orb")].map((el) => ({
-    el,
-    id: el.dataset.orb,
-    depth: Number(el.dataset.depth),
-    cx: 0,
-    cy: 0,
-    radius: 0,
-    x: 0,
-    y: 0,
-    lightX: 0,
-    lightY: 0,
-  }));
-  const orbGradient = ({ at: [x, y], stops }) =>
-    `radial-gradient(circle at calc(${x * 100}% + var(--light-x, 0%)) calc(${y * 100}% + var(--light-y, 0%)), ${css(stops)})`;
+  const orbEls = [...document.querySelectorAll(".orb")];
   const paintField = () => {
     const f = phone.matches ? FIELD.phone : FIELD.wide;
     field.style.background = `linear-gradient(180deg, transparent ${f.fade[0] * 100}%, ${DEW} ${f.fade[1] * 100}%), linear-gradient(${f.angle}deg, ${css(f.base)})`;
-    orbs.forEach(({ el, id }) => {
-      el.style.background = orbGradient(ORBS[id === "b" ? "a" : id]);
-      if (id === "b") el.style.setProperty("--revealed-gradient", orbGradient(ORBS.b));
+    orbEls.forEach((el) => {
+      const o = ORBS[el.dataset.orb];
+      el.style.background = `radial-gradient(circle at ${o.at[0] * 100}% ${o.at[1] * 100}%, ${css(o.stops)})`;
     });
   };
 
   // The pale sphere is sized so it always holds the lead's top corners and
   // its crown clears the name, whatever the screen.
   // Wide screens: the text block sits low and to the right, and the pale
-  // sphere is centred on it, a hair left and down (as Felix set it in the
-  // circle tuner), 49.3 --u across, or more if the text would not fit.
+  // sphere is centred on it, a hair left and down (as Felix set it),
+  // 49.3 --u across, or more if the text would not fit.
   const placeTextAndSphere = () => {
+    const bio = document.querySelector(".bio");
     const el = document.querySelector(".orb-b");
+    const heroEl = document.querySelector(".hero");
     const W = field.clientWidth;
     const vh = window.innerHeight;
-    const pad = parseFloat(getComputedStyle(hero).paddingLeft);
-    const nameBottom = name.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+    const pad = parseFloat(getComputedStyle(heroEl).paddingLeft);
+    const nameBottom = name.getBoundingClientRect().bottom - heroEl.getBoundingClientRect().top;
     const w = bio.offsetWidth;
     const h = bio.offsetHeight;
     const left = W - pad - Math.max(16, W * 0.025) - w;
     const top = Math.max(nameBottom + 64, vh - 48 - h);
     bio.style.setProperty("--bio-x", `${left.toFixed(1)}px`);
     bio.style.setProperty("--bio-y", `${top.toFixed(1)}px`);
-    if (document.documentElement.dataset.tuneB) return; // placed by hand in the tuner
+    bio.style.translate = "none"; // placed by its top now (see site.css)
     const cx = left + w * 0.465;
     const cy = top + h * 0.523;
     // room for the text's farthest corner, plus 40px
     const far = Math.max(...[left, left + w].flatMap((x) => [top, top + h].map((y) => Math.hypot(x - cx, y - cy))));
-    const u = Math.min(W, 1.298 * vh) / 100; // the spheres' size unit (--u in base.css)
+    const u = Math.min(W, 1.298 * vh) / 100; // the spheres' size unit (site.css, --u)
     const r = Math.max(24.65 * u, far + 40);
     el.style.width = `${2 * r}px`;
     el.style.left = `${cx - r}px`;
@@ -157,15 +146,16 @@
 
   // How light the ground is under a point (document coordinates): the
   // field's gradients and spheres, as drawn; light sections after it,
-  // and the contact section's forest-to-dew gradient.
+  // and the contact section's forest-to-dew gradient (as in site.css).
   const CONTACT = [["#0f2a1d", 0], ["#1e5a3a", 0.34], ["#6f9e5c", 0.66], ["#cfe1c3", 0.86], ["#f1f5ee", 1]];
   const groundAt = (x, y) => {
     const fr = field.getBoundingClientRect();
     const top = fr.top + window.scrollY;
     const W = fr.width;
     const H = fr.height;
+    const contact = document.getElementById("contact");
     if (y >= contact.offsetTop) return lum(at(CONTACT, clamp((y - contact.offsetTop) / contact.offsetHeight)));
-    if (y >= hero.offsetTop + hero.offsetHeight) return lum(hex(DEW));
+    if (y > top + H) return lum(hex(DEW));
     const fx = x - fr.left;
     const fy = y - top;
     const f = phone.matches ? FIELD.phone : FIELD.wide;
@@ -176,15 +166,20 @@
     const t = ((fx - W / 2) * sx + (fy - H / 2) * sy) / len + 0.5;
     let c = at(f.base, clamp(t));
     const mask = 1 - clamp((fy / H - MASK[0]) / (MASK[1] - MASK[0]));
-    orbs.forEach((orb) => {
-      const { id, radius } = orb;
-      const cx = orb.cx + orb.x;
-      const cy = orb.cy + orb.y;
-      if (!radius || Math.hypot(x - cx, y - cy) > radius) return;
-      const o = ORBS[id === "b" && !root.classList.contains("is-hero-revealed") ? "a" : id];
-      const gx = cx + 2 * radius * (o.at[0] - 0.5 + orb.lightX / 100);
-      const gy = cy + 2 * radius * (o.at[1] - 0.5 + orb.lightY / 100);
-      const far = Math.hypot(radius + Math.abs(gx - cx), radius + Math.abs(gy - cy));
+    orbEls.forEach((el) => {
+      if (getComputedStyle(el).display === "none") return;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + window.scrollY + r.height / 2;
+      if (Math.hypot(x - cx, y - cy) > r.width / 2) return;
+      const o = ORBS[el.dataset.orb];
+      const gx = r.left + o.at[0] * r.width;
+      const gy = r.top + window.scrollY + o.at[1] * r.height;
+      const far = Math.max(
+        ...[[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]].map(([px, py]) =>
+          Math.hypot(px - gx, py + window.scrollY - gy),
+        ),
+      );
       c = mixRGB(c, at(o.stops, Math.hypot(x - gx, y - gy) / far), mask);
     });
     c = mixRGB(c, hex(DEW), clamp((fy / H - f.fade[0]) / (f.fade[1] - f.fade[0])));
@@ -238,14 +233,36 @@
     size = (100 * name.clientWidth) / ink.width;
     root.style.setProperty("--name-size", `${size.toFixed(2)}px`);
     name.style.height = `${((ink.up * size) / 100).toFixed(2)}px`;
-    nameText.style.marginLeft = `${((ink.left * size) / 100).toFixed(2)}px`;
-    nameText.style.marginTop = `${(-(ink.drop * size) / 100).toFixed(2)}px`;
+    [nameText, flyName].forEach((el) => {
+      el.style.marginLeft = `${((ink.left * size) / 100).toFixed(2)}px`;
+      el.style.marginTop = `${(-(ink.drop * size) / 100).toFixed(2)}px`;
+    });
   };
 
-  // ---------- one frame: the name, the bar, the dashes ----------
-  const dashes = [...document.querySelectorAll(".dash-item")].map((link) => ({
-    link, index: sections.indexOf(document.getElementById(link.hash.slice(1))),
-  })).filter(({ index }) => index >= 0);
+  // ---------- the name shrinks into the bar as you scroll ----------
+  let start = null; // the name's ink box at the top of the page (document)
+  let dock = null; // the docked name's ink box in the bar (viewport)
+  // The bar sets the name in Inter Tight, so the serif lands on the bar
+  // name's footprint: the same ink width, centred on its ink, then the two
+  // cross-fade.
+  const measureFly = () => {
+    const r = name.getBoundingClientRect();
+    start = { left: r.left, top: r.top + window.scrollY, width: r.width, height: r.height };
+    const d = barName.getBoundingClientRect();
+    const ds = parseFloat(getComputedStyle(barName).fontSize);
+    const bm = metrics(barName);
+    const inkW = (bm.width * ds) / 100;
+    const inkH = (bm.up * ds) / 100;
+    const scale = inkW / start.width;
+    dock = {
+      left: d.left - (bm.left * ds) / 100,
+      top: d.top + (bm.drop * ds) / 100 + (inkH - start.height * scale) / 2,
+      scale,
+    };
+    root.classList.add("has-fly");
+  };
+
+  // ---------- one frame: the name and the bar ----------
   const label = document.querySelector("[data-section-label]");
   let current = -1;
   let labelTimer = 0;
@@ -271,11 +288,32 @@
     const y = window.scrollY;
     const vh = window.innerHeight;
 
-    const aboutProgress = clamp((y - hero.offsetTop) / hero.offsetHeight);
-    const nameInHeader = aboutProgress >= 0.5;
-    const nameOpacity = reduce.matches ? Number(!nameInHeader) : clamp(1 - aboutProgress * 2);
-    name.style.setProperty("--hero-name-opacity", nameOpacity.toFixed(3));
-    root.classList.toggle("is-name-in-header", nameInHeader);
+    if (start && dock) {
+      // The name rides up with the page until its top meets the bar. From
+      // there its top holds and its foot keeps moving with the page, so the
+      // text below squeezes it, centred, into the bar; nothing ever slides
+      // under it.
+      const s = clamp((start.top + start.height - y - dock.top) / start.height, dock.scale, 1);
+      const top = s >= 1 ? start.top - y : dock.top;
+      const q = (1 - s) / (1 - dock.scale); // 0 in the page, 1 docked
+      const mid = lerp(start.left + start.width / 2, dock.left + (start.width * dock.scale) / 2, q);
+      const left = mid - (start.width * s) / 2;
+      fly.style.transform = `translate(${left.toFixed(2)}px, ${top.toFixed(2)}px) scale(${s.toFixed(5)})`;
+      // hand over to the bar's own name only in the last stretch, once the
+      // serif is within a third of its final size
+      root.style.setProperty("--docked", clamp((1.33 - s / dock.scale) / 0.33).toFixed(3));
+      // the bar's own words step aside while the big name passes over them
+      const nameTop = top;
+      const nameBottom = top + start.height * s;
+      const nameL = left;
+      const nameR = left + start.width * s;
+      [barSection, barContact].forEach((el) => {
+        const r = (el.firstElementChild || el).getBoundingClientRect();
+        const clearX = r.right < nameL ? nameL - r.right : r.left > nameR ? r.left - nameR : -1;
+        const clearY = nameTop > r.bottom || nameBottom < r.top;
+        el.style.opacity = clearY ? "1" : clamp((clearX - 8) / 24).toFixed(3);
+      });
+    }
 
     // Over a mostly light ground the bar frosts (so text scrolling under it
     // never tangles with its own) and all of it turns forest; over the dark
@@ -289,338 +327,98 @@
       const [x, cy] = centre(el);
       el.style.setProperty("--k", Math.max(frost, inkFor(groundAt(x, cy))).toFixed(3));
     });
-    tint(heroArrow, ...centre(heroArrow));
-    dashes.forEach(({ link }) => tint(link, ...centre(link)));
+    tint(fly, ...centre(fly));
 
     // at the foot of the page the bar steps aside: Contact carries its own
-    const atContact = contact.getBoundingClientRect().top <= bar.offsetHeight;
-    root.classList.toggle("is-foot", atContact);
-    bar.inert = atContact || !root.classList.contains("is-hero-revealed");
+    root.classList.toggle("is-foot", document.getElementById("contact").getBoundingClientRect().top <= bar.offsetHeight);
 
     // which section is under the bar, and how far through each one you are
     let now = 0;
     sections.forEach((sec, i) => {
       if (sec.getBoundingClientRect().top <= bar.offsetHeight + 2) now = i;
     });
-    const bottom = document.documentElement.scrollHeight - vh;
-    if (y >= bottom - 1) now = sections.length - 1;
+    if (vh + y >= document.documentElement.scrollHeight - 2) now = sections.length - 1;
     if (now !== current) {
       current = now;
-      root.dataset.currentSection = sections[now].id || "about";
       setLabel(sections[now].dataset.section);
-      dashes.forEach(({ link, index }) => {
-        link.classList.toggle("is-current", index === now);
-        if (index === now) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
-      });
     }
-    dashes.forEach(({ link, index }) => {
-      const start = sections[index].offsetTop;
-      const end = sections[index + 1]?.offsetTop ?? bottom;
-      // A full-viewport last section has no additional scroll distance.
-      const fill = y >= end - 1 ? 1 : clamp((y - start) / Math.max(1, end - start));
-      link.style.setProperty("--fill", fill.toFixed(3));
-    });
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
   };
   window.addEventListener("scroll", schedule, { passive: true });
 
-  // ---------- gliding: the arrow, the dashes, back to top ----------
-  const glideEase = (t) => (t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2);
-  let glideFrame = 0;
-  const stopGlide = () => {
-    cancelAnimationFrame(glideFrame);
-    root.style.scrollSnapType = "";
+  // Type metrics for a text element, from a canvas: where the content
+  // area sits in each line, the capitals' height, and the descent.
+  const metricsOf = (el) => {
+    const cs = getComputedStyle(el);
+    const fs = parseFloat(cs.fontSize);
+    const lh = parseFloat(cs.lineHeight) || fs * 1.2;
+    const ctx = (metricsOf.c ||= document.createElement("canvas").getContext("2d"));
+    ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const m = ctx.measureText("H");
+    const asc = m.fontBoundingBoxAscent ?? fs * 0.92;
+    const desc = m.fontBoundingBoxDescent ?? fs * 0.24;
+    return { fs, lh, asc, desc, cap: m.actualBoundingBoxAscent, lead: (lh - (asc + desc)) / 2 };
   };
-  const glideTo = (target) => {
-    stopGlide();
-    const from = window.scrollY;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const to = clamp(target, 0, max);
-    const dist = to - from;
-    if (reduce.matches || Math.abs(dist) < 2) {
-      window.scrollTo(0, to);
+
+  // The photo spans the paragraph's text exactly: from the top of the first
+  // line's capitals to the last line's baseline. Wide screens only; its
+  // width follows its height, which changes the paragraph's width, so this
+  // settles in a few passes.
+  const portrait = document.querySelector(".portrait img");
+  const para = document.querySelector(".bio-body > p");
+  const sizePortrait = () => {
+    if (!portrait || !para) return;
+    if (phone.matches) {
+      root.style.removeProperty("--portrait-h");
+      root.style.removeProperty("--portrait-top");
       return;
     }
-    // snapping would fight a scripted glide, so it rests until we land
-    root.style.scrollSnapType = "none";
-    const duration = Math.min(1500, Math.max(700, 520 + Math.abs(dist) * 0.35));
-    const t0 = performance.now();
-    window.addEventListener("wheel", stopGlide, { once: true, passive: true });
-    window.addEventListener("touchstart", stopGlide, { once: true, passive: true });
-    const step = (t) => {
-      const k = clamp((t - t0) / duration);
-      window.scrollTo(0, from + dist * glideEase(k));
-      if (k < 1) glideFrame = requestAnimationFrame(step);
-      else root.style.scrollSnapType = "";
-    };
-    glideFrame = requestAnimationFrame(step);
-  };
-
-  let heroTimer = 0;
-  const heroArrow = hero.querySelector(".hero-arrow");
-  const finishIntro = () => root.classList.remove("is-hero-intro", "is-hero-entering");
-  nameText.addEventListener("animationend", (event) => {
-    if (event.animationName === "hero-name-enter") finishIntro();
-  });
-  reduce.addEventListener("change", (event) => { if (event.matches) revealHero(); });
-  const arrowCanAdvance = () => root.classList.contains("is-hero-revealed") &&
-    !heroArrow.getAnimations().some((animation) => animation.animationName === "hero-arrow-slide" &&
-      (animation.playState === "running" || animation.pending));
-  const updateArrowLabel = () => {
-    heroArrow.setAttribute("aria-label", arrowCanAdvance() ? "Go to Research interests" : "Reveal About");
-  };
-  const revealHero = () => {
-    if (root.classList.contains("is-hero-revealed")) return;
-    clearTimeout(heroTimer);
-    finishIntro();
-    root.classList.add("is-hero-revealed");
-    bio.inert = false;
-    scheduleRotation();
-    schedule();
-    requestAnimationFrame(updateArrowLabel);
-  };
-  ["animationstart", "animationend", "animationcancel"].forEach((type) => {
-    heroArrow.addEventListener(type, (event) => {
-      if (type === "animationstart" && event.animationName === "hero-arrow-in") revealHero();
-      if (event.animationName === "hero-arrow-slide") {
-        requestAnimationFrame(updateArrowLabel);
-        schedule();
-      }
-    });
-  });
-  window.addEventListener("wheel", revealHero, { once: true, passive: true });
-  window.addEventListener("scroll", revealHero, { once: true, passive: true });
-  document.querySelectorAll('a[href^="#"]').forEach((a) =>
-    a.addEventListener("click", (e) => {
-      const target = document.querySelector(a.getAttribute("href"));
-      if (!target) return;
-      e.preventDefault();
-      if (a === heroArrow && !arrowCanAdvance()) {
-        if (reduce.matches) {
-          revealHero();
-        } else {
-          const animations = heroArrow.getAnimations({ subtree: true });
-          const fade = animations.find((animation) => animation.animationName === "hero-arrow-in");
-          const crossfadeTime = fade?.effect.getTiming().delay;
-          if (fade && fade.currentTime < crossfadeTime) {
-            animations.forEach((animation) => { animation.currentTime = crossfadeTime; });
-          }
-        }
-        return;
-      }
-      if (a.matches(".hero-arrow, .dash-item") || target.id === "contact" || target.id === "hero-name") {
-        revealHero();
-        target.focus({ preventScroll: true });
-      }
-      if (a.dataset.researchCard !== undefined) {
-        window.siteGallery?.go(Number(a.dataset.researchCard), false);
-        setTopicMenu(false);
-        target.focus({ preventScroll: true });
-      }
-      glideTo(target.id === "hero-name" ? 0 : target.offsetTop);
-      history.replaceState(null, "", a.getAttribute("href"));
-    }),
-  );
-  document.querySelectorAll(".dash-top").forEach((b) => b.addEventListener("click", () => glideTo(0)));
-
-  // The sphere follows the viewport. Its light responds locally, relative to its center.
-  const travelDuration = 520;
-  const travelX = { from: 0, target: 0, velocity: 0, startedAt: 0 };
-  const travelY = { from: 0, target: 0, velocity: 0, startedAt: 0 };
-  function easeTravel(axis, target, time) {
-    const progress = reduce.matches ? 1 : clamp((time - axis.startedAt) / travelDuration);
-    const remaining = 1 - progress;
-    const distance = axis.target - axis.from;
-    // A cubic path ends at rest and carries its velocity forward when the pointer moves again.
-    const position = axis.from + distance * smooth(progress) +
-      axis.velocity * travelDuration * progress * remaining ** 2;
-    if (target !== axis.target) {
-      const velocity = 6 * distance * progress * remaining / travelDuration +
-        axis.velocity * remaining * (1 - 3 * progress);
-      const direction = Math.sign(target - position);
-      axis.velocity = direction * clamp(velocity * direction, 0, 3 * Math.abs(target - position) / travelDuration);
-      axis.from = position;
-      axis.target = target;
-      axis.startedAt = time;
-    }
-    return position;
-  }
-
-  let pointer = null;
-  let drift = 0;
-  let lastDriftTime = 0;
-  const driftStep = (time) => {
-    const elapsed = lastDriftTime ? Math.min(48, time - lastDriftTime) : 16.7;
-    lastDriftTime = time;
-    const lightEase = reduce.matches ? 1 : 1 - Math.exp(-elapsed / 230);
-    const aimX = pointer ? pointer.x / window.innerWidth - 0.5 : 0;
-    const aimY = pointer ? pointer.y / window.innerHeight - 0.5 : 0;
-    const x = easeTravel(travelX, aimX, time);
-    const y = easeTravel(travelY, aimY, time);
-    let moving = [travelX, travelY].some((axis) => axis.from !== axis.target && time - axis.startedAt < travelDuration);
-    const settle = (current, target, ease) => {
-      if (Math.abs(target - current) < 0.035) return target;
-      moving = true;
-      return lerp(current, target, ease);
-    };
-    orbs.forEach((orb) => {
-      orb.x = x * orb.depth;
-      orb.y = y * orb.depth;
-      let pullX = 0;
-      let pullY = 0;
-      if (pointer && orb.radius) {
-        const dx = (pointer.x - orb.cx - orb.x) / orb.radius;
-        const dy = (pointer.y + window.scrollY - orb.cy - orb.y) / orb.radius;
-        const distance = Math.hypot(dx, dy);
-        const strength = 13.5 * (1 - smooth(clamp((distance - 0.8) / 1.35))) / Math.max(1, distance);
-        pullX = dx * strength;
-        pullY = dy * strength;
-      }
-      orb.lightX = settle(orb.lightX, pullX, lightEase);
-      orb.lightY = settle(orb.lightY, pullY, lightEase);
-      orb.el.style.setProperty("--dx", `${orb.x.toFixed(2)}px`);
-      orb.el.style.setProperty("--dy", `${orb.y.toFixed(2)}px`);
-      orb.el.style.setProperty("--light-x", `${orb.lightX.toFixed(2)}%`);
-      orb.el.style.setProperty("--light-y", `${orb.lightY.toFixed(2)}%`);
-    });
-    schedule();
-    drift = moving ? requestAnimationFrame(driftStep) : 0;
-    if (!drift) lastDriftTime = 0;
-  };
-  const scheduleDrift = () => {
-    if (!drift) drift = requestAnimationFrame(driftStep);
-  };
-  const releasePointer = () => {
-    pointer = null;
-    scheduleDrift();
-  };
-  hero.addEventListener("pointermove", (event) => {
-    if (!fine.matches || reduce.matches || root.dataset.tune || root.classList.contains("is-hero-intro")) return;
-    pointer = { x: event.clientX, y: event.clientY };
-    scheduleDrift();
-  }, { passive: true });
-  hero.addEventListener("pointerleave", releasePointer);
-  window.addEventListener("blur", releasePointer);
-  window.addEventListener("scroll", () => { if (pointer) scheduleDrift(); }, { passive: true });
-  fine.addEventListener("change", releasePointer);
-  reduce.addEventListener("change", releasePointer);
-
-  // ---------- the rotating area word ----------
-  const rot = document.querySelector(".rot");
-  const leadTopic = rot.parentElement;
-  const words = [...rot.querySelectorAll(".rot-word")];
-  const topicMenu = document.querySelector("#topic-menu");
-  const choices = [...topicMenu.querySelectorAll(".topic-choice")];
-  let w = 0;
-  // The longest chip sets the slot width so the lead never reflows as it rotates.
-  const sizeRot = () =>
-    rot.style.setProperty(
-      "--rot-w",
-      `${Math.max(...words.map((x) => x.offsetWidth))}px`,
-    );
-  const turn = () => {
-    const prev = words[w];
-    w = (w + 1) % words.length;
-    prev.classList.remove("is-on");
-    prev.classList.add("is-off");
-    setTimeout(() => prev.classList.remove("is-off"), 450);
-    words[w].classList.add("is-on");
-    rot.setAttribute("aria-label", `Choose a research area: ${choices[w].textContent}`);
-  };
-  let rotTimer = 0;
-  const scheduleRotation = () => {
-    clearInterval(rotTimer);
-    if (root.classList.contains("is-hero-revealed") && !reduce.matches && topicMenu.hidden &&
-        !rot.matches(":focus") && !rot.matches(":hover")) {
-      rotTimer = setInterval(turn, 2400);
+    for (let i = 0; i < 4; i++) {
+      const t = metricsOf(para);
+      const capTop = t.lead + (t.asc - t.cap);
+      const baseline = para.offsetHeight - t.lead - t.desc;
+      const h = baseline - capTop;
+      root.style.setProperty("--portrait-top", `${capTop.toFixed(2)}px`);
+      if (Math.abs(parseFloat(root.style.getPropertyValue("--portrait-h")) - h) < 0.5) break;
+      root.style.setProperty("--portrait-h", `${h.toFixed(2)}px`);
     }
   };
-  const setTopicMenu = (open, selected = w) => {
-    if (open) {
-      w = selected;
-      words.forEach((word, index) => {
-        word.classList.remove("is-off");
-        word.classList.toggle("is-on", index === w);
-      });
-      const before = (w + choices.length - 1) % choices.length;
-      const after = (w + 1) % choices.length;
-      topicMenu.append(choices[before], choices[w], choices[after]);
-      rot.setAttribute("aria-label", `Choose a research area: ${choices[w].textContent}`);
-    }
-    topicMenu.hidden = !open;
-    rot.tabIndex = open ? -1 : 0;
-    rot.setAttribute("aria-expanded", String(open));
-    if (open) choices[w].focus({ preventScroll: true });
-    scheduleRotation();
-  };
-  rot.addEventListener("pointerenter", () => clearInterval(rotTimer));
-  rot.addEventListener("pointerleave", scheduleRotation);
-  rot.addEventListener("focus", () => clearInterval(rotTimer));
-  rot.addEventListener("blur", scheduleRotation);
-  reduce.addEventListener("change", scheduleRotation);
-  rot.addEventListener("click", (event) => {
-    const clicked = words.indexOf(event.target.closest(".rot-word"));
-    setTopicMenu(topicMenu.hidden, clicked < 0 ? w : clicked);
-  });
-  topicMenu.addEventListener("focusout", (event) => {
-    if (!topicMenu.hidden && !leadTopic.contains(event.relatedTarget)) setTopicMenu(false);
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (!topicMenu.hidden && !leadTopic.contains(event.target)) setTopicMenu(false);
-  });
-  leadTopic.addEventListener("keydown", (event) => {
-    if (topicMenu.hidden) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setTopicMenu(false);
-      rot.focus({ preventScroll: true });
-    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      event.preventDefault();
-      const links = [...topicMenu.children];
-      const next = links.indexOf(document.activeElement) + (event.key === "ArrowUp" ? -1 : 1);
-      links[clamp(next, 0, links.length - 1)].focus({ preventScroll: true });
-    }
-  });
 
-  // ---------- pose data for the dance archive ----------
-  const POSES = [
-    { name: "Arabesque", pts: [[28.3, 28.4], [33, 45], [41, 47], [25, 43], [56, 43], [12, 33], [71, 39], [3, 22], [49, 81], [38, 82], [71, 71], [39, 109], [93, 59], [40, 137]] },
-    { name: "Passé", pts: [[51, 24.8], [51, 40.5], [60, 41], [42, 40], [67, 24], [31, 53], [73, 8], [40, 68], [57, 80], [45, 80], [58, 108], [30, 98], [58, 136], [55, 106]] },
-    { name: "Fifth position, arms up", pts: [[50, 23.8], [50, 40], [59, 40], [41, 40], [65, 23], [35, 23], [54, 9], [46, 9], [56, 80], [44, 80], [54, 108], [46, 108], [52, 136], [48, 136]] },
-    { name: "First position", pts: [[50, 23.8], [50, 40], [59, 40], [41, 40], [64, 58], [36, 58], [56, 72], [44, 72], [56, 80], [44, 80], [57, 108], [43, 108], [55, 136], [45, 136]] },
-    { name: "Second position, arms open", pts: [[50, 23.8], [50, 40], [59, 40], [41, 40], [76, 44], [24, 44], [93, 47], [7, 47], [56, 80], [44, 80], [64, 107], [36, 107], [70, 136], [30, 136]] },
-    { name: "Curtsy", pts: [[47, 39], [50, 54], [59, 57], [40, 56], [74, 70], [26, 68], [88, 64], [12, 62], [57, 92], [43, 91], [71, 109], [30, 108], [54, 137], [66, 131]] },
-  ];
-  const EDGES = [[12, 10], [10, 8], [13, 11], [11, 9], [8, 9], [2, 8], [3, 9], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [0, 1]];
+  // The arrow's foot sits on the links row's underline.
+  const arrow = document.querySelector(".arrow");
+  const firstLink = document.querySelector(".links a");
+  const placeArrow = () => {
+    if (!arrow || !firstLink || phone.matches) return;
+    const hero = document.querySelector(".hero").getBoundingClientRect();
+    const r = firstLink.getBoundingClientRect();
+    const t = metricsOf(firstLink);
+    const offset = parseFloat(getComputedStyle(firstLink).textUnderlineOffset) || t.fs * 0.2;
+    const underline = r.bottom - t.desc + offset + 1; // the line's bottom edge
+    arrow.style.setProperty("--arrow-y", `${(underline - hero.top - arrow.offsetHeight).toFixed(1)}px`);
+  };
+
+  // The field's colours need no measuring, and the text block can be
+  // placed before the fonts arrive: do both straight away, so the first
+  // paint is already close. layout() runs once the fonts are in.
+  paintField();
+  sizePortrait();
+  placeOrbB();
+  placeArrow();
+
   // ---------- layout ----------
   const layout = () => {
     paintField();
     fitName();
     placeName();
-    name.style.setProperty("--hero-name-travel", `${Math.max(0, window.innerHeight - name.offsetTop)}px`);
-    hero.style.setProperty("--hero-name-bottom", `${name.offsetTop + name.offsetHeight}px`);
-    sizeRot();
+    measureFly();
+    sizePortrait();
     placeOrbB();
-    orbs.forEach((orb) => {
-      const rect = orb.el.getBoundingClientRect();
-      orb.radius = rect.width / 2;
-      orb.cx = rect.left + orb.radius - orb.x;
-      orb.cy = rect.top + window.scrollY + orb.radius - orb.y;
-    });
+    placeArrow();
     update();
   };
 
-  window.felixSite = { POSES, EDGES, reduce };
-
-  paintField();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-    layout();
-    if (window.scrollY > 0) revealHero();
-    if (root.classList.contains("is-hero-intro")) root.classList.add("is-hero-entering");
-    if (reduce.matches && !root.classList.contains("is-hero-revealed")) heroTimer = setTimeout(revealHero, 1500);
-  });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
   window.addEventListener("resize", () => requestAnimationFrame(layout));
 })();

@@ -1,5 +1,7 @@
+// Hovering (or tabbing to) a link shows a small card of where it goes: the
+// page's own preview picture where there is one, otherwise its name.
 (() => {
-  const { reduce } = window.felixSite;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const canHover = matchMedia("(hover: hover) and (pointer: fine)");
   const card = document.createElement("div");
   card.className = "og";
@@ -12,8 +14,8 @@
   const site = card.querySelector(".og-site");
   const title = card.querySelector(".og-title");
   const email = document.querySelector("#contact-title a").href;
-  const displayedEmail = document.querySelector("#contact-address").textContent.trim();
-  const linkedin = document.querySelector('.bio-links a[href*="linkedin.com"]').href;
+  const displayedEmail = document.querySelector(".contact-email").textContent.trim();
+  const linkedin = document.querySelector('.links a[href*="linkedin.com"]').href;
 
   function describe(link) {
     const profile = link.href === email || link.href === linkedin;
@@ -22,7 +24,7 @@
     const host = link.hostname.replace(/^www\./, "");
     const name = link.dataset.ogSite || (link.protocol === "mailto:" ? "Email" :
       link.href === linkedin ? "LinkedIn" : pdf ? "PDF document" : host);
-    const linkText = (link.querySelector(".dance-name") || link).textContent.trim();
+    const linkText = link.textContent.trim();
     const label = link.dataset.ogTitle || (link.href === email ? displayedEmail :
       link.href === linkedin ? host + link.pathname : linkText);
     const action = pdf ? "Open the PDF" : link.hostname === "doi.org" ? "Open the paper" :
@@ -30,7 +32,7 @@
     return { profile, name, label, action };
   }
 
-  // Open Graph images, placement, and pointer-follow behavior from bento.js.
+  // Open Graph images, placement, and pointer-follow behavior.
   const mediaFor = new Map();
   function typeCard({ name, action }) {
     const block = document.createElement("div");
@@ -44,8 +46,8 @@
   function profileCard() {
     const block = document.createElement("div");
     block.className = "og-profile";
-    block.innerHTML = '<span class="og-banner gradient-grain"></span><img class="og-avatar" alt=""><span class="og-who"><span class="og-name">Felix Zhan</span><span class="og-role">PhD student, MIT EECS</span></span>';
-    const portrait = document.querySelector(".portrait");
+    block.innerHTML = '<span class="og-banner"></span><img class="og-avatar" alt=""><span class="og-who"><span class="og-name">Felix Zhan</span><span class="og-role">PhD student, MIT EECS</span></span>';
+    const portrait = document.querySelector(".portrait img");
     const avatar = block.querySelector("img");
     avatar.addEventListener("error", () => avatar.remove(), { once: true });
     avatar.src = portrait.currentSrc || portrait.src;
