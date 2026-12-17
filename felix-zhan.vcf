@@ -1,0 +1,9 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Zhan;Felix;;;
+FN:Felix Zhan
+ORG:MIT CSAIL
+TITLE:PhD Student\, EECS
+EMAIL;TYPE=INTERNET:fzhan@mit.edu
+URL:https://felixzhan.github.io/
+END:VCARD

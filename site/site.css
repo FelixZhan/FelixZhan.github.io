@@ -25,7 +25,7 @@
 }
 
 :root {
-  --night: #0a2017; /* the field's top */
+  --night: #0a2017; /* the intro's ground */
   --pine: #0f2a1d; /* body text on the light ground */
   --forest: #1e5a3a; /* the lead, the header on the light ground */
   --moss: #4a7a3f;
@@ -36,6 +36,7 @@
 
   --pad: clamp(16px, 2.2vw, 32px);
   --bar-h: 56px;
+  --u: min(1vw, 1.298svh); /* the spheres' size unit */
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
 }
@@ -123,6 +124,17 @@ button {
   padding: 0 var(--pad);
   font-size: var(--t-ui);
   letter-spacing: 0.01em;
+}
+
+/* No header on the first screen: it arrives as the name docks into it
+   (main.js sets --bar-on). Without scripts it is simply there. */
+.js .bar {
+  opacity: var(--bar-on, 0);
+  pointer-events: none;
+}
+
+.js .bar.is-on {
+  pointer-events: auto;
 }
 
 .bar::after {
@@ -242,8 +254,8 @@ button {
      also samples them for the header's ink); these are the same colours,
      for the first paint and for browsers without scripts */
   background:
-    linear-gradient(180deg, transparent 72%, #f1f5ee 98%),
-    linear-gradient(162deg, #0a2017 0%, #10301f 30%, #1f5337 50%, #6f9e5c 68%, #cfe1c3 82%);
+    linear-gradient(180deg, transparent 98%, #f1f5ee 100%),
+    linear-gradient(180deg, #0f2a1d 0%, #113020 4%, #123524 8%, #133a27 12%, #153f2a 16%, #16452e 20%, #184a31 24%, #1a5034 28%, #1d5738 32%, #205d3c 36%, #25653f 40%, #2d6c42 44%, #377446 48%, #427c49 52%, #4e854d 56%, #5b8f52 60%, #689958 64%, #77a461 68%, #8ab273 72%, #a0c18b 76%, #b5d0a4 80%, #c8dcba 84%, #d6e5cb 88%, #e3eddb 92%, #edf3e9 96%, #f1f5ee 100%);
 }
 
 /* the spheres melt into the light ground toward the field's foot */
@@ -260,51 +272,74 @@ button {
   aspect-ratio: 1;
 }
 
-/* Wide screens: four spheres, placed by Felix at 1342x1034. One at the top
-   right, partly off the screen; a large one at the top left behind FELIX;
-   one in the bottom-left corner, over the large one; and the pale one the
-   text sits in (main.js places that one, and the text).
-   So the overlaps he set hold on wider, shorter screens too, sizes are in
-   --u: 1vw on a screen shaped like his, less where the screen is wider
-   than that. Each sphere keeps its distance from its own side of the
-   screen in --u, and its height down the screen in svh. */
+/* Wide screens: four spheres, after Felix's sketch (863 x 583, the shape
+   of a laptop screen; its small one at the top is left out). A big one in
+   the top-left corner behind FELIX; one on the right edge; a big one at
+   the bottom, right of the middle; and the pale one the text
+   sits in, at the left under the name (main.js places that one, and the
+   text).
+   Each is anchored to the screen: its centre keeps the sketch's place as a
+   share of the screen's width and height. Sizes are in --s, the sketch's
+   unit: the screen's width / 863 or its height / 583, whichever is less,
+   so the spheres never outgrow a wide or a tall screen. */
 .orbs {
-  --u: min(1vw, 1.298svh);
+  --s: min(100vw / 863, 100svh / 583);
 }
 
-.orb-a {
-  width: calc(34 * var(--u));
-  left: calc(100vw - 4.1 * var(--u) - 17 * var(--u));
-  top: calc(32.7svh - 17 * var(--u));
-}
-
+/* top left: centre (67.9, 131.3), radius 218.5 */
 .orb-c {
-  width: calc(68.7 * var(--u));
-  left: calc(0.15 * var(--u));
-  top: calc(32.6svh - 34.35 * var(--u));
+  width: calc(437 * var(--s));
+  left: calc(7.87vw - 218.5 * var(--s));
+  top: calc(22.52svh - 218.5 * var(--s));
 }
 
+/* the right edge: centre (754.7, 249.5), radius 135.6 */
+.orb-a {
+  width: calc(271.2 * var(--s));
+  left: calc(87.45vw - 135.6 * var(--s));
+  top: calc(42.8svh - 135.6 * var(--s));
+}
+
+/* bottom, right of the middle: centre (572, 466.3), radius 175.5 */
 .orb-d {
-  width: calc(40 * var(--u));
-  left: calc(-6.9 * var(--u));
-  top: calc(90.7svh - 20 * var(--u));
+  width: calc(351 * var(--s));
+  left: calc(66.28vw - 175.5 * var(--s));
+  top: calc(79.98svh - 175.5 * var(--s));
 }
-
 
 .orb-a {
-  background: radial-gradient(circle at 26% 74%, #6f9e5c 0%, #3f7350 24%, #1d4a33 55%, #11311f 100%);
+  background: radial-gradient(circle at 32% 92%, #8fbf74 0%, #5f9a62 16%, #33704b 45%, #205a3c 80%, #1c5237 100%);
 }
 
 .orb-b {
-  background: radial-gradient(circle at 30% 20%, #f6faf2 0%, #e3eedb 22%, #c4dcb2 44%, #8db576 70%, #5b8c57 100%);
+  background: radial-gradient(circle at 30% 20%, #f6faf2 0%, #e3eedb 22%, #c4dcb2 44%, #8db576 70%, #4f8050 100%);
 }
 
 .orb-c {
-  background: radial-gradient(circle at 62% 38%, #4f8153 0%, #2c5d40 40%, #163d2a 75%, #11311f 100%);
+  background: radial-gradient(circle at 36% 93%, #7fae69 0%, #4a8556 20%, #2a6645 50%, #1f5a3c 100%);
 }
 
 .orb-d {
-  background: radial-gradient(circle at 70% 25%, #6f9e5c 0%, #3f7350 35%, #1d4a33 80%, #163d2a 100%);
+  background: radial-gradient(circle at 96% 54%, #b9d9a4 0%, #86b46f 7%, #3f7350 22%, #1d4a33 50%, #163d2a 100%);
+}
+
+/* Wide screens: the spheres stay whole on the first screen and melt into
+   the light ground only below it (the field is 1.3 screens tall); and
+   each casts a soft night-green shadow on whatever is behind it, which
+   draws its edge where the two happen to match in tone. */
+@media (min-width: 901px) {
+  .orbs {
+    -webkit-mask-image: linear-gradient(180deg, #000 77%, transparent 97%);
+    mask-image: linear-gradient(180deg, #000 77%, transparent 97%);
+  }
+
+  .orb {
+    box-shadow: 0 12px 40px -4px rgb(8 28 19 / 0.42);
+  }
+
+  .orb-b {
+    box-shadow: 0 16px 56px -4px rgb(8 28 19 / 0.46);
+  }
 }
 
 .grain {
@@ -315,12 +350,26 @@ button {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
+/* a second helping of grain under the spheres, so the open ground is
+   grainier than they are (the layer above grains both alike) */
+.grain-ground {
+  opacity: 0.55;
+}
+
+/* the field's grain thins out towards its foot, so the field meets the
+   next section's plain ground without a seam */
+.field .grain {
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 99%);
+  mask-image: linear-gradient(180deg, #000 78%, transparent 99%);
+}
+
 /* ---------- the first screen ---------- */
 
 .hero {
   position: relative;
+  display: flow-root; /* keeps the name's top margin inside the hero */
   min-height: 100svh;
-  padding: var(--bar-h) var(--pad) clamp(28px, 5vh, 56px);
+  padding: 0 var(--pad) clamp(28px, 5vh, 56px);
 }
 
 /* the name, fitted edge to edge (main.js measures; this is the fallback) */
@@ -333,7 +382,8 @@ button {
   line-height: 1;
   color: var(--pale);
   font-size: var(--name-size, 15.6vw);
-  margin-top: var(--name-top, clamp(14px, 3vh, 34px));
+  /* at the top: as far from the top edge as from the sides (main.js) */
+  margin-top: var(--name-top, var(--pad));
   /* holds the text's negative margin inside (no collapsing through) */
   display: flow-root;
 }
@@ -367,15 +417,102 @@ html:not(.has-fly) .fly {
   transition: opacity 140ms linear;
 }
 
-/* on load the name rises into place, once */
-.has-fly .fly-name {
-  animation: name-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* the big name never docks: it scrolls away with the page */
+.js .fly {
+  opacity: 1;
 }
 
-@keyframes name-in {
+/* where the name crosses the pale sphere its letters turn forest: a second
+   copy, cut to the sphere's circle (main.js sets the circle) */
+.fly-clip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: circle(0);
+}
+
+.fly-over {
+  color: var(--forest);
+}
+
+/* ---------- the opening ---------- */
+
+/* Once per page load, at the top of the page (index.html sets .is-intro):
+   the field is there from the first paint; the name rises out of its own
+   baseline; then the bar, the text and the arrow come into focus.
+   Everything waits with a `backwards` fill and then shows by itself, so
+   nothing stays hidden if a script fails. */
+
+/* The name rises word by word out of its own baseline, as on the earlier
+   site: FELIX, then ZHAN 90ms later. The flying copy is cut off at its
+   baseline while they rise (main.js sets its height to the letters'). */
+.is-intro .fly {
+  clip-path: inset(-50% -10% 0 -10%);
+}
+
+.fly-name .w {
+  display: inline-block;
+}
+
+.is-intro.has-fly.intro-go .fly-name .w {
+  animation: word-rise 1000ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.is-intro.has-fly.intro-go .fly-name .w + .w {
+  animation-delay: 90ms;
+}
+
+/* until the opening starts, the name waits out of sight */
+.is-intro:not(.intro-go) .fly-name .w {
+  translate: 0 110%;
+}
+
+@keyframes word-rise {
+  from {
+    translate: 0 110%;
+  }
+}
+
+/* before the opening starts: wait, then show anyway */
+.is-intro .lead,
+.is-intro .bio-body,
+.is-intro .links,
+.is-intro .arrow,
+.is-intro:not(.kp-intro) .hero-dancer {
+  animation: intro-wait 600ms 2600ms backwards;
+}
+
+/* once the name is rising: follow it in, a beat apart */
+.is-intro.has-fly.intro-go .lead,
+.is-intro.has-fly.intro-go .bio-body,
+.is-intro.has-fly.intro-go .links,
+.is-intro.has-fly.intro-go .arrow,
+.is-intro.has-fly.intro-go:not(.kp-intro) .hero-dancer {
+  animation: intro-in 800ms var(--ease) var(--intro-delay, 700ms) backwards;
+}
+
+.is-intro .bio-body {
+  --intro-delay: 820ms;
+}
+
+.is-intro .links,
+.is-intro .arrow {
+  --intro-delay: 940ms;
+}
+
+@keyframes intro-wait {
   from {
     opacity: 0;
-    translate: 0 0.14em;
+  }
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
   }
 }
 
@@ -447,39 +584,67 @@ html:not(.has-fly) .fly {
 
 @media (min-width: 901px) {
   :root {
-    --bio-w: clamp(360px, 29vw, 440px);
+    --bio-w: clamp(460px, 38vw, 580px); /* wide enough for the larger type */
     /* the text block's left edge: main.js works out the same place */
     --bio-left: calc(100vw - var(--pad) - max(16px, 2.5vw) - var(--bio-w));
   }
 
-  /* low and to the right; main.js sets its exact place (--bio-x, --bio-y)
-     and then drops the lift. Until then it stands on the first screen's
-     foot, which is where it ends up. */
+  /* in the big pale sphere at the left; main.js sets its exact place
+     (--bio-x, --bio-y) and then drops the lift. Until then it stands near
+     where it ends up. */
   .bio {
     position: absolute;
-    left: var(--bio-x, var(--bio-left));
-    top: var(--bio-y, calc(100svh - 48px));
+    /* optically: a touch above and right of the centre main.js finds, so
+       its weight sits nearer the sphere's middle */
+    margin-top: -12px;
+    margin-left: 32px;
+    left: var(--bio-x, max(var(--pad), calc(29.84vw - var(--bio-w) / 2)));
+    top: var(--bio-y, calc(100svh - 64px));
     translate: 0 -100%;
     width: var(--bio-w);
     max-width: none;
     padding-right: 0;
   }
 
-  /* the pale sphere around it, until main.js fits it to the text */
+  /* the pale sphere around it, until main.js fits it to the text: the big
+     sphere at the left, its crown just under the name */
   .orb-b {
-    width: calc(1.55 * var(--bio-w));
-    left: calc(var(--bio-left) + 0.465 * var(--bio-w) - 0.775 * var(--bio-w));
-    top: calc(100svh - 48px - 160px - 0.775 * var(--bio-w));
+    width: calc(56 * var(--u));
+    left: max(var(--pad), calc(29.84vw - 28 * var(--u)));
+    top: calc(var(--pad) + 11vw + clamp(48px, 9svh, 110px) - 20px);
   }
 
+  /* everything in the pale sphere a fifth larger than the page's own
+     sizes; the photo follows the paragraph's height (main.js) */
   .lead {
-    font-size: var(--t-lead);
+    font-size: calc(var(--t-lead) * 1.1); /* the lead, a little less */
   }
 
   .bio-body {
-    gap: 0 12px;
-    margin-top: clamp(21px, 3.2vh, 35px);
-    font-size: var(--t-body);
+    gap: 0 14px;
+    margin-top: clamp(20px, calc(3.6vh - 4px), 36px); /* 16px up in all */
+    font-size: calc(var(--t-body) * 1.2);
+  }
+
+  /* the links sit under the paragraph, beside the photo: main.js sets the
+     gap so their underlines meet the photo's foot */
+  .bio .links {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: var(--links-gap, 12px);
+    font-size: calc(var(--t-small) * 1.18);
+  }
+
+  .bio-body .portrait {
+    grid-row: 1 / 3;
+    /* takes no height in the grid: the text and links set the rows, and
+       main.js sizes the photo to them */
+    margin-bottom: -1000px;
+  }
+
+  .bio-body > p {
+    grid-column: 2;
+    grid-row: 1;
   }
 
   /* main.js sets the photo's height to the paragraph's text, from the top
@@ -487,6 +652,7 @@ html:not(.has-fly) .fly {
      follows */
   .portrait img {
     width: auto;
+    max-width: var(--portrait-max, none);
     height: var(--portrait-h, 200px);
     margin-top: var(--portrait-top, 0px);
   }
@@ -501,11 +667,14 @@ html:not(.has-fly) .fly {
   .arrow {
     position: absolute;
     left: var(--pad);
-    top: var(--arrow-y, calc(100svh - 90px));
+    /* anchored in the first screen's bottom-left corner: as far from the
+       left edge as the page's margin, and 16px more than that from the
+       bottom (the dancer's feet follow its tip) */
+    top: calc(100svh - var(--pad) - 52px - 16px);
     width: 26px;
-    height: 58px;
-    color: var(--pale);
-    opacity: 0.5;
+    height: 52px; /* its shaft a tenth shorter; the head is unchanged */
+    color: color-mix(in srgb, var(--forest) calc(var(--k, 0) * 100%), var(--pale));
+    opacity: 0.6;
     transition: opacity 200ms var(--ease);
   }
 
@@ -548,7 +717,7 @@ html:not(.has-fly) .fly {
   }
 
   .name {
-    margin-top: max(28px, calc(24svh - var(--bar-h)));
+    margin-top: var(--name-top, var(--pad));
   }
 
   .lead {
@@ -576,6 +745,7 @@ html:not(.has-fly) .fly {
   }
 
   .links {
+    grid-column: 1 / -1; /* under the photo and the bio, across both */
     gap: 0 22px;
     margin-top: 22px;
   }
@@ -785,7 +955,7 @@ main a:hover,
 /* ---------- Research: publications, honors, experience ---------- */
 
 .record {
-  margin-top: clamp(52px, 8.5vh, 92px);
+  margin-top: clamp(40px, calc(8.5vh - 12px), 80px);
 }
 
 .pubs {
@@ -1047,7 +1217,7 @@ p.item-title {
 }
 
 .cv-row + .cv-row {
-  margin-top: clamp(48px, 8vh, 88px);
+  margin-top: clamp(36px, calc(8vh - 12px), 76px);
 }
 
 .resume,
@@ -1150,7 +1320,7 @@ p.item-title {
   }
 
   .record {
-    margin-top: 64px;
+    margin-top: 52px;
   }
 
   .cv-row {
@@ -1215,10 +1385,56 @@ p.item-title {
   line-height: 0.92;
 }
 
+/* "email": its underline is drawn, not text-decoration, so that on hover
+   it can run off to the right and draw itself back in from the left */
 .contact-call a {
-  text-decoration-thickness: max(2px, 0.03em);
-  text-underline-offset: 0.08em;
-  text-decoration-color: currentColor;
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.contact-call a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.02em;
+  height: max(2px, 0.03em);
+  background: currentColor;
+  transform-origin: right;
+}
+
+.contact-call a:hover::after,
+.contact-call a:focus-visible::after {
+  animation: underline-redraw 1100ms both;
+}
+
+@keyframes underline-redraw {
+  0% {
+    transform: scaleX(1);
+    transform-origin: right;
+    animation-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  45% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  50% {
+    transform: scaleX(0);
+    transform-origin: left;
+    animation-timing-function: cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-call a:hover::after,
+  .contact-call a:focus-visible::after {
+    animation: none;
+  }
 }
 
 /* the address, with a copy icon; "Copied!" shows under the icon for a
@@ -1228,10 +1444,11 @@ p.item-title {
   justify-content: center;
   align-items: center;
   gap: 0.7em;
-  margin-top: clamp(22px, 4vh, 40px);
+  margin-top: clamp(8px, 1.6vh, 18px);
   font-size: var(--t-body);
-  /* centre the address itself, not the address and icon together */
-  translate: calc((1em + 0.7em) / 2) 0;
+  /* centre the address itself, not the address and icon together; then
+     under the word "email" (sections.js sets --addr-shift) */
+  translate: calc((1em + 0.7em) / 2 + var(--addr-shift, 0px)) 0;
 }
 
 .copy-control {
@@ -1246,16 +1463,20 @@ p.item-title {
   left: 50%;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  /* the clickable square round the icon: 35px with a mouse (a fifth less
+     than the 44px a finger gets); it shows no highlight on hover */
+  width: 35px;
+  height: 35px;
   border-radius: 8px;
   color: inherit;
   translate: -50% -50%;
-  transition: background-color 200ms var(--ease);
 }
 
-.copy:hover {
-  background: color-mix(in srgb, var(--pale) 14%, transparent);
+@media (pointer: coarse) {
+  .copy {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .copy svg {
@@ -1343,14 +1564,6 @@ p.item-title {
   translate: 0 -160px;
 }
 
-.is-foot .bar {
-  translate: 0 calc(-100% - 12px);
-}
-
-.is-foot .fly {
-  translate: 0 -160px;
-}
-
 @media (max-width: 900px) {
   .foot {
     grid-template-columns: 1fr;
@@ -1384,5 +1597,213 @@ p.item-title {
 @media (max-width: 900px) {
   .arrow {
     display: none;
+  }
+}
+
+/* =====================================================================
+   The dancer: fourteen keypoints, as a pose model marks them (dancer.js).
+   One figure in four places: the first-visit intro, the sphere on the
+   first screen, beside RESEARCH INTERESTS, and the card under Dance.
+   ===================================================================== */
+
+.kp {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.kp line,
+.kp .head {
+  fill: none;
+  stroke: var(--bone-c, var(--pale));
+  stroke-width: var(--bone, 1.75px);
+  stroke-linecap: round;
+}
+
+/* the floor the first dancer stands on: a short bar under its feet, in
+   its own ink, a little heavier than its bones */
+.kp .floor {
+  stroke-width: calc(var(--bone, 1.75px) * 1.6);
+}
+
+.kp .joint {
+  fill: var(--joint-c, var(--sage));
+}
+
+/* on the first screen: pale bones, sage joints, in the dark sphere at the
+   bottom right (wide screens; dancer.js places it) */
+/* all pale, bones and joints, at 80% */
+.hero-dancer {
+  display: none;
+  --bone-c: var(--pale);
+  --joint-c: var(--pale);
+}
+
+@media (min-width: 901px) {
+  .hero-dancer {
+    position: absolute;
+    display: block;
+    left: var(--dancer-x, 70vw);
+    top: var(--dancer-y, 62svh);
+    width: var(--dancer-w, 200px);
+    aspect-ratio: 100 / 150;
+    border-radius: 12px;
+    opacity: 0.8;
+  }
+}
+
+.is-loading .hero-dancer {
+  visibility: hidden;
+}
+
+/* the first-visit intro: the keypoints appear one by one on the night
+   ground, the bones join them, and the figure flies into its sphere */
+.loader {
+  display: none;
+}
+
+.is-loading {
+  overflow: hidden;
+}
+
+.is-loading .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  cursor: default;
+}
+
+.loader .kp {
+  width: min(28vw, 124px);
+  height: auto;
+  aspect-ratio: 100 / 150;
+  --bone-c: var(--pale);
+  --joint-c: var(--sage);
+}
+
+.loader .joint {
+  opacity: 0;
+  /* the fill turns to the first screen's ink as the figure flies there */
+  transition:
+    opacity 90ms linear,
+    fill 600ms ease-out;
+}
+
+.loader .joint.on {
+  opacity: 1;
+}
+
+.loader line,
+.loader .head {
+  opacity: 0;
+}
+
+.loader .drawn line,
+.loader .drawn .head {
+  opacity: 1;
+  transition:
+    opacity 180ms ease-out,
+    stroke 600ms ease-out;
+}
+
+/* beside RESEARCH INTERESTS, at the far right, standing on the title's
+   baseline: it dances in once the first dancer is out of sight */
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: clamp(36px, 6.5vh, 72px);
+}
+
+.sec-head .sec-title {
+  margin-bottom: 0;
+}
+
+.sec-dancer {
+  flex: none;
+  width: calc(var(--t-section) * 1.1);
+  aspect-ratio: 100 / 150;
+  margin-bottom: calc(var(--t-section) * -0.15);
+  --bone-c: var(--pine);
+  --joint-c: var(--forest);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
+}
+
+.sec-dancer.is-here {
+  opacity: 0.8;
+}
+
+/* under Dance: a quiet card, its ground a greyed sage; the dancer takes
+   each piece's pose as you point at it. Wide screens: it sits in the very
+   middle of its column, across and down the row's whole height (the list
+   beside it sets that height); the title stays in the column's top-left
+   corner, out of the flow, and the column keeps room for it above the
+   card and as much below. */
+.cv-side {
+  --card-w: min(70%, 238px);
+}
+
+@media (min-width: 901px) {
+  .cv-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--t-heading) * 1.1 + 14px);
+  }
+
+  .cv-side .col-title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+}
+
+.dance-card {
+  position: relative;
+  /* 30% smaller than the column */
+  margin: 0 auto;
+  width: var(--card-w);
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 38% 30%, #f5f7f3 0%, #e4e9e0 34%, #d1dacc 68%, #c1ccbb 100%);
+  --bone-c: var(--pine);
+  --joint-c: var(--forest);
+}
+
+.dance-card .kp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  height: 78%;
+  aspect-ratio: 100 / 150;
+  translate: -50% -50%;
+  opacity: 0;
+  transition: opacity 320ms var(--ease);
+}
+
+.dance-card.is-here .kp {
+  opacity: 1;
+}
+
+/* phones: the dancer stays on the first screen's intro only */
+@media (max-width: 900px) {
+  .sec-dancer,
+  .dance-card {
+    display: none;
+  }
+
+  .cv-side .col-title {
+    margin-bottom: 0;
   }
 }
