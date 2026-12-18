@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://felixzhan.github.io/sitemap.xml
+Sitemap: https://felixzhan.com/sitemap.xml
