@@ -146,8 +146,8 @@
     const figure=cue.querySelector('.cue-figure')
     const paint=createRig(figure,true)
     const point=[
-      [63,29],[56,46],[66,46],[46,46],[85,43],[28,59],[101,41],[39,75],
-      [110,40],[46,78],[60,85],[47,85],[68,113],[43,113],[75,141],[39,141]
+      [63,29],[56,46],[66,46],[46,46],[82,58],[28,59],[100,64],[39,75],
+      [110,64.8],[46,78],[60,85],[47,85],[68,113],[43,113],[75,141],[39,141]
     ]
     paint(point)
     if(!root.classList.contains('entering'))return
@@ -208,7 +208,6 @@
       }
       return pose
     }
-    const label=cue.querySelector('.cue-label')
     const bounds=figure.getBoundingClientRect()
     const dx=(root.clientWidth-bounds.width)/2-bounds.left
     const dy=(innerHeight-bounds.height)/2-bounds.top
@@ -258,7 +257,6 @@
       // Let the figure clear the bio and the bottom of the photo first.
       animate(about.querySelector('.bio'),{opacity:[0,1]},reveal+(portrait?250:440),portrait?420:310,fade)
       if(portrait)animate(portrait,{opacity:[0,1]},reveal+350,380,fade)
-      animate(label,{opacity:[0,1]},reveal+510,250,fade)
       tick(now)
     }
     function tick(now){
