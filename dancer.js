@@ -169,7 +169,8 @@
     const smooth=v=>v<=0?0:v>=1?1:v*v*(3-2*v)
     const dropAt=620, footDown=dropAt+400, waveAt=footDown-85
     const waveEnd=waveAt+500, reveal=waveEnd+100
-    const travel=680, arrival=reveal+travel, end=arrival+80
+    const travel=680, arrival=reveal+travel
+    const arrowAt=arrival+500, arrowFade=300, end=arrowAt+arrowFade
 
     function wave(t){
       const phase=3*Math.PI*t
@@ -252,8 +253,12 @@
         {opacity:.76,offset:(reveal+travel*.5)/end,easing:fade},
         {opacity:1,offset:arrival/end},
         {opacity:1,offset:1}
-      ],0,end).onfinish=finish
+      ],0,end)
       animate(cover,{opacity:[1,0]},reveal+75,585,fade)
+      animate(about.querySelector('.name-line'),{
+        transform:['translateY(110%)','translateY(0%)']
+      },reveal+160,600,'cubic-bezier(.22,.78,.22,1)')
+      animate(cue.querySelector('.cue-arrow'),{opacity:[0,1]},arrowAt,arrowFade,fade).onfinish=finish
       // Let the figure clear the bio and the bottom of the photo first.
       animate(about.querySelector('.bio'),{opacity:[0,1]},reveal+(portrait?250:440),portrait?420:310,fade)
       if(portrait)animate(portrait,{opacity:[0,1]},reveal+350,380,fade)
