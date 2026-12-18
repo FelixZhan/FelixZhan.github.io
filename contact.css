@@ -1,0 +1,75 @@
+@font-face {
+  font-family: "Young Serif";
+  src: url("fonts/young-serif-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Onest";
+  src: url("fonts/onest-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Contact gradient and shared glass palette */
+:root {
+  --pine: #0f2a1d;
+  --forest: #1e5a3a;
+  --pale: #edf3e8;
+  --sage: #a9d18e;
+  --dew: #f1f5ee;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+.page section, .page header { box-sizing: border-box; }
+h1, h2, h3, p, ul { margin: 0; }
+
+.grain{position:absolute;inset:0;opacity:0.6;mix-blend-mode:overlay;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.mail-fx{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+#contact-title{margin: 0 auto; max-width: 10ch; font-family: 'Young Serif', Georgia, serif; font-weight: 400; text-transform: uppercase; letter-spacing: -0.005em; font-size: clamp(3rem, 9.4vw, 9.5rem); line-height: 0.92}
+[data-view=swiss] :is(#contact-title,.og-contact-title){
+  font-family:var(--display);
+  font-weight:400;
+  letter-spacing:-.045em;
+  line-height:1;
+  text-transform:uppercase;
+  max-width:none;
+}
+[data-view=swiss] #contact-title{font-size:min(11vw,166px,22svh)}
+[data-view=swiss] :is(#contact-title .call,.og-contact-title u){
+  display:block;
+  width:max-content;
+  margin-inline:auto;
+}
+.contact-address{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.7em;
+  margin-top:clamp(12px,2vh,24px);
+  font-size:18px;
+}
+.call{position:relative;display:inline-block;text-decoration:none}
+.call::after{content:"";position:absolute;left:0;right:0;bottom:-0.02em;height:max(2px,0.03em);background:currentColor;transform-origin:right}
+.call:hover::after,.call:focus-visible::after{animation:underline-redraw 1100ms both}
+@keyframes underline-redraw{0%{transform:scaleX(1);transform-origin:right;animation-timing-function:cubic-bezier(.165,.84,.44,1)}45%{transform:scaleX(0);transform-origin:right}50%{transform:scaleX(0);transform-origin:left;animation-timing-function:cubic-bezier(.165,.84,.44,1)}100%{transform:scaleX(1);transform-origin:left}}
+.copy{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:35px;height:35px;border:0;border-radius:8px;background:transparent;color:inherit;translate:-50% -50%;cursor:pointer}
+@media (pointer: coarse){.copy{width:44px;height:44px}}
+.copy svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.copy-done{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0}
+.copy-done.is-copied{animation:copied 1s ease both}
+@keyframes copied{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.call:hover::after,.call:focus-visible::after,.copy-done.is-copied{animation:none}}
+
+#contact {min-height:max(630px,100svh) !important}#contact a{color:inherit}#contact button{font-size:inherit}
+#contact a:hover{color:inherit;text-decoration:underline}.links a{text-decoration:none}
+#contact a.call:hover{text-decoration:none}
+@media(prefers-reduced-motion:reduce){.copy-done.is-copied{opacity:1}}
+@media(max-width:760px){
+#contact footer{margin:0 16px!important;gap:9px;grid-template-columns:1fr!important;justify-items:center;padding:12px 0 18px}
+#contact footer>span:first-child{display:none}#contact>div:not(.grain){padding-inline:14px!important}#contact-title{font-size:clamp(2.8rem,13.2vw,5rem)}
+[data-view=swiss] #contact-title{font-size:min(14.5vw,6.5rem,20svh)}
+#contact>p{padding:0 16px 14px!important}#contact .foot-links{font-size:14px}
+}
