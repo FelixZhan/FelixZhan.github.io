@@ -1,0 +1,267 @@
+/* Learn more hover • Jakub Antalik / Transitions.dev
+   https://transitions.dev/transitions/learn-more-hover/
+   Adapted for keyboard focus. See notices/transitions.dev.txt. */
+:root {
+  --learn-shift: 2px;
+  --learn-spread: 8deg;
+  --learn-in: 350ms;
+  --learn-out: 350ms;
+  --learn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-learn-chevron {
+  display: inline-flex;
+  transform: translateX(0);
+  transition: transform var(--learn-out) var(--learn-ease);
+}
+.t-learn-arm {
+  transform-box: view-box;
+  transform-origin: 10px 8px;
+  vector-effect: non-scaling-stroke;
+  transition: transform var(--learn-out) var(--learn-ease);
+}
+.t-learn:is(:hover,:focus-visible) .t-learn-chevron { transform: translateX(var(--learn-shift)); transition-duration: var(--learn-in); }
+.t-learn:is(:hover,:focus-visible) .t-learn-arm { transition-duration: var(--learn-in); }
+.t-learn:is(:hover,:focus-visible) .t-learn-arm-top { transform: rotate(var(--learn-spread)); }
+.t-learn:is(:hover,:focus-visible) .t-learn-arm-bot { transform: rotate(calc(var(--learn-spread) * -1)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-learn-chevron, .t-learn-arm { transition: none !important; }
+}
+
+.interest .t-learn,.interest .t-learn:hover{display:inline-flex;align-items:center;gap:3px;text-decoration:none;min-height:44px;font-weight:500}
+.interest .t-learn .t-learn-chevron{margin:0;align-items:center;translate:0 .5px}
+.interest .question p.tagline{font-size:clamp(17px,1.38vw,22px);line-height:1.36;text-wrap:pretty;letter-spacing:-.02em;margin-top:14px;max-width:40ch}
+[data-view=swiss] .interest .question{width:100%}
+[data-view=swiss] .interest .question h3{font-size:clamp(22px,2.04vw,33px);letter-spacing:-.04em;text-wrap:balance}
+[data-view=swiss] .interest{gap:12px;padding-top:22px}
+[data-view=swiss] .interest button.t-learn{font-size:var(--body-size)}
+@media(min-width:761px) and (max-width:1160px){
+ [data-view=swiss] .interest .question h3{min-height:2.18em}
+}
+@media(max-width:760px){
+ [data-view=swiss] .interest .question h3{font-size:clamp(23px,6.4vw,28px)}
+ [data-view=swiss] .interest .question p.tagline{margin-top:8px}
+ [data-view=swiss] .interest{gap:4px}
+}
+
+.topicPicker{
+ --ease:cubic-bezier(.22,.7,.25,1);
+ position:relative;z-index:3;
+ width:232px;max-width:100%;color:var(--pine);
+ font:normal var(--ui-size)/1.28 var(--sans)
+}
+.editorPicker{margin:21px 0 14px;width:100%;z-index:1}
+.pickTrigger,.pickList{border-radius:6px}
+[data-view=swiss] :is(.pickTrigger,.pickList,.pickRow){border-radius:0}
+.pickTrigger,.pickList,.og{
+ border:1px solid rgb(26 77 51 / 22%);
+ background:rgb(255 255 255 / 92%)
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .pickTrigger,.pickList,.og{
+  -webkit-backdrop-filter:blur(18px) saturate(115%);
+  backdrop-filter:blur(18px) saturate(115%);
+  background:rgb(255 255 255 / 84%)
+ }
+ .pickTrigger{background:linear-gradient(112deg,#ffffffda,#ffffff7a 75%,#ffffffab)}
+}
+.pickTrigger{
+ display:flex;align-items:center;gap:10px;
+ width:100%;min-height:44px;padding:0 13px;
+ color:var(--pine);letter-spacing:-.01em;
+ transition:border-color .18s ease,background-color .18s ease
+}
+.pickTrigger svg{color:var(--forest);flex:none}
+.pickTrigger:hover,.expanded .pickTrigger{
+ background-color:rgb(255 255 255 / 64%);border-color:rgb(30 90 58 / 52%)
+}
+.pickTrigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pickTrigger .caret{margin-left:auto;transition:transform .21s var(--ease)}
+.expanded .caret{transform:rotate(180deg)}
+.pickList,.og{box-shadow:0 4px 14px rgb(15 42 29 / 7%)}
+.pickList{
+ position:absolute;right:0;top:calc(100% + 6px);padding:4px;
+ width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#749580 transparent;
+ visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-4px);
+ transition:opacity var(--fade-out) ease,transform .14s var(--ease),visibility 0s .14s
+}
+.pickList.up{top:auto;bottom:calc(100% + 6px);transform:translateY(4px)}
+.expanded .pickList{
+ visibility:visible;pointer-events:auto;opacity:1;transform:none;
+ transition:opacity var(--fade-in) ease-out,transform .2s var(--ease),visibility 0s
+}
+.pickRow{
+ display:grid;grid-template-columns:17px 1fr auto;align-items:center;gap:10px;
+ width:100%;min-height:42px;padding:8px 10px 8px 9px;border-radius:3px;
+ color:#212923;letter-spacing:-.01em;
+ transition:background-color .13s ease,color .13s ease
+}
+.pickRow small{color:#526459;font-size:13px;font-variant-numeric:tabular-nums}
+.pickRow .tick{display:grid;place-items:center;color:var(--forest);opacity:0;transition:opacity .14s ease}
+.pickRow .tick svg{width:16px;height:16px}
+.pickRow[aria-selected=true] .tick{opacity:1}
+.pickRow[aria-selected=true]{color:var(--forest);background-color:rgb(30 90 58 / 8%)}
+.pickRow[aria-selected=true] small{color:inherit}
+.pickRow:focus-visible{outline:2px solid var(--forest);outline-offset:-2px}
+@media(hover:hover){.pickRow:not([aria-selected=true]):hover{background-color:rgb(30 90 58 / 5%);color:var(--forest)}}
+@media(max-width:760px){.topicPicker{width:100%}.pickRow{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.topicPicker *{transition:none!important}}
+@media(forced-colors:active){.pickRow[aria-selected=true]{outline:2px solid Highlight}.pickTrigger,.pickList{border:1px solid ButtonText}}
+#interests,#compareTools{scroll-margin-top:calc(var(--bar) + 16px)}
+#compareTools,.compareLine{display:flex;align-items:center;gap:12px}
+#compareTools{padding:0 0 20px;font-size:15px}
+#compareTools span{margin-right:auto}
+#compareTools button{padding:10px 15px}
+#finishLines{background:var(--ink);color:var(--bg)}
+#resetLines:hover{text-decoration:underline}
+#interests:not(.comparing) .compareLine{display:none}
+.compareLine{margin-top:18px}
+.interest .compareLine button{width:40px;height:40px;min-height:40px;padding:0;margin:0;display:grid;place-items:center;font:20px var(--sans);line-height:1;color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.compareLine button:hover{background:var(--panel)}
+.compareLine output{font-size:var(--meta-size);min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:420px){#compareTools{gap:6px}#compareTools button{padding:10px}}
+/* Keep comparison controls still when the next line wraps. */
+.comparing .tagline{min-height:2lh}
+@media(min-width:761px) and (max-width:980px){[data-view=swiss] .comparing .tagline{min-height:3lh}}
+
+/* One area filter, separate lists for ongoing work and published articles. */
+#papers{scroll-margin-top:var(--bar)}
+#papers .paperTop{border:0;padding:0 0 28px}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;row-gap:34px}
+#list h4{font-size:clamp(21px,1.7vw,27px);letter-spacing:-.035em;font-weight:600;line-height:1.15;padding:0 0 15px;border-bottom:1px solid var(--ink)}
+#list h5{margin:0;font-size:clamp(17px,1.33vw,21px);font-weight:500;letter-spacing:-.022em;line-height:1.25;text-wrap:pretty}
+#list ul{list-style:none;padding:0}
+#list .paper,#list li{padding:20px 0;border-bottom:1px solid var(--line)}
+#list .paper{align-items:baseline;gap:16px}
+#list .paper:hover h5{text-decoration:underline;text-underline-offset:.2em}
+#list .arr{font-size:18px}
+#list p,.workList li>p{margin:6px 0 0;line-height:1.4;color:var(--muted);letter-spacing:-.01em;font-size:var(--body-size);text-wrap:pretty}
+#list small{font-size:var(--meta-size);color:var(--accent);line-height:1.4;margin-top:8px}
+.currentWork cite,.workList cite{display:inline-block;max-width:100%}
+#list .currentWork:only-child{grid-column:1/-1}
+#list .currentWork:only-child li{display:grid;grid-template-columns:1fr 2fr;gap:6px 5%;align-content:start}
+#list .currentWork:only-child p{grid-column:2;grid-row:1/3;margin:0;max-width:62ch}
+#list .currentWork:only-child small{margin:0}
+[data-view=swiss] #list h4{font-weight:700}
+[data-view=swiss] #list .currentWork h5{font-weight:700}
+@media(max-width:800px){
+ #list{grid-template-columns:1fr}
+ #list .currentWork:only-child li{display:block}
+ #list .currentWork:only-child p{margin-top:6px}
+ #list .currentWork:only-child small{margin-top:8px}
+ #list .paper,#list li{padding:17px 0}
+ #list h4{padding-bottom:11px}
+ #papers .paperTop{padding-bottom:24px}
+}
+
+/* Size desktop rows by the longer entry, even when the two lists differ. */
+@media(min-width:801px){
+ @supports(grid-template-rows:subgrid){
+  #list{row-gap:0}
+  #list>.currentWork:not(:only-child),#list>.publishedWork{
+   display:grid;grid-template-rows:subgrid;grid-row:1/span var(--rows)
+  }
+  #list>.currentWork:not(:only-child)>ul{
+   display:grid;grid-template-rows:subgrid;grid-row:2/-1
+  }
+  #list .currentWork:not(:only-child) li,#list .paper>div{
+   display:flex;flex-direction:column;align-items:flex-start
+  }
+  #list .paper{align-items:stretch}
+  #list .paper .arr{align-self:flex-start}
+  #list .currentWork:not(:only-child) small,#list .paper small{margin-top:auto;padding-top:9px}
+ }
+}
+/* Keep the same columns and type scale across the work and career lists. */
+#list,.career{column-gap:var(--column-gap)}
+.career{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px;
+ margin-top:clamp(72px,7vw,108px);scroll-margin-top:calc(var(--bar) + 28px);align-items:start
+}
+.career details{scroll-margin-top:calc(var(--bar) + 20px);border-top:2px solid var(--ink);min-width:0}
+.career summary{padding:16px 0 22px;min-height:52px}
+.career summary:after{color:var(--accent);font-size:25px}
+.career summary:hover:after{color:var(--ink)}
+.career ul{list-style:none;padding:0;margin:0}
+.career li+li{border-top:1px solid var(--line)}
+.jobOrg{font-size:var(--entry-size);font-weight:600;line-height:1.22;letter-spacing:-.025em;text-wrap:pretty}
+.jobDate{font-size:var(--meta-size);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.jobRole{color:var(--muted);font-size:var(--ui-size);line-height:1.4;letter-spacing:-.01em;margin-top:5px;text-wrap:pretty}
+.awards .jobOrg span{font-size:.84em;font-weight:400;color:var(--muted);letter-spacing:-.01em}
+.fellowship .jobOrg{color:var(--accent);text-wrap:balance}
+.awards .job{padding-block:clamp(20px,2vw,30px)}
+.career li:first-child .job{padding-top:14px}
+.job{
+ display:grid;align-items:baseline;position:relative;width:100%;grid-template-columns:minmax(0,1fr) auto 16px;
+ grid-template-areas:"org date icon" "role role .";column-gap:12px;
+ padding-block:14px;scroll-margin-top:calc(var(--bar) + 10px)
+}
+.jobOrg{grid-area:org}
+.jobDate{grid-area:date}
+.jobRole{grid-area:role}
+.job svg{grid-area:icon;align-self:center;color:var(--accent)}
+.job:is(:focus-visible,:active) .jobOrg{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.job:focus-visible,.career summary:focus-visible,#list .paper:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(hover:hover){
+ .job:hover .jobOrg,#list .paper:hover h5{color:var(--accent)}
+ .job:hover .jobOrg{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .job svg{transition:transform .18s cubic-bezier(.22,.7,.25,1)}
+ .jobOrg,#list .paper h5{transition:color .14s ease}
+ .job:is(:hover,:focus-visible) svg{transform:translateX(3px)}
+}
+[data-view=swiss] #papers,[data-view=swiss] .career details{border-top:var(--section-rule)}
+[data-view=swiss] #papers{
+ /* Split the original margin across the rule, keeping Selected work in place. */
+ --rule-gap:clamp(22px,2.25vw,37px);
+ margin-top:var(--rule-gap);
+ padding-top:calc(16px + var(--rule-gap));
+ scroll-margin-top:calc(var(--bar) + 28px)
+}
+[data-view=swiss] #papers .paperTop{padding-bottom:36px}
+[data-view=swiss] :is(#papers,.career) h3{font-size:var(--subhead-size);letter-spacing:-.04em;line-height:1.04}
+[data-view=swiss] #list h4{font-size:clamp(20px,1.65vw,25px);border-color:var(--ink);padding-bottom:12px}
+[data-view=swiss] #list h5{font-size:var(--entry-size);line-height:1.22}
+#list .paper h5,.workList .paper h4,#options strong{font-weight:700}
+[data-view=swiss] #list .paper,[data-view=swiss] #list li{padding-block:var(--entry-space)}
+[data-view=swiss] #list .arr{color:var(--accent)}
+[data-view=swiss] .jobOrg{font-weight:700}
+[data-view=swiss] ::selection{background:#cce4d0;color:var(--pine)}
+@media(max-width:800px){
+ .career{grid-template-columns:1fr;margin-top:54px;row-gap:40px;scroll-margin-top:calc(var(--bar) + 20px)}
+ .career summary{padding:15px 0}
+ .job{column-gap:9px}
+ .awards .job{padding-block:17px}
+ .jobDate,.credits time{font-size:.8125rem}
+ .career li:first-child .job{padding-top:10px}
+ [data-view=swiss] #papers .paperTop{padding-bottom:24px}
+ [data-view=swiss] #papers{--rule-gap:18px;scroll-margin-top:calc(var(--bar) + 20px)}
+}
+@media(max-width:760px){
+ /* The last row supplies the space above each rule. Move the remaining
+    space below it so the headings and tap targets keep their positions. */
+ [data-view=swiss]{--before-rule:13px}
+ [data-view=swiss] .interest{padding-bottom:var(--before-rule)}
+ /* Keep the previous row behind the fixed header on section jumps. */
+ [data-view=swiss] :is(#papers,#honors,.experience){scroll-margin-top:calc(var(--bar) + 10px)}
+ [data-view=swiss] #papers{margin-top:0;padding-top:52px}
+ [data-view=swiss] #list .currentWork li:last-child,
+ [data-view=swiss] #list .paper:last-child{padding-bottom:var(--before-rule)}
+ #list{row-gap:37px}
+ #list .currentWork:only-child li:last-child,#list .paper:last-child{border-bottom:0}
+ .career{margin-top:0;row-gap:0}
+ .career .awards{padding-top:58px}
+ .career .awards li:last-child .job{padding-bottom:var(--before-rule)}
+ .career .experience{padding-top:44px}
+ [data-view=swiss] .program{row-gap:var(--before-rule)}
+ [data-view=swiss] .credits h3:first-child{padding-top:30px}
+ [data-view=swiss] .credits a:has(+ h3){padding-bottom:var(--before-rule)}
+ [data-view=swiss] .credits h3:not(:first-child){margin-top:0;padding-top:61px}
+}
+@media(max-width:440px){
+ .job{grid-template-columns:1fr 16px;grid-template-areas:"org icon" "role icon" "date icon"}
+ .jobDate{margin-top:6px}
+}
+@media(forced-colors:active){.job svg{color:ButtonText}}
