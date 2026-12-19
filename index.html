@@ -10,30 +10,36 @@
       }
 
       gtag("js", new Date());
+      // Read short-link attribution before Tag Manager's first page view.
       (() => {
-        const landingUrl = new URL(window.location.href);
-        const params = landingUrl.searchParams;
-        if (
-          params.get("utm_source") !== "felixzhan.com" ||
-          params.get("utm_medium") !== "referral" ||
-          params.get("utm_campaign") !== "domain_forward"
-        ) {
-          return;
+        const url = new URL(location.href);
+        // Discard stale self-attribution on bookmarked forwarding URLs.
+        if (url.searchParams.get("utm_source") === location.hostname &&
+            url.searchParams.get("utm_medium") === "referral") {
+          for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+            url.searchParams.delete(key);
+          }
+          history.replaceState(history.state, "", url);
         }
-
-        const taggedLocation = landingUrl.href;
-        gtag("set", "page_location", taggedLocation);
-
-        // A cosmetic URL edit should not trigger a history-based GA4 page view.
-        const replaceAddress = history.replaceState.bind(history);
-        gtag("get", "G-YXRV11LYVQ", "client_id", (clientId) => {
-          if (!clientId || window.location.href !== taggedLocation) return;
-
-          params.delete("utm_source");
-          params.delete("utm_medium");
-          params.delete("utm_campaign");
-          replaceAddress(history.state, "", landingUrl.href);
-        });
+        const campaigns = new Map([
+          ["in", ["linkedin", "social", "profile"]],
+          ["ig", ["instagram", "social", "bio"]],
+          ["cv", ["cv", "document", "resume"]]
+        ]);
+        const campaign = campaigns.get(url.searchParams.get("via"));
+        if (!campaign) return;
+        url.searchParams.delete("via");
+        const clean = url.href;
+        const replace = history.replaceState.bind(history);
+        url.searchParams.set("utm_source", campaign[0]);
+        url.searchParams.set("utm_medium", campaign[1]);
+        url.searchParams.set("utm_campaign", campaign[2]);
+        replace(history.state, "", url);
+        const tidy = () => {
+          if (location.href === url.href) replace(history.state, "", clean);
+        };
+        gtag("get", "G-YXRV11LYVQ", "client_id", tidy);
+        setTimeout(tidy, 4000);
       })();
     </script>
     <script
