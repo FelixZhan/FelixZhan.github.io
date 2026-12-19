@@ -198,7 +198,6 @@ details[data-sliding]>ul{overflow:hidden;overflow:clip}
 .credits a:after{color:var(--accent);font-size:16px;margin-left:12px}
 
 [data-view=swiss] .intro{padding-block:6vw;border-bottom:1px solid var(--line)}
-[data-view=swiss] .portrait img{filter:grayscale(1)}
 [data-view=swiss]{--bg:#f8f8f5;--ink:#131313;--panel:#eaeae6;--muted:#40403e;--accent:var(--forest);--sans:"helvetica-neue-lt-pro",Arial,Helvetica,sans-serif;--display:var(--sans)}
 [data-view=swiss] .portrait{border-radius:0}
 [data-view=swiss] h1,[data-view=swiss] h2,[data-view=swiss] h3{font-style:normal;font-weight:700}
@@ -463,7 +462,7 @@ body[data-view=swiss] .intro{
 }
 .entering .cue-figure{z-index:2;opacity:0;transform-origin:center;will-change:transform}
 /* At the top the header is already over plain paper. Avoid sampling the
-   animated backdrop and prepare the grayscale photo before it fades in. */
+   animated backdrop and prepare the portrait before it fades in. */
 .entering header::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 .entering .portrait{will-change:opacity}
 .entering .portrait img{will-change:transform}
