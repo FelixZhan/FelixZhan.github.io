@@ -66,7 +66,9 @@ document.addEventListener('click',flashPress,true)
 document.addEventListener('auxclick',flashPress,true)
 
 let markedSection
+let gliding=false
 function mark(){
+ if(gliding)return
  const id=current()
  if(id===markedSection)return
  markedSection=id
@@ -183,7 +185,7 @@ try{
 }catch{}
 const sheet=$('#sheet')
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
-// Use the same eased motion on both routes, with more time for the longer trip.
+// Header jumps use a shorter version of the landing-page easing.
 function glideToSection(event){
  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
  if(reduceMotion.matches)return
@@ -193,34 +195,49 @@ function glideToSection(event){
  event.preventDefault()
  const start=scrollY
  const margin=parseFloat(getComputedStyle(section).scrollMarginTop)||0
- const distance=section.getBoundingClientRect().top-margin
- const duration=Math.min(1050,560+Math.sqrt(Math.abs(distance))*7)
- const began=performance.now()
+ const target=start+section.getBoundingClientRect().top-margin
+ const distance=Math.max(0,Math.min(target,document.documentElement.scrollHeight-innerHeight))-start
+ const headerLink=event.currentTarget.closest('header')
+ const duration=headerLink
+  ? Math.min(980,550+Math.sqrt(Math.abs(distance))*6.2)
+  : Math.min(1050,560+Math.sqrt(Math.abs(distance))*7)
+ let began
  if(location.hash!==hash)history.pushState(null,'',hash)
+ if(Math.abs(distance)<1){go(section.id);return}
  const trip=new AbortController()
+ gliding=true
+ document.body.classList.add('gliding')
+ function finish(){
+  trip.abort()
+  gliding=false
+  document.body.classList.remove('gliding')
+ }
  let frame
  function cancel(){
   cancelAnimationFrame(frame)
-  trip.abort()
+  finish()
+  mark()
  }
- for(const type of ['wheel','touchstart','pointerdown','keydown','popstate']){
+ for(const type of ['wheel','touchstart','pointerdown','keydown','popstate','resize','pagehide']){
   window.addEventListener(type,cancel,{passive:true,signal:trip.signal})
  }
  function step(now){
-  const t=Math.max(0,(now-began)/duration)
+  began ??= now
+  const t=(now-began)/duration
   if(t>=1||reduceMotion.matches){
-   trip.abort()
+   finish()
    go(section.id)
    return
   }
-  // Quintic smoothstep starts and stops with zero speed and acceleration.
-  const eased=t*t*t*(10+t*(6*t-15))
+  // Peak just before halfway so the destination has more time to settle.
+  const u=headerLink ? t+.18*t*(1-t)+.32*t*t*(1-t)*(1-t) : t
+  const eased=u*u*u*(10+u*(6*u-15))
   window.scrollTo({top:start+distance*eased,behavior:'instant'})
   frame=requestAnimationFrame(step)
  }
  frame=requestAnimationFrame(step)
 }
-$$('.profiles a[href="#contact"],.research-cue').forEach(link=>link.addEventListener('click',glideToSection))
+$$('header .logo, #sections a[href^="#"], .profiles a[href="#contact"],.research-cue').forEach(link=>link.addEventListener('click',glideToSection))
 // Let native details handle keyboard activation and the final open state.
 // Measure the visible height first so a second click can reverse mid-slide.
 const slides=new WeakMap()
