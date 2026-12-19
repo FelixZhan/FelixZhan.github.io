@@ -170,7 +170,7 @@
     const dropAt=620, footDown=dropAt+400, waveAt=footDown-85
     const waveEnd=waveAt+500, reveal=waveEnd+100
     const travel=680, arrival=reveal+travel
-    const arrowAt=arrival+500, arrowFade=300, end=arrowAt+arrowFade
+    const arrowAt=arrival+300, arrowFade=300, end=arrowAt+arrowFade
 
     function wave(t){
       const phase=3*Math.PI*t
