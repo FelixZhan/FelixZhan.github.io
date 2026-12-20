@@ -4,48 +4,92 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
 
-      gtag("js", new Date());
-      // Read short-link attribution before Tag Manager's first page view.
-      (() => {
-        const url = new URL(location.href);
-        // Discard stale self-attribution on bookmarked forwarding URLs.
-        if (url.searchParams.get("utm_source") === location.hostname &&
-            url.searchParams.get("utm_medium") === "referral") {
-          for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
-            url.searchParams.delete(key);
-          }
-          history.replaceState(history.state, "", url);
-        }
-        const campaigns = new Map([
-          ["in", ["linkedin", "social", "profile"]],
-          ["ig", ["instagram", "social", "bio"]],
-          ["cv", ["cv", "document", "resume"]]
-        ]);
-        const campaign = campaigns.get(url.searchParams.get("via"));
-        if (!campaign) return;
-        url.searchParams.delete("via");
-        const clean = url.href;
-        const replace = history.replaceState.bind(history);
-        url.searchParams.set("utm_source", campaign[0]);
-        url.searchParams.set("utm_medium", campaign[1]);
-        url.searchParams.set("utm_campaign", campaign[2]);
-        replace(history.state, "", url);
-        const tidy = () => {
-          if (location.href === url.href) replace(history.state, "", clean);
-        };
-        gtag("get", "G-YXRV11LYVQ", "client_id", tidy);
-        setTimeout(tidy, 4000);
-      })();
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+(() => {
+  const id = "G-YXRV11LYVQ";
+  const adsOff = {ad_storage:"denied", ad_user_data:"denied", ad_personalization:"denied"};
+  gtag("consent", "default", {...adsOff, analytics_storage:"denied"});
+  const url = new URL(location.href);
+  const campaigns = new Map([
+    ["in", ["linkedin","social","profile"]],
+    ["ig", ["instagram","social","bio"]],
+    ["cv", ["cv","document","resume"]]
+  ]);
+  const campaign = campaigns.get(url.searchParams.get("via"));
+  if (url.searchParams.get("utm_source") === location.hostname &&
+      url.searchParams.get("utm_medium") === "referral") {
+    for (const key of ["utm_source","utm_medium","utm_campaign"]) url.searchParams.delete(key);
+  }
+  if (campaign) {
+    url.searchParams.delete("via");
+    url.searchParams.set("utm_source",campaign[0]);
+    url.searchParams.set("utm_medium",campaign[1]);
+    url.searchParams.set("utm_campaign",campaign[2]);
+  }
+  // Record the original campaign URL explicitly, independently of URL cleanup.
+  const landing = url.href;
+  const clean = new URL(landing);
+  if (campaign) for (const key of ["utm_source","utm_medium","utm_campaign"]) clean.searchParams.delete(key);
+  if (clean.href !== location.href) history.replaceState(history.state,"",clean);
+  const referrer = document.referrer;
+  const sameSite = referrer && new URL(referrer).hostname.replace(/^www\\./,"") === location.hostname.replace(/^www\\./,"");
+  const config = {page_location:landing, page_referrer:sameSite ? "" : referrer,
+      allow_google_signals:false, allow_ad_personalization_signals:false};
+  if (campaign) {
+    config.campaign_source = campaign[0];
+    config.campaign_medium = campaign[1];
+    config.campaign_name = campaign[2];
+  }
+  let started = false;
+  const preferenceKey = "fz-analytics-consent-v1";
+  function getChoice(){try{return localStorage.getItem(preferenceKey)}catch{return null}}
+  function saveChoice(choice){try{localStorage.setItem(preferenceKey,choice)}catch{}}
+  function start(){
+    if (started) return;
+    started = true;
+    gtag("js", new Date());
+    gtag("config", id, config);
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.append(script);
+  }
+  function consent(choice) {
+    const granted = choice === "granted";
+    window["ga-disable-"+id] = !granted;
+    gtag("consent","update",{...adsOff,analytics_storage:granted?"granted":"denied"});
+    if (granted) start();
+  }
+  const choice = getChoice();
+  if (choice === "granted" || choice === "denied") consent(choice);
+  document.addEventListener("DOMContentLoaded", () => {
+    const panel = document.getElementById("analytics-consent");
+    const control = document.getElementById("analytics-settings");
+    if (!choice) panel.hidden = false;
+    control.addEventListener("click", () => {panel.hidden = !panel.hidden; if (!panel.hidden) panel.querySelector("button").focus();});
+    for (const button of panel.querySelectorAll("[data-analytics-choice]")) {
+      button.addEventListener("click", () => {
+        const value = button.dataset.analyticsChoice;
+        saveChoice(value);
+        consent(value);
+        panel.hidden = true;
+        if (panel.contains(document.activeElement)) control.focus({preventScroll:true});
+      });
+    }
+  });
+})();
     </script>
-    <script
-      async
-      src="https://www.googletagmanager.com/gtm.js?id=GTM-KP6M3548"
-    ></script>
+    <style>
+      #analytics-consent[hidden]{display:none}
+      #analytics-consent{position:fixed;z-index:110;bottom:16px;left:16px;max-width:min(350px,calc(100vw - 32px));background:#fafaf7;border:1px solid #345a42;color:#183a29;padding:16px;font:inherit;line-height:1.4;box-sizing:border-box}
+      #analytics-consent p{margin:0 0 12px;font-size:14px}
+      #analytics-consent .analytics-options{display:flex;gap:8px;flex-wrap:wrap}
+      #analytics-consent button{font:inherit;font-size:14px;padding:8px 12px;color:#183a29;background:transparent;border:1px solid currentColor;cursor:pointer}
+      #analytics-consent button:hover{background:#e5eee3}
+      #analytics-settings{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;border:0;background:none;padding:0}
+    </style>
     <title>Felix Zhan | PhD Student at MIT CSAIL</title>
     <meta
       name="description"
@@ -359,7 +403,7 @@
 </span>
 </div>
 </div>
-<p style="position: relative; z-index: 2; margin: 0; padding: 0 40px 18px; text-align: center; font-size: 14px; color: #4d6a57">Design influences: <a href="https://barbianaliu.com/">Barbiana Liu</a> and <a href="https://florentbiffi.com/">Florent Biffi</a>.</p>
+<p style="position: relative; z-index: 2; margin: 0; padding: 0 40px 18px; text-align: center; font-size: 14px; color: #4d6a57">Design influences: <a href="https://barbianaliu.com/">Barbiana Liu</a> and <a href="https://florentbiffi.com/">Florent Biffi</a>. · <button type="button" id="analytics-settings">Analytics preferences</button></p>
 <footer style="position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 40px; min-height: 52px; border-top: 1px solid rgba(30, 90, 58, 0.35); font-size: 15px; color: #1e5a3a">
 <span>Contact</span>
 <span style="font-size: 17px; font-weight: 500; letter-spacing: -0.025em; text-transform: uppercase">Felix Zhan</span>
@@ -374,4 +418,9 @@
 <dialog id="sheet" aria-labelledby="sheetTitle">
 <div class="sheetHead"><div class="sheetHeading"><h2 id="sheetTitle"><span id="sheetName"></span><span id="sheetIssuer"></span></h2><span id="sheetDate"></span></div><button type="button" class="dismiss" aria-label="Close dialog" autofocus><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
 <div id="sheetBody"></div>
-</dialog></body></html>
+</dialog>
+<aside id="analytics-consent" hidden role="region" aria-label="Analytics preferences">
+<p>May I use Google Analytics to understand how visitors find this website? No advertising tracking.</p>
+<div class="analytics-options"><button type="button" data-analytics-choice="granted">Allow analytics</button><button type="button" data-analytics-choice="denied">No thanks</button></div>
+</aside>
+</body></html>
