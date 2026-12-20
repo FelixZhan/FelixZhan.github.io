@@ -4,48 +4,60 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
 
-      gtag("js", new Date());
-      // Read short-link attribution before Tag Manager's first page view.
-      (() => {
-        const url = new URL(location.href);
-        // Discard stale self-attribution on bookmarked forwarding URLs.
-        if (url.searchParams.get("utm_source") === location.hostname &&
-            url.searchParams.get("utm_medium") === "referral") {
-          for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
-            url.searchParams.delete(key);
-          }
-          history.replaceState(history.state, "", url);
-        }
-        const campaigns = new Map([
-          ["in", ["linkedin", "social", "profile"]],
-          ["ig", ["instagram", "social", "bio"]],
-          ["cv", ["cv", "document", "resume"]]
-        ]);
-        const campaign = campaigns.get(url.searchParams.get("via"));
-        if (!campaign) return;
-        url.searchParams.delete("via");
-        const clean = url.href;
-        const replace = history.replaceState.bind(history);
-        url.searchParams.set("utm_source", campaign[0]);
-        url.searchParams.set("utm_medium", campaign[1]);
-        url.searchParams.set("utm_campaign", campaign[2]);
-        replace(history.state, "", url);
-        const tidy = () => {
-          if (location.href === url.href) replace(history.state, "", clean);
-        };
-        gtag("get", "G-YXRV11LYVQ", "client_id", tidy);
-        setTimeout(tidy, 4000);
-      })();
+(() => {
+  const url = new URL(location.href);
+  const campaigns = new Map([
+    ["in", ["linkedin", "social", "profile"]],
+    ["ig", ["instagram", "social", "bio"]],
+    ["cv", ["cv", "document", "resume"]]
+  ]);
+  const campaign = campaigns.get(url.searchParams.get("via"));
+  const landing = new URL(url.pathname, url.origin);
+  // Only send known campaign labels, never arbitrary query strings or hashes.
+  if (campaign) {
+    landing.searchParams.set("utm_source", campaign[0]);
+    landing.searchParams.set("utm_medium", campaign[1]);
+    landing.searchParams.set("utm_campaign", campaign[2]);
+    url.searchParams.delete("via");
+    for (const key of ["utm_source", "utm_medium", "utm_campaign"]) url.searchParams.delete(key);
+  } else if (url.searchParams.get("utm_source") === location.hostname &&
+             url.searchParams.get("utm_medium") === "referral") {
+    for (const key of ["utm_source", "utm_medium", "utm_campaign"]) url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
+  const referrer = (() => {
+    try {
+      const ref = new URL(document.referrer);
+      if (!["http:", "https:"].includes(ref.protocol) ||
+          ref.hostname.replace(/^www\./, "") === location.hostname.replace(/^www\./, "")) return "";
+      return ref.origin;
+    } catch { return ""; }
+  })();
+  const preferNoTracking = () => navigator.globalPrivacyControl === true ||
+    navigator.doNotTrack === "1" || window.doNotTrack === "1";
+  window.fzAnalyticsFilter = (_type, payload) => {
+    if (preferNoTracking()) return false;
+    // The pageview carries our known campaign; click events use the clean path.
+    return {...payload, url: landing.pathname + landing.search, referrer};
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    if (preferNoTracking() || !window.umami) return;
+    window.umami.track();
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (link && new URL(link.href).pathname.endsWith("/Felix_Zhan_CV.pdf")) {
+        window.umami.track("cv_click");
+      }
+    });
+  }, {once: true});
+})();
     </script>
-    <script
-      async
-      src="https://www.googletagmanager.com/gtm.js?id=GTM-KP6M3548"
-    ></script>
+    <script defer src="https://cloud.umami.is/script.js"
+      data-website-id="c9a50d2b-ae2b-4c74-b0f2-bf89c2c5a5c9"
+      data-domains="felixzhan.com,www.felixzhan.com"
+      data-auto-track="false" data-do-not-track="true"
+      data-before-send="fzAnalyticsFilter"></script>
     <title>Felix Zhan | PhD Student at MIT CSAIL</title>
     <meta
       name="description"
@@ -359,7 +371,7 @@
 </span>
 </div>
 </div>
-<p style="position: relative; z-index: 2; margin: 0; padding: 0 40px 18px; text-align: center; font-size: 14px; color: #4d6a57">Design influences: <a href="https://barbianaliu.com/">Barbiana Liu</a> and <a href="https://florentbiffi.com/">Florent Biffi</a>.</p>
+<p style="position: relative; z-index: 2; margin: 0; padding: 0 40px 18px; text-align: center; font-size: 14px; color: #4d6a57">Design influences: <a href="https://barbianaliu.com/">Barbiana Liu</a> and <a href="https://florentbiffi.com/">Florent Biffi</a>. <span style="white-space:normal">· Traffic measured with cookieless <a href="https://docs.umami.is/docs/faq">Umami analytics</a>.</span></p>
 <footer style="position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 40px; min-height: 52px; border-top: 1px solid rgba(30, 90, 58, 0.35); font-size: 15px; color: #1e5a3a">
 <span>Contact</span>
 <span style="font-size: 17px; font-weight: 500; letter-spacing: -0.025em; text-transform: uppercase">Felix Zhan</span>
