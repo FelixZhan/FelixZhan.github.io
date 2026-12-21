@@ -3,18 +3,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const root = document.documentElement
   const sessionKey='felix.swiss.intro'
-  const navigation=performance.getEntriesByType('navigation')[0]?.type
-  let seen=false
-  try{seen=sessionStorage.getItem(sessionKey)==='seen'}
-  catch{seen=navigation==='reload'}
-  let entryTimeout
-  // Set before the first paint. Deep links and history navigation go straight through.
-  if(!seen && !reduced.matches && (!location.hash || location.hash==='#about')
-      && navigation!=='back_forward'){
-    root.classList.add('entering')
-    // Never cover the page indefinitely if other resources stall.
-    entryTimeout=setTimeout(()=>root.classList.remove('entering'),2500)
-  }
+  let entryTimeout=window.fzIntroTimeout
   document.addEventListener('DOMContentLoaded',setup,{once:true})
   function setup(){
     introduce()

@@ -29,7 +29,7 @@
   // half. The numbers are kept modest so it stays busy, not messy.
   const contact = document.getElementById("contact");
   const canvas = contact.querySelector(".mail-fx");
-  const ctx = canvas.getContext("2d");
+  let ctx;
   const notes = [];
   const STEP = 18; // px of cursor travel per envelope
   const LIFE = 1.5; // seconds
@@ -43,8 +43,14 @@
     canvas.width = Math.round(contact.clientWidth * dpr);
     canvas.height = Math.round(contact.clientHeight * dpr);
   };
-  size();
-  window.addEventListener("resize", size);
+  const prepare = () => {
+    if (ctx) return true;
+    ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    size();
+    window.addEventListener("resize", size);
+    return true;
+  };
   const envelope = (n) => {
     const w = 40 * n.s;
     const h = 27 * n.s;
@@ -101,6 +107,7 @@
   };
   // (vx, vy): the cursor's speed, px/s
   const spawn = (x, y, vx, vy) => {
+    if (!prepare()) return;
     if (notes.length >= MAX) notes.shift();
     notes.push({
       x: x + (Math.random() - 0.5) * 6,
