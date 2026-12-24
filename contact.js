@@ -77,11 +77,20 @@
     }
     ctx.restore();
   };
+  // Only invalidate the area occupied by the previous frame. The largest
+  // rotated envelope fits inside a 32px radius, including antialiasing.
+  let leftEdge = 0, topEdge = 0, rightEdge = 0, bottomEdge = 0;
   const tick = (now) => {
     const dt = Math.min(0.05, Math.max(0, (now - then) / 1000));
     then = now;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (rightEdge > leftEdge) {
+      ctx.clearRect(leftEdge, topEdge, rightEdge - leftEdge, bottomEdge - topEdge);
+    }
+    const width = canvas.width / dpr, height = canvas.height / dpr;
+    leftEdge = width;
+    topEdge = height;
+    rightEdge = bottomEdge = 0;
     const drag = Math.exp(-dt / 0.7); // the air slows its sideways travel
     for (let i = 0; i < notes.length; i++) {
       const n = notes[i];
@@ -101,6 +110,11 @@
       n.a = p < 0.34 ? 1 : (1 - (p - 0.34) / 0.66) ** 1.5;
       // small at first, about two and a half times that by the end
       n.s = n.s0 * (0.42 + 0.63 * (1 - (1 - p) ** 2));
+      if (n.x < -32 || n.x > width + 32 || n.y < -32 || n.y > height + 32) continue;
+      leftEdge = Math.min(leftEdge, Math.floor(n.x) - 32);
+      topEdge = Math.min(topEdge, Math.floor(n.y) - 32);
+      rightEdge = Math.max(rightEdge, Math.ceil(n.x) + 32);
+      bottomEdge = Math.max(bottomEdge, Math.ceil(n.y) + 32);
       envelope(n);
     }
     while (notes.length && notes[0].t >= LIFE) notes.shift();
