@@ -21,13 +21,13 @@ Do the same risk factors predict who develops atypical anorexia and whose sympto
 
 ### Short
 
-How does AI advice shape our judgment?
+When does AI improve our judgment?
 
 ### Learn more
 
-When do people take advice from AI, and when do they trust their own judgment?
+If I spend a year asking AI for a second opinion, what happens to my first one? Am I any better at making decisions on my own?
 
-In financial forecasting, I study how people revise their predictions after hearing from an AI system, a human expert or a novice.
+For example, I'm looking at how much people revise a financial forecast depending on whether the advice comes from AI, a human expert or a novice.
 
 ### Work
 
@@ -39,13 +39,13 @@ In financial forecasting, I study how people revise their predictions after hear
 
 ### Short
 
-How should AI respond when the stakes change?
+How do we keep AI aligned?
 
 ### Learn more
 
-I'm interested in how we can tell when an AI system needs to change course.
+What I ask AI to do in the moment isn't always in my best interest. I'd like to know when it should push back and how much say I should have in that.
 
-For example, I test whether health chatbots adjust their advice as a person shares new symptoms over several messages.
+For example, say I ask a health chatbot to reassure me that I'm fine. As I tell it more about my symptoms, at what point should it suggest I see a doctor instead?
 
 ### Work
 
@@ -59,13 +59,13 @@ For example, I test whether health chatbots adjust their advice as a person shar
 
 ### Short
 
-What can behavior and physiology tell us about health?
+How early can we tell who needs help?
 
 ### Learn more
 
-I've worked with data ranging from how people make decisions to how the heart beats. I'm interested in what these signals can tell us about conditions such as depression, anxiety and arrhythmias.
+Two people can have the same symptoms today. Six months later, one’s doing fine and the other’s gotten worse. Could we have seen that coming, and would we have done anything differently?
 
-One question I keep coming back to is whether the same clues can tell us who will develop symptoms and whose symptoms will persist.
+For example, in our work on atypical anorexia, we asked whether the same factors predict who develops symptoms and whose symptoms persist.
 
 ### Work
 

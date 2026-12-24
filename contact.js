@@ -16,6 +16,7 @@
       done.classList.add("is-copied");
       clearTimeout(timer);
       timer = setTimeout(() => done.classList.remove("is-copied"), 1100);
+      window.fzTrack?.("email_copy");
     });
   }
 

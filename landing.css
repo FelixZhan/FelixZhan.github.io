@@ -38,19 +38,40 @@ h1, h2, h3, p, ul { margin: 0; }
   text-transform:uppercase;
   max-width:none;
 }
-[data-view=swiss] #contact-title{font-size:min(11vw,166px,22svh)}
+[data-view=swiss] #contact-title{font-size:var(--contact-size)}
 [data-view=swiss] :is(#contact-title .call,.og-contact-title u){
   display:block;
   width:max-content;
   margin-inline:auto;
+}
+/* Keep the pale text on forest green, even when the credits wrap. */
+#contact{
+  --contact-size:min(11vw,166px,22svh);
+  background:linear-gradient(#dcebd3,#f1f5ee);
+}
+#contact::before{
+  content:"";
+  position:absolute;
+  grid-area:1/1/2/2;
+  inset:0;
+  z-index:-1;
+  --fade:calc(50% + var(--contact-size) + 60px);
+  background:linear-gradient(#0f2a1d,#1e5a3a 45%,#286346 var(--fade),#78a76b calc(50% + var(--fade)/2),#eef5e9);
+}
+.contact-note{
+  margin:clamp(24px,4vh,44px) auto 0;
+  font-size:clamp(1rem,1.5vw,1.25rem);
+  line-height:1.35;
+  letter-spacing:-.015em;
+  text-wrap:balance;
 }
 .contact-address{
   display:flex;
   align-items:center;
   justify-content:center;
   gap:.7em;
-  margin-top:clamp(12px,2vh,24px);
-  font-size:18px;
+  margin-top:10px;
+  font-size:16px;
 }
 .call{position:relative;display:inline-block;text-decoration:none}
 .call::after{content:"";position:absolute;left:0;right:0;bottom:-0.02em;height:max(2px,0.03em);background:currentColor;transform-origin:right}
@@ -71,7 +92,7 @@ h1, h2, h3, p, ul { margin: 0; }
 @media(max-width:760px){
 #contact footer{margin:0 16px!important;gap:9px;grid-template-columns:1fr!important;justify-items:center;padding:12px 0 18px}
 #contact footer>span:first-child{display:none}#contact>div:not(.grain){padding-inline:14px!important}#contact-title{font-size:clamp(2.8rem,13.2vw,5rem)}
-[data-view=swiss] #contact-title{font-size:min(14.5vw,6.5rem,20svh)}
+#contact{--contact-size:min(14.5vw,6.5rem,20svh)}
 #contact>p{padding:0 16px 14px!important}#contact .foot-links{font-size:14px}
 }
 

@@ -65,6 +65,26 @@ function flashPress(event){
 document.addEventListener('click',flashPress,true)
 document.addEventListener('auxclick',flashPress,true)
 
+// Listen once for links in both the static page and dynamically rendered dialogs.
+// Event data uses site labels, never destination URLs or the email address.
+function trackLink(event){
+ if(event.button!==(event.type==='auxclick'?1:0))return
+ const link=event.target.closest?.('a[href]')
+ if(!link)return
+ const source=link.closest('footer')?'footer':link.closest('nav')?'nav':
+  link.closest('.profiles')?'intro':link.closest('#sheet')?.dataset.kind||'papers'
+ if(link.hostname==='doi.org'){
+  const work=works.find(item=>item[3]===link.pathname.slice(1))
+  if(work)window.fzTrack('publication_click',{paper:work[5],source})
+ }else if(link.protocol==='mailto:')window.fzTrack('email_click')
+ else if(link.getAttribute('href')==='#contact')window.fzTrack('contact_click',{source})
+ else if(link.origin===location.origin && link.pathname.endsWith('/Felix_Zhan_CV.pdf'))window.fzTrack('cv_click',{source})
+ else if(link.hostname==='scholar.google.com')window.fzTrack('scholar_click',{source})
+ else if(link.hostname==='www.linkedin.com')window.fzTrack('linkedin_click',{source})
+}
+document.addEventListener('click',trackLink,true)
+document.addEventListener('auxclick',trackLink,true)
+
 let markedSection
 let gliding=false
 function mark(){
@@ -373,6 +393,7 @@ window.addEventListener('resize',()=>activePicker?.place())
 sheet.addEventListener('close',()=>activePicker?.close())
 const areaPicker=makePicker($('#papers .topicPicker'),'areas','Filter projects and publications by research area',true,value=>{
  topic=value;update();filter()
+ window.fzTrack('research_filter',{topic:topics[value]?.id||'all'})
  if(!reduceMotion.matches)$('#list').animate([{opacity:.25,transform:'translateY(-4px)'},{opacity:1,transform:'translateY(0)'}],{duration:250,easing:'cubic-bezier(.22,1,.36,1)'})
 })
 const paperImages={
@@ -423,17 +444,21 @@ function display(title,html,kind='research',date='',issuer=''){
 function showTopic(i){
  const panel=panels[i]
  const publications=overrides[i]?choices[i]:originalPapers[i]
- const projects=panel.projects.map(([name,info,title,description])=>
-  `<li><div class="projectName">${name}</div>${description?`<p>${description}</p>`:''}<small>${info}</small></li>`)
+ const projects=panel.projects.map(([name,info])=>
+  `<li><div class="projectName">${name}</div><small>${info}</small></li>`)
  const links=publications.map(j=>`<li>${paper(j,true)}</li>`)
  display(panel.title,panel.paragraphs.map(p=>`<p>${p}</p>`).join('')+
   `<h3>Selected work</h3><ul class="workList">${projects.join('')}${links.join('')}</ul>`)
+ window.fzTrack('research_expand',{topic:topics[i].id})
 }
 $$('.job').forEach(button=>button.onclick=()=>{
  const title=button.dataset.dialogTitle || button.querySelector('.jobOrg').textContent
  const date=button.querySelector('.jobDate').textContent
  const copy=button.nextElementSibling.innerHTML
- display(title,copy,button.closest('.awards')?'honor':'experience',date,button.dataset.issuer)
+ const honor=button.closest('.awards')
+ display(title,copy,honor?'honor':'experience',date,button.dataset.issuer)
+ if(honor)window.fzTrack('honor_expand',{award:button.dataset.issuer||title})
+ else window.fzTrack('experience_expand',{organization:title})
 })
 
 // Keep the modal in the top layer until its backdrop and content finish fading.

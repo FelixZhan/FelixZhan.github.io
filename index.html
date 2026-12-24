@@ -39,17 +39,22 @@
   window.fzAnalyticsFilter = (_type, payload) => {
     if (preferNoTracking()) return false;
     // The pageview carries our known campaign; click events use the clean path.
-    return {...payload, url: landing.pathname + landing.search, referrer};
+    return {...payload, url: payload.name ? landing.pathname : landing.pathname + landing.search, referrer};
+  };
+  // Keep early interactions in memory only while the async tracker loads.
+  const pending = [];
+  let ready = false;
+  window.fzTrack = (name, data) => {
+    if (preferNoTracking()) return;
+    if (ready) window.umami.track(name, data);
+    else if (pending.length < 10) pending.push([name, data]);
   };
   const startAnalytics = () => {
-    if (preferNoTracking() || !window.umami) return;
+    if (ready || preferNoTracking() || !window.umami?.track) return;
+    ready = true;
     window.umami.track();
-    document.addEventListener("click", (event) => {
-      const link = event.target.closest?.("a[href]");
-      if (link && new URL(link.href).pathname.endsWith("/Felix_Zhan_CV.pdf")) {
-        window.umami.track("cv_click");
-      }
-    });
+    for (const [name, data] of pending) window.fzTrack(name, data);
+    pending.length = 0;
   };
   window.fzStartAnalytics = () => {
     if (document.readyState === "loading") {
@@ -165,8 +170,8 @@
 })()
 </script>
 <script defer src="dancer.js?v=perf1"></script>
-<link rel="stylesheet" href="landing.css?v=profile1">
-<script defer src="research.js?v=profile1"></script><script defer src="app.js?v=profile1"></script><script defer src="contact.js?v=perf1"></script>
+<link rel="stylesheet" href="landing.css?v=profile2">
+<script defer src="research.js?v=profile2"></script><script defer src="app.js?v=profile2"></script><script defer src="contact.js?v=profile2"></script>
 <script defer src="link-previews.js?v=breiter46"></script>
 </head>
 <body id="top" data-view="swiss">
@@ -207,9 +212,9 @@
 <div class="sectionTop"><h2>Research</h2><a class="jump" href="#papers">Selected work <span>↓</span></a></div>
 <div id="compareTools" hidden><span>Compare taglines</span><button id="resetLines">Reset</button><button id="finishLines">Done</button></div>
 <div id="interests">
-<article class="interest"><div class="question"><h3>Human–AI interaction</h3><p class="tagline">How does using AI change our judgment?</p></div></article>
-<article class="interest"><div class="question"><h3>AI safety</h3><p class="tagline">How do we keep AI agents in check?</p></div></article>
-<article class="interest"><div class="question"><h3>ML for health</h3><p class="tagline">What can behavior and physiology tell us about health?</p></div></article>
+<article class="interest"><div class="question"><h3>Human–AI interaction</h3><p class="tagline">When does AI improve our judgment?</p></div></article>
+<article class="interest"><div class="question"><h3>AI safety</h3><p class="tagline">How do we keep AI aligned?</p></div></article>
+<article class="interest"><div class="question"><h3>ML for health</h3><p class="tagline">How early can we tell who needs help?</p></div></article>
 </div>
 <div id="papers" tabindex="-1"><div class="paperTop"><h3>Selected work</h3>
 <div class="topicPicker"></div></div>
@@ -389,11 +394,12 @@
 <a href="https://web.stanford.edu/group/commonorigins/" data-og="https://web.stanford.edu/group/commonorigins/images/cologo2324.png" data-og-fit="contain" data-og-site="web.stanford.edu" data-og-title="Common Origins"><div>Common Origins<small>President and director of Breaking Ground, a showcase with over 300 performers.</small></div><time>2022–24</time></a>
 <a href="https://stanfordaasa.weebly.com/" data-og="https://stanfordaasa.weebly.com/uploads/1/1/0/7/110733737/editor/logo-fat.png?1682661836" data-og-fit="contain" data-og-site="stanfordaasa.weebly.com" data-og-title="Asian American Students&#x27; Association"><div>Asian American Students’ Association<small>President, representing over 20 cultural groups at Stanford.</small></div><time>2022–24</time></a>
 </div></div></div></section>
-<section id="contact" tabindex="-1" style="position: relative; isolation: isolate; overflow: clip; min-height: 760px; display: grid; grid-template-rows: 1fr auto auto; color: #edf3e8; background: linear-gradient(180deg, #0f2a1d 0%, #1e5a3a 34%, #6f9e5c 66%, #cfe1c3 86%, #f1f5ee 100%)">
+<section id="contact" tabindex="-1" style="position: relative; isolation: isolate; overflow: clip; min-height: 760px; display: grid; grid-template-rows: 1fr auto auto; color: #edf3e8">
 <div class="grain" aria-hidden="true"></div>
 <canvas class="mail-fx" aria-hidden="true"></canvas>
 <div style="position: relative; z-index: 2; align-self: center; padding: 52px 40px 0; text-align: center">
 <h2 id="contact-title">Drop me an <a class="call" href="mailto:fzhan@mit.edu">email</a></h2>
+<p class="contact-note">I’d love to hear what you’re working on.</p>
 <div class="contact-address">
 <span class="contact-email">fzhan [at] mit [dot] edu</span>
 <span class="copy-control" style="position: relative; width: 1em; height: 1em">
