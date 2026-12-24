@@ -835,6 +835,9 @@ body[data-view=swiss] *{font-weight:400!important}
  }
 }
 
+.paper .byline{display:block;margin-top:6px;color:var(--muted);font-size:var(--meta-size);line-height:1.45;text-wrap:pretty}
+.byline strong{font-weight:700;white-space:nowrap;color:var(--ink)}
+
 /* The menu and the preview share their glass surface in research-ui.css. */
 .og {
   position: fixed;

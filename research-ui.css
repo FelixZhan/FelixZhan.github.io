@@ -286,3 +286,6 @@
   -webkit-backdrop-filter:none;backdrop-filter:none
  }
 }
+
+.paper .byline{display:block;margin-top:6px;color:var(--muted);font-size:var(--meta-size);line-height:1.45;text-wrap:pretty}
+.byline strong{font-weight:700;white-space:nowrap;color:var(--ink)}

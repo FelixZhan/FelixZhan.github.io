@@ -3,8 +3,8 @@ const panels=[
   {
     "title": "Human-AI interaction",
     "paragraphs": [
-      "I'm interested in how people come to trust AI over weeks and months, and whether that trust is earned. The goal isn't more trust or less, but the right amount, so people end up more capable than before.",
-      "I want to build systems that support a person's overall wellbeing: their body, their mind, their relationships, even their own judgment. The best of these systems, I think, will leave us more capable than they found us."
+      "When do people take advice from AI, and when do they trust their own judgment?",
+      "In financial forecasting, I study how people revise their predictions after hearing from an AI system, a human expert or a novice."
     ],
     "projects": [
       [
@@ -27,8 +27,8 @@ const panels=[
   {
     "title": "AI safety",
     "paragraphs": [
-      "More and more, we rely on AI systems not just to answer us but also to act for us, and <a href=\"https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590\" target=\"_blank\" rel=\"noopener noreferrer\">security incidents are already making the news</a>. But the questions go beyond security. What will an agent do when no one is watching? When it acts, can we understand why? And will it still behave once the situation changes around it?",
-      "As AI moves into our inboxes, our search engines and even our clinics, I want its actions to stay within limits we can check, and its reasoning clear enough that a person can question it before it matters."
+      "I'm interested in how we can tell when an AI system needs to change course.",
+      "For example, I test whether health chatbots adjust their advice as a person shares new symptoms over several messages."
     ],
     "projects": [
       [
@@ -53,16 +53,10 @@ const panels=[
   {
     "title": "ML for health",
     "paragraphs": [
-      "I'm interested in the step after prediction. A model can tell us someone is at risk; it rarely tells us why, or what would help. For example, a model with 90% precision might flag a 15-year-old as high-risk for anorexia, and still leave their clinician with nothing to act on. And the reasons for that risk change as they grow: something that matters at 13 may no longer matter at 17.",
-      "I want to build tools that learn when risk appears and why, with the limited data real clinics have, not the large datasets models usually need. In medicine, a decision should be defensible, not just accurate."
+      "I've worked with data ranging from how people make decisions to how the heart beats. I'm interested in what these signals can tell us about conditions such as depression, anxiety and arrhythmias.",
+      "One question I keep coming back to is whether the same clues can tell us who will develop symptoms and whose symptoms will persist."
     ],
     "projects": [
-      [
-        "Missingness-aware cross-cancer prognostic modeling in clinical trials",
-        "MIT CSAIL, with Andrew Lo · ongoing",
-        "Predicting survival across cancers",
-        "Can a survival model transfer across cancers when trials collect different data?"
-      ],
       [
         "Risk Factors and Prodromal Symptoms that Predict Onset and Persistence of Atypical Anorexia Nervosa",
         "Stanford, with Eric Stice · Submitted to <cite>Psychological Medicine</cite>",
@@ -77,4 +71,4 @@ const panels=[
     ]
   }
 ]
-const works=[["Social media use and depression across 11 years of U.S. adult data", "npj Mental Health Research", 2026, "10.1038/s44184-026-00237-y", [0, 2], "Digital behavior"], ["Judgment behaviors differentiate depression from anxiety", "Scientific Reports", 2026, "10.1038/s41598-026-48501-7", [0, 2], "Human judgment"], ["Focal postnatal deletion of Tsc2 causes epilepsy", "Frontiers in Molecular Neuroscience", 2025, "10.3389/fnmol.2025.1686023", [2], "Epilepsy"], ["Using adaptive learning and momentum to improve generalization", "Neural Computing and Applications", 2025, "10.1007/s00521-025-11220-7", [1], "Generalization"], ["Robust multimodal heartbeat detection using hybrid neural networks", "IEEE Access", 2020, "10.1109/ACCESS.2020.2990607", [2], "Cardiac signals"], ["Beyond cumulative sum charting in non-stationarity detection and estimation", "IEEE Access", 2019, "10.1109/ACCESS.2019.2943446", [1], "Detecting change"], ["A novel online and non-parametric approach for drift detection in big data", "IEEE Access", 2017, "10.1109/ACCESS.2017.2735378", [1], "Drift detection"]]
+const works=[["Social media use and depression across 11 years of U.S. adult data", "npj Mental Health Research", 2026, "10.1038/s44184-026-00237-y", [0, 2], "Digital behavior", "M. L. Block, V. Suresh, J. Avant, S. Bari, N. L. Vike, <strong>Felix Zhan</strong>, H. C. Breiter"], ["Judgment behaviors differentiate depression from anxiety", "Scientific Reports", 2026, "10.1038/s41598-026-48501-7", [0, 2], "Human judgment", "N. L. Vike, S. Bari, J. R. Strawn, <strong>Felix Zhan</strong>, B. Kim, H. C. Breiter"], ["Focal postnatal deletion of Tsc2 causes epilepsy", "Frontiers in Molecular Neuroscience", 2025, "10.3389/fnmol.2025.1686023", [2], "Epilepsy", "C. McCoy, M. Dusing, L. G. Jerow, G. C. Winstel, <strong>Felix Zhan</strong>, J. L. Rogers, M. Wesley, J. B. Otten, S. C. Danzer, C. L. LaSarge"], ["Using adaptive learning and momentum to improve generalization", "Neural Computing and Applications", 2025, "10.1007/s00521-025-11220-7", [1], "Generalization", "U. Anjum, C. Stockman, C. Luong, <strong>Felix Zhan</strong>"], ["Robust multimodal heartbeat detection using hybrid neural networks", "IEEE Access", 2020, "10.1109/ACCESS.2020.2990607", [2], "Cardiac signals", "M. R. Schwob, A. Dempsey, <strong>Felix Zhan</strong>, J. Zhan, A. Mehmood"], ["Beyond cumulative sum charting in non-stationarity detection and estimation", "IEEE Access", 2019, "10.1109/ACCESS.2019.2943446", [1], "Detecting change", "<strong>Felix Zhan</strong>, A. Martinez, N. Rai, R. McConnell, M. Swan, M. Bhaduri, J. Zhan, L. Gewali, P. Oh"], ["A novel online and non-parametric approach for drift detection in big data", "IEEE Access", 2017, "10.1109/ACCESS.2017.2735378", [1], "Drift detection", "M. Bhaduri, J. Zhan, C. Chiu, <strong>Felix Zhan</strong>"]]

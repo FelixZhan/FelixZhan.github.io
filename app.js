@@ -24,7 +24,7 @@ const lines=[
   initialQuestions[2],
   "When does risk emerge, and why?",
   "Which early signs should change a patient’s care?",
-  "What can we learn from incomplete clinical data?",
+  "Which signals help us recognize changes in health?",
   "How can we tell when a patient’s risk is changing?"
  ]
 ]
@@ -41,7 +41,7 @@ if(query.has('design')){
  history.replaceState(null,'',url)
 }
 let topic=topics.findIndex(t=>t.id===query.get('topic'))
-const ids=['about','research','papers','honors','outside','contact']
+const ids=['about','research','papers','honors','experience','outside','contact']
 const current=()=>ids.filter(id=>$('#'+id).getBoundingClientRect().top<=window.innerHeight*.3+50).pop()||'about'
 function update(){
  const u=new URL(location.href)
@@ -69,7 +69,10 @@ let markedSection
 let gliding=false
 function mark(){
  if(gliding)return
- const id=current()
+ // Honors and Experience share a row on wide screens.
+ const visible=current()
+ const id=visible==='experience' && matchMedia('(min-width:801px)').matches &&
+  location.hash==='#honors' ? 'honors' : visible
  if(id===markedSection)return
  markedSection=id
  $$('nav a').forEach(a=>a.hash==='#'+(id==='papers'?'research':id)?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
@@ -83,6 +86,10 @@ function go(id){
 $('nav a[href="#honors"]').addEventListener('click',()=>{
  slideSection($('#honors .awards'),true)
 })
+$('nav a[href="#experience"]').addEventListener('click',()=>{
+ slideSection($('#experience'),true)
+})
+window.addEventListener('hashchange',mark)
 const mobileMenu=matchMedia('(max-width:760px)')
 const menuButton=$('.hamb'), sectionNav=$('#sections')
 function setMenu(open){
@@ -161,7 +168,7 @@ function currentProjects(area){
  const projects=new Map()
  for(const panel of area<0?panels:[panels[area]]){
   for(const [name,info,title,description] of panel.projects){
-   if(title&&!projects.has(name))projects.set(name,{title,description,credit:info.replace(/ · ongoing$/,'')})
+   if(title&&!projects.has(name))projects.set(name,{title,description,credit:info.replace(/ · ongoing$/,' · Ongoing')})
   }
  }
  return [...projects.values()]
@@ -390,7 +397,7 @@ document.querySelectorAll('.experience template').forEach(template=>{
 function paper(i,detail=false){
  const [title,venue,year,doi]=works[i]
  const tag=detail?'h4':'h5'
- return `<a class="paper" href="https://doi.org/${doi}" data-og="${paperImages[doi] || 'paper'}" data-og-fit="contain" data-og-title="${title}" data-og-site="${venue}" ${detail?'target="_blank" rel="noopener noreferrer"':''}><div><${tag}>${title}</${tag}><small>${detail?'<em>'+venue+'</em>':venue}, ${year}</small></div><span class="arr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 15 14 4M4 4H14V14"/></svg></span></a>`
+ return `<a class="paper" href="https://doi.org/${doi}" data-og="${paperImages[doi] || 'paper'}" data-og-fit="contain" data-og-title="${title}" data-og-site="${venue}" ${detail?'target="_blank" rel="noopener noreferrer"':''}><div><${tag}>${title}</${tag}><span class="byline">${works[i][6]}</span><small>${detail?'<em>'+venue+'</em>':venue}, ${year}</small></div><span class="arr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 15 14 4M4 4H14V14"/></svg></span></a>`
 }
 function filter(){
  areaPicker.set(topic)
@@ -400,8 +407,8 @@ function filter(){
   `<li><h5>${title}</h5><p>${description}</p><small>${credit}</small></li>`).join('')
  const publications=selected.map(i=>paper(i)).join('')
  $('#list').innerHTML=
-  `<div class="currentWork" style="--rows:${ongoing.length+1}"><h4>Current projects</h4><ul>${projects}</ul></div>`+
-  (publications?`<div class="publishedWork" style="--rows:${selected.length+1}"><h4>Publications</h4>${publications}</div>`:'')
+  `<div class="currentWork" style="--rows:${ongoing.length+1}"><h4>Projects &amp; manuscripts</h4><ul>${projects}</ul></div>`+
+  (publications?`<div class="publishedWork" style="--rows:${selected.length+1}"><h4>Published papers</h4>${publications}</div>`:'')
  mark()
 }
 function display(title,html,kind='research',date='',issuer=''){
