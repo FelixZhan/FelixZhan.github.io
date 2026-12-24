@@ -10,8 +10,8 @@ A drift-aware alignment framework for safer health AI defaults
 
 How should a health chatbot change its advice when it detects a higher risk?
 
-## Risk Factors and Prodromal Symptoms that Predict Onset and Persistence of Atypical Anorexia Nervosa
-Risk Factors and Prodromal Symptoms that Predict Onset and Persistence of Atypical Anorexia Nervosa
+## Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa
+Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa
 
 Do the same risk factors predict who develops atypical anorexia and whose symptoms persist?
 
@@ -25,9 +25,9 @@ When does AI improve our judgment?
 
 ### Learn more
 
-If I spend a year asking AI for a second opinion, what happens to my first one? Am I any better at making decisions on my own?
+I'm interested in how people come to trust AI over weeks and months, and whether that trust is earned. The goal isn't more trust or less, but the right amount, so people end up more capable than before.
 
-For example, I'm looking at how much people revise a financial forecast depending on whether the advice comes from AI, a human expert or a novice.
+I want to build systems that support a person's overall wellbeing: their body, their mind, their relationships, even their own judgment. The best of these systems, I think, will leave us more capable than they found us.
 
 ### Work
 
@@ -43,9 +43,9 @@ How do we keep AI aligned?
 
 ### Learn more
 
-What I ask AI to do in the moment isn't always in my best interest. I'd like to know when it should push back and how much say I should have in that.
+More and more, we rely on AI systems not just to answer us but also to act for us, and [security incidents are already making the news](https://www.nbcnews.com/tech/tech-news/openai-report-says-network-was-hacked-rogue-ai-agents-rcna594590). But the questions go beyond security. What will an agent do when no one is watching? When it acts, can we understand why? And will it still behave once the situation changes around it?
 
-For example, say I ask a health chatbot to reassure me that I'm fine. As I tell it more about my symptoms, at what point should it suggest I see a doctor instead?
+As AI moves into our inboxes, our search engines and even our clinics, I want its actions to stay within limits we can check, and its reasoning clear enough that a person can question it before it matters.
 
 ### Work
 
@@ -63,13 +63,13 @@ How early can we tell who needs help?
 
 ### Learn more
 
-Two people can have the same symptoms today. Six months later, one’s doing fine and the other’s gotten worse. Could we have seen that coming, and would we have done anything differently?
+I'm interested in the step after prediction. A model can tell us someone is at risk; it rarely tells us why, or what would help. For example, a model with 90% precision might flag a 15-year-old as high-risk for anorexia, and still leave their clinician with nothing to act on. And the reasons for that risk change as they grow: something that matters at 13 may no longer matter at 17.
 
-For example, in our work on atypical anorexia, we asked whether the same factors predict who develops symptoms and whose symptoms persist.
+I want to build tools that learn when risk appears and why, with the limited data real clinics have, not the large datasets models usually need. In medicine, a decision should be defensible, not just accurate.
 
 ### Work
 
-- Risk Factors and Prodromal Symptoms that Predict Onset and Persistence of Atypical Anorexia Nervosa (Stanford, with Eric Stice · Submitted to *Psychological Medicine*)
+- Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa (Stanford, with Eric Stice · Submitted to *Psychological Medicine*)
 - [Social media use and depression across 11 years of U.S. adult data](https://doi.org/10.1038/s44184-026-00237-y) (*npj Mental Health Research*, 2026)
 - [Judgment behaviors differentiate depression from anxiety](https://doi.org/10.1038/s41598-026-48501-7) (*Scientific Reports*, 2026)
 - [Robust multimodal heartbeat detection using hybrid neural networks](https://doi.org/10.1109/ACCESS.2020.2990607) (*IEEE Access*, 2020)

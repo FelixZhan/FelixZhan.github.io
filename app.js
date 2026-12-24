@@ -325,6 +325,9 @@ function makePicker(root,id,label,includeAll,onSelect){
   selected=value+offset
   if(text.textContent!==names[selected]){
    text.textContent=names[selected]
+   if(includeAll){
+    text.dataset.short=['All areas','Interaction','Safety','Health'][selected]
+   }
    trigger.setAttribute('aria-label',label+', '+names[selected])
    if(root.isConnected&&!reduceMotion.matches)text.animate([{opacity:.3},{opacity:1}],{duration:160,easing:'ease-out'})
   }

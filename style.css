@@ -121,7 +121,6 @@ h1 em{font-weight:400;letter-spacing:-.073em}
  top:50%;translate:0 -50%;width:1px;height:.9em;
  background:color-mix(in srgb,var(--accent) 37%,transparent);pointer-events:none;
 }
-.credits a:after{content:'↗';display:inline-block;font:1.1em/1 var(--sans);margin-left:5px}
 
 /* Press feedback only changes the label or copy glyph. */
 .profiles a,.interest .t-learn,.copy{
@@ -192,10 +191,8 @@ details[data-sliding]>ul{overflow:hidden;overflow:clip}
 .credits div,.credits p>span{flex:1}
 .credits p{display:flex}
 .credits p:after{content:"";width:1em;margin-left:12px;font-size:16px}
-.credits a:after{width:1em;text-align:right}
 .credits time{margin-left:18px;color:var(--accent);font-size:var(--meta-size);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
 .credits small{font-size:var(--ui-size);line-height:1.4;margin-top:5px;letter-spacing:-.01em}
-.credits a:after{color:var(--accent);font-size:16px;margin-left:12px}
 
 [data-view=swiss] .intro{padding-block:6vw;border-bottom:1px solid var(--line)}
 [data-view=swiss]{--bg:#f8f8f5;--ink:#131313;--panel:#eaeae6;--muted:#40403e;--accent:var(--forest);--sans:"helvetica-neue-lt-pro",Arial,Helvetica,sans-serif;--display:var(--sans)}
@@ -281,7 +278,7 @@ h3{font-size:29px}
 .dance .lead{font-size:17px}
 .credits time{margin-left:10px}
 .credits p>span:first-child{min-width:0;overflow-wrap:anywhere}
-.credits a:after,.credits p:after{margin-left:5px}
+.credits a>svg,.credits p:after{margin-left:5px}
 [data-view=swiss] #interests{display:block}
 [data-view=swiss] .role{margin-bottom:15px}
 [data-view=swiss] .bio{max-width:none}
@@ -467,4 +464,4 @@ body[data-view=swiss] .intro{
 .entering .portrait{will-change:opacity}
 .entering .portrait img{will-change:transform}
 
-body[data-view=swiss] *{font-weight:400!important}
+body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
