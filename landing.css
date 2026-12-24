@@ -55,12 +55,13 @@ h1, h2, h3, p, ul { margin: 0; }
   grid-area:1/1/2/2;
   inset:0;
   z-index:-1;
-  --fade:calc(50% + var(--contact-size) + 60px);
+  --fade:calc(50% + var(--contact-size) + 95px);
   background:linear-gradient(#0f2a1d,#1e5a3a 45%,#286346 var(--fade),#78a76b calc(50% + var(--fade)/2),#eef5e9);
 }
 .contact-note{
-  margin:clamp(24px,4vh,44px) auto 0;
-  font-size:clamp(1rem,1.5vw,1.25rem);
+  margin:44px auto 0;
+  font:italic 400 17px var(--sans);
+  opacity:.95;
   line-height:1.35;
   letter-spacing:-.015em;
   text-wrap:balance;
@@ -70,7 +71,7 @@ h1, h2, h3, p, ul { margin: 0; }
   align-items:center;
   justify-content:center;
   gap:.7em;
-  margin-top:10px;
+  margin-top:18px;
   font-size:16px;
 }
 .call{position:relative;display:inline-block;text-decoration:none}
@@ -89,11 +90,28 @@ h1, h2, h3, p, ul { margin: 0; }
 #contact a:hover{color:inherit;text-decoration:underline}.links a{text-decoration:none}
 #contact a.call:hover{text-decoration:none}
 @media(prefers-reduced-motion:reduce){.copy-done.is-copied{opacity:1}}
+#contact footer{display:grid;position:relative;z-index:2;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 40px;gap:18px;padding:21px 0 23px;border-top:1px solid #1e5a3a4d;font:14px/1.45 var(--sans);color:#204e37}
+#contact footer small{font-size:inherit}
+#contact footer p{font-size:13px;color:#46634f;text-align:center}
+#contact footer a{text-decoration:none}
+#contact footer a:hover{text-decoration:underline}
+@media(max-width:950px){
+#contact footer{margin-inline:16px;grid-template-columns:auto 1fr;gap:12px 6px;justify-items:start;padding:18px 0;font-size:13px}
+#contact footer ul{justify-self:end;gap:12px!important;font-size:13px!important}
+#contact footer p{grid-column:1/-1;grid-row:2;justify-self:center;font-size:12px}
+}
+
 @media(max-width:760px){
-#contact footer{margin:0 16px!important;gap:9px;grid-template-columns:1fr!important;justify-items:center;padding:12px 0 18px}
-#contact footer>span:first-child{display:none}#contact>div:not(.grain){padding-inline:14px!important}#contact-title{font-size:clamp(2.8rem,13.2vw,5rem)}
-#contact{--contact-size:min(14.5vw,6.5rem,20svh)}
-#contact>p{padding:0 16px 14px!important}#contact .foot-links{font-size:14px}
+ #contact>div:not(.grain){padding-inline:14px!important}
+ #contact{--contact-size:min(14.5vw,6.5rem,20svh)}
+ .contact-address{margin-top:16px;font-size:15px}
+ .contact-note{margin-top:36px;font-size:16px}
+ .contact-note span{display:block}
+}
+@media(max-width:380px){
+ #contact footer{grid-template-columns:1fr;justify-items:center}
+ #contact footer ul{grid-row:1;justify-self:center}
+ #contact footer small{grid-row:3}
 }
 
 /* Type scale and layout */
@@ -890,10 +908,6 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  .dance .lead a{display:table;font-size:clamp(17px,5vw,23px);margin-top:6px;text-underline-offset:4px}
  .pose-hint{display:inline-block;font-size:12px;color:var(--forest);background:var(--bg);border:1px solid #aec6b3;padding:5px 6px;margin:6px auto 9px}
  .pose-control:active .pose-hint{background:var(--forest);color:white}
- #contact-title{order:0}
- #contact>div:has(>.contact-note){display:flex;flex-direction:column;align-items:center}
- .contact-address{order:1;margin-top:18px;font-size:18px}
- .contact-note{order:2;font-size:16px;margin-top:16px}
  .copy-done{top:50%;left:calc(100% + 5px);translate:0 -50%;font-size:11px}
 }
 @media(max-width:355px){
@@ -906,7 +920,6 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  [data-view=swiss] .interest .question{align-self:stretch}
  [data-view=swiss] .interest .question p.tagline{margin-top:20px}
  .dance .lead{text-align:center}
- .contact-address{margin-top:28px}
 }
 
 /* The menu and the preview share their glass surface in research-ui.css. */
