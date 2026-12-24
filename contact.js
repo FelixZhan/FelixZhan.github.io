@@ -98,7 +98,7 @@
       n.r += (n.vr + swing * 1.8) * dt;
       n.flip += n.vf * dt;
       // in at once, whole for the first third, then an easing fade
-      n.a = Math.min(1, n.t / 0.05) * (p < 0.34 ? 1 : (1 - (p - 0.34) / 0.66) ** 1.5);
+      n.a = p < 0.34 ? 1 : (1 - (p - 0.34) / 0.66) ** 1.5;
       // small at first, about two and a half times that by the end
       n.s = n.s0 * (0.42 + 0.63 * (1 - (1 - p) ** 2));
       envelope(n);
@@ -139,7 +139,11 @@
     if (reduce.matches || e.pointerType !== "mouse") return;
     const r = contact.getBoundingClientRect();
     const point = { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp };
-    if (last) {
+    // Start each new gesture at the pointer, without tracing the gap after a pause.
+    if (!last || point.t - last.t > 150) {
+      spawn(point.x, point.y, 0, 0);
+      left = STEP;
+    } else {
       const dx = point.x - last.x;
       const dy = point.y - last.y;
       const dist = Math.hypot(dx, dy);
