@@ -27,7 +27,7 @@
 .page section, .page header { box-sizing: border-box; }
 h1, h2, h3, p, ul { margin: 0; }
 
-.grain{position:absolute;inset:0;opacity:0.6;mix-blend-mode:overlay;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.grain{position:absolute;inset:0;opacity:0.6;mix-blend-mode:overlay;pointer-events:none;z-index:0;background-image:var(--contact-grain);--contact-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .mail-fx{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
 #contact-title{margin: 0 auto; max-width: 10ch; font-family: 'Young Serif', Georgia, serif; font-weight: 400; text-transform: uppercase; letter-spacing: -0.005em; font-size: clamp(3rem, 9.4vw, 9.5rem); line-height: 0.92}
 [data-view=swiss] :is(#contact-title,.og-contact-title){
@@ -49,8 +49,8 @@ h1, h2, h3, p, ul { margin: 0; }
   --contact-size:min(11vw,166px,22svh);
   background:linear-gradient(#dcebd3,#f1f5ee);
 }
-#contact::before{
-  content:"";
+#contact::before{content:""}
+#contact::before,#contact .grain::before{
   position:absolute;
   grid-area:1/1/2/2;
   inset:0;
@@ -112,6 +112,23 @@ h1, h2, h3, p, ul { margin: 0; }
  #contact footer{grid-template-columns:1fr;justify-items:center}
  #contact footer ul{grid-row:1;justify-self:center}
  #contact footer small{grid-row:3}
+}
+
+/* Cache the grain blend with its gradients, separately from the moving mail.
+   Subgrid keeps the fade aligned to the footer. Older browsers keep the original layers. */
+@media(min-width:951px){
+@supports (grid-template-rows:subgrid){
+  #contact::before{content:none}
+  #contact .grain::before{content:""}
+  #contact .grain{
+    position:relative;grid-area:1/1/3/2;display:grid;grid-template-rows:subgrid;
+    isolation:isolate;opacity:1;mix-blend-mode:normal;
+    background:linear-gradient(#dcebd3,#f1f5ee);transform:translateZ(0)
+  }
+  #contact .grain::after{content:"";background-image:var(--contact-grain);position:absolute;inset:0;opacity:.6;mix-blend-mode:overlay}
+  #contact>div:not(.grain){grid-area:1/1/2/2}
+  #contact footer{grid-area:2/1/3/2}
+}
 }
 
 /* Type scale and layout */
