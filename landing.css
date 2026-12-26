@@ -693,17 +693,15 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  transition:opacity var(--fade-in) ease-out,transform .2s var(--ease),visibility 0s
 }
 .pickRow{
- display:grid;grid-template-columns:17px 1fr auto;align-items:center;gap:10px;
+ display:grid;grid-template-columns:17px 1fr;align-items:center;gap:10px;
  width:100%;min-height:42px;padding:8px 10px 8px 9px;border-radius:3px;
  color:#212923;letter-spacing:-.01em;
  transition:background-color .13s ease,color .13s ease
 }
-.pickRow small{color:#526459;font-size:13px;font-variant-numeric:tabular-nums}
 .pickRow .tick{display:grid;place-items:center;color:var(--forest);opacity:0;transition:opacity .14s ease}
 .pickRow .tick svg{width:16px;height:16px}
 .pickRow[aria-selected=true] .tick{opacity:1}
 .pickRow[aria-selected=true]{color:var(--forest);background-color:rgb(30 90 58 / 8%)}
-.pickRow[aria-selected=true] small{color:inherit}
 .pickRow:focus-visible{outline:2px solid var(--forest);outline-offset:-2px}
 @media(hover:hover){.pickRow:not([aria-selected=true]):hover{background-color:rgb(30 90 58 / 5%);color:var(--forest)}}
 @media(max-width:760px){.topicPicker{width:100%}.pickRow{min-height:48px}}
@@ -726,56 +724,25 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
 .comparing .tagline{min-height:2lh}
 @media(min-width:761px) and (max-width:980px){[data-view=swiss] .comparing .tagline{min-height:3lh}}
 
-/* One area filter, separate lists for ongoing work and published articles. */
+/* Each paper is one row, with a consistent venue column on desktop. */
 #papers{scroll-margin-top:var(--bar)}
 #papers .paperTop{border:0;padding:0 0 28px}
-#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;row-gap:34px}
-#list h4{font-size:clamp(21px,1.7vw,27px);letter-spacing:-.035em;font-weight:600;line-height:1.15;padding:0 0 15px;border-bottom:1px solid var(--ink)}
-#list h5{margin:0;font-size:clamp(17px,1.33vw,21px);font-weight:500;letter-spacing:-.022em;line-height:1.25;text-wrap:pretty}
-#list ul{list-style:none;padding:0}
-#list .paper,#list li{padding:20px 0;border-bottom:1px solid var(--line)}
-#list .paper{align-items:baseline;gap:16px}
-#list .paper:hover h5{text-decoration:underline;text-underline-offset:.2em}
-#list .arr{font-size:18px}
-#list p,.workList li>p{margin:6px 0 0;line-height:1.4;color:var(--muted);letter-spacing:-.01em;font-size:var(--body-size);text-wrap:pretty}
-#list small{font-size:var(--meta-size);color:var(--accent);line-height:1.4;margin-top:8px}
-.currentWork cite,.workList cite{display:inline-block;max-width:100%}
-#list .currentWork:only-child{grid-column:1/-1}
-#list .currentWork:only-child li{display:grid;grid-template-columns:1fr 2fr;gap:6px 5%;align-content:start}
-#list .currentWork:only-child p{grid-column:2;grid-row:1/3;margin:0;max-width:62ch}
-#list .currentWork:only-child small{margin:0}
-[data-view=swiss] #list h4{font-weight:700}
-[data-view=swiss] #list .currentWork h5{font-weight:700}
+#list .paper{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,27%) 17px;
+ align-items:baseline;column-gap:var(--column-gap);padding-block:var(--entry-space)
+}
+#list h4{margin:0;font-size:var(--entry-size);letter-spacing:-.022em;line-height:1.22;text-wrap:pretty}
+#list small{font-size:var(--meta-size);color:var(--accent);line-height:1.4;margin:0}
+#list .arr{color:var(--accent);align-self:start}
+#list a.paper:hover h4{text-decoration:underline;text-underline-offset:.2em}
+#list article.paper:hover h4{text-decoration:none}
+.workList li>p{margin:6px 0 0;line-height:1.4;color:var(--muted);letter-spacing:-.01em;font-size:var(--body-size);text-wrap:pretty}
 @media(max-width:800px){
- #list{grid-template-columns:1fr}
- #list .currentWork:only-child li{display:block}
- #list .currentWork:only-child p{margin-top:6px}
- #list .currentWork:only-child small{margin-top:8px}
- #list .paper,#list li{padding:17px 0}
- #list h4{padding-bottom:11px}
- #papers .paperTop{padding-bottom:24px}
+ #list .paper{grid-template-columns:minmax(0,1fr) 17px;gap:7px 12px}
+ #list small{grid-column:1}
+ #list .arr{grid-area:1/2}
 }
-
-/* Size desktop rows by the longer entry, even when the two lists differ. */
-@media(min-width:801px){
- @supports(grid-template-rows:subgrid){
-  #list{row-gap:0}
-  #list>.currentWork:not(:only-child),#list>.publishedWork{
-   display:grid;grid-template-rows:subgrid;grid-row:1/span var(--rows)
-  }
-  #list>.currentWork:not(:only-child)>ul{
-   display:grid;grid-template-rows:subgrid;grid-row:2/-1
-  }
-  #list .currentWork:not(:only-child) li,#list .paper>div{
-   display:flex;flex-direction:column;align-items:flex-start
-  }
-  #list .paper{align-items:stretch}
-  #list .paper .arr{align-self:flex-start}
-  #list .currentWork:not(:only-child) small,#list .paper small{margin-top:auto;padding-top:9px}
- }
-}
-/* Keep the same columns and type scale across the work and career lists. */
-#list,.career{column-gap:var(--column-gap)}
+.career{column-gap:var(--column-gap)}
 .career{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px;
  margin-top:clamp(72px,7vw,108px);scroll-margin-top:calc(var(--bar) + 28px);align-items:start
@@ -805,12 +772,12 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
 .job:is(:focus-visible,:active) .jobOrg{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .job:focus-visible,.career summary:focus-visible,#list .paper:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(hover:hover){
- .job:hover .jobOrg,#list .paper:hover h5{color:var(--accent)}
+ .job:hover .jobOrg,#list a.paper:hover h4{color:var(--accent)}
  .job:hover .jobOrg{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 }
 @media(prefers-reduced-motion:no-preference){
  .job svg{transition:transform .18s cubic-bezier(.22,.7,.25,1)}
- .jobOrg,#list .paper h5{transition:color .14s ease}
+ .jobOrg,#list a.paper h4{transition:color .14s ease}
  .job:is(:hover,:focus-visible) svg{transform:translateX(3px)}
 }
 [data-view=swiss] #papers,[data-view=swiss] .career details{border-top:var(--section-rule)}
@@ -823,11 +790,7 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
 }
 [data-view=swiss] #papers .paperTop{padding-bottom:36px}
 [data-view=swiss] :is(#papers,.career) h3{font-size:var(--subhead-size);letter-spacing:-.04em;line-height:1.04}
-[data-view=swiss] #list h4{font-size:clamp(20px,1.65vw,25px);border-color:var(--ink);padding-bottom:12px}
-[data-view=swiss] #list h5{font-size:var(--entry-size);line-height:1.22}
-#list .paper h5,.workList .paper h4,#options strong{font-weight:700}
-[data-view=swiss] #list .paper,[data-view=swiss] #list li{padding-block:var(--entry-space)}
-[data-view=swiss] #list .arr{color:var(--accent)}
+.workList .paper h4,#options strong{font-weight:700}
 [data-view=swiss] .jobOrg{font-weight:700}
 [data-view=swiss] ::selection{background:#cce4d0;color:var(--pine)}
 @media(max-width:800px){
@@ -848,10 +811,8 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  /* Keep the previous row behind the fixed header on section jumps. */
  [data-view=swiss] :is(#papers,#honors,.experience){scroll-margin-top:calc(var(--bar) + 10px)}
  [data-view=swiss] #papers{margin-top:0;padding-top:52px}
- [data-view=swiss] #list .currentWork li:last-child,
  [data-view=swiss] #list .paper:last-child{padding-bottom:var(--before-rule)}
- #list{row-gap:37px}
- #list .currentWork:only-child li:last-child,#list .paper:last-child{border-bottom:0}
+ #list .paper:last-child{border-bottom:0}
  .career{margin-top:0;row-gap:0}
  .career .awards{padding-top:0}
  .career .awards li:last-child .job{padding-bottom:var(--before-rule)}
@@ -897,7 +858,6 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
 .workList .arr{flex:none}
 .workList .byline{text-wrap:wrap}
 .credits a>svg{color:var(--accent);margin-left:12px;flex:none}
-.pose-hint{display:none}
 @media(max-width:760px){
  .sectionTop{margin-bottom:52px}
  [data-view=swiss] .interest{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 6px;padding-block:20px 24px}
@@ -906,14 +866,7 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  [data-view=swiss] .interest .question p.tagline{grid-column:1/-1;margin:0}
  .interest .compareLine{grid-column:1/-1}
  [data-view=swiss] .interest button.t-learn{grid-area:1/2;padding:0 7px;gap:0;font-size:clamp(12px,3.45vw,15px);margin:0;align-self:center}
- #papers .paperTop{flex-wrap:nowrap;gap:6px;align-items:center}
  #papers .paperTop h3{font-size:clamp(22px,6.9vw,32px);white-space:nowrap}
- .paperTop .topicPicker{width:auto;flex:none}
- .paperTop .pickTrigger{border:1px solid var(--forest);color:var(--forest);gap:4px;padding:0 9px;font-size:13px}
- .paperTop .pickText{font-size:0}
- .paperTop .pickText:after{content:attr(data-short);font-size:13px}
- .paperTop .pickList{width:min(250px,86vw);padding:6px}
- .pickRow small{color:var(--forest);padding:2px 5px}
  .career summary h3{min-width:0;overflow-wrap:anywhere}
  .credits,.credits a>div{min-width:0;overflow-wrap:anywhere}
  .dance{min-width:0;grid-template-columns:minmax(0,1fr) 32%}
@@ -923,12 +876,9 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  .dance .lead .join{display:none}
  .dance .dance-intro{display:block;font-size:14px;color:var(--muted);margin-bottom:9px}
  .dance .lead a{display:table;font-size:clamp(17px,5vw,23px);margin-top:6px;text-underline-offset:4px}
- .pose-hint{display:inline-block;font-size:12px;color:var(--forest);background:var(--bg);border:1px solid #aec6b3;padding:5px 6px;margin:6px auto 9px}
- .pose-control:active .pose-hint{background:var(--forest);color:white}
  .copy-done{top:50%;left:calc(100% + 5px);translate:0 -50%;font-size:11px}
 }
 @media(max-width:355px){
- .paperTop .pickTrigger>svg:first-child{display:none}
  .copy-done{top:calc(100% + 1px);left:50%;translate:-50% 0}
 }
 

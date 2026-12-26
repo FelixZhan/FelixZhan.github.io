@@ -10,11 +10,6 @@ A drift-aware alignment framework for safer health AI defaults
 
 How should a health chatbot change its advice when it detects a higher risk?
 
-## Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa
-Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa
-
-Do the same risk factors predict who develops atypical anorexia and whose symptoms persist?
-
 # Research
 
 ## Human-AI interaction

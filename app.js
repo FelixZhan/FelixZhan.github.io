@@ -40,15 +40,8 @@ if(query.has('design')){
  url.searchParams.delete('design')
  history.replaceState(null,'',url)
 }
-let topic=topics.findIndex(t=>t.id===query.get('topic'))
 const ids=['about','research','papers','honors','experience','outside','contact']
 const current=()=>ids.filter(id=>$('#'+id).getBoundingClientRect().top<=window.innerHeight*.3+50).pop()||'about'
-function update(){
- const u=new URL(location.href)
- if(topic<0)u.searchParams.delete('topic')
- else u.searchParams.set('topic',topics[topic].id)
- history.replaceState(null,'',u)
-}
 // Handle dynamically rendered research buttons without delaying navigation.
 const pressTimers=new WeakMap()
 function flashPress(event){
@@ -173,26 +166,12 @@ function render(){
   showLine(i)
  })
  $$('[data-show]').forEach(b=>b.onclick=()=>showTopic(+b.dataset.show))
- filter()
+ mark()
 }
-window.addEventListener('popstate',()=>{
- const params=new URLSearchParams(location.search)
- const choice=topics.findIndex(t=>t.id===params.get('topic'))
- if(topic!==choice){topic=choice;filter()}
-})
 // Keep IDs stable so saved selections still refer to the same papers.
 const featured=works.flatMap((work,i)=>work[2]>=2021?[i]:[])
 const originalPapers=panels.map(panel=>panel.dois
  .map(doi=>works.findIndex(w=>w[3]===doi)).filter(i=>featured.includes(i)))
-function currentProjects(area){
- const projects=new Map()
- for(const panel of area<0?panels:[panels[area]]){
-  for(const [name,info,title,description] of panel.projects){
-   if(title&&!projects.has(name))projects.set(name,{title,description,credit:info.replace(/ · ongoing$/,' · Ongoing')})
-  }
- }
- return [...projects.values()]
-}
 const overrideKey='felix-panel-paper-overrides'
 let overrides=topics.map(()=>false)
 try{
@@ -303,10 +282,8 @@ $$('details > summary').forEach(summary=>{
  })
 })
 let activePicker
-function makePicker(root,id,label,includeAll,onSelect){
+function makePicker(root,id,label,onSelect){
  const names=topics.map(t=>t.name)
- if(includeAll) names.unshift('All areas')
- const offset=includeAll?1:0
  const listId=id+'List'
  root.innerHTML=`<button type="button" id="${id}" class="pickTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="${listId}">
   <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"><path d="M2 4.5h14M4.5 9h9M7 13.5h4"/></svg>
@@ -314,26 +291,22 @@ function makePicker(root,id,label,includeAll,onSelect){
   <svg class="caret" aria-hidden="true" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
  </button>
  <div role="listbox" class="pickList" id="${listId}" aria-label="${label}" inert>
- ${names.map((name,n)=>`<button tabindex="-1" type="button" class="pickRow" role="option" data-area="${n-offset}">
+ ${names.map((name,n)=>`<button tabindex="-1" type="button" class="pickRow" role="option" data-area="${n}">
  <span class="tick" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 8 3.2 3.2L13 4.7"/></svg></span>
- <span>${name}</span><small></small></button>`).join('')}
+ <span>${name}</span></button>`).join('')}
  </div>`
  const trigger=root.querySelector('.pickTrigger'), text=root.querySelector('.pickText')
  const list=root.querySelector('.pickList'), rows=[...list.children]
  let selected=0
  function set(value){
-  selected=value+offset
+  selected=value
   if(text.textContent!==names[selected]){
    text.textContent=names[selected]
-   if(includeAll){
-    text.dataset.short=['All areas','Interaction','Safety','Health'][selected]
-   }
    trigger.setAttribute('aria-label',label+', '+names[selected])
    if(root.isConnected&&!reduceMotion.matches)text.animate([{opacity:.3},{opacity:1}],{duration:160,easing:'ease-out'})
   }
   rows.forEach((el,i)=>{
    el.setAttribute('aria-selected',selected===i)
-   if(includeAll) el.querySelector('small').textContent=currentProjects(i-1).length+(i?choices[i-1].length:featured.length)
   })
  }
  function place(){
@@ -375,9 +348,9 @@ function makePicker(root,id,label,includeAll,onSelect){
  rows.forEach((row,i)=>{
   row.onclick=()=>{
    const changed=selected!==i
-   set(i-offset)
+   set(i)
    close(true)
-   if(changed)onSelect(i-offset)
+   if(changed)onSelect(i)
   }
   row.onkeydown=e=>{
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
@@ -394,11 +367,6 @@ for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>
 })
 window.addEventListener('resize',()=>activePicker?.place())
 sheet.addEventListener('close',()=>activePicker?.close())
-const areaPicker=makePicker($('#papers .topicPicker'),'areas','Filter projects and publications by research area',true,value=>{
- topic=value;update();filter()
- window.fzTrack('research_filter',{topic:topics[value]?.id||'all'})
- if(!reduceMotion.matches)$('#list').animate([{opacity:.25,transform:'translateY(-4px)'},{opacity:1,transform:'translateY(0)'}],{duration:250,easing:'cubic-bezier(.22,1,.36,1)'})
-})
 const paperImages={
   "10.1038/s44184-026-00237-y": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs44184-026-00237-y/MediaObjects/44184_2026_237_Fig1_HTML.png",
   "10.1038/s41598-026-48501-7": "https://media.springernature.com/lw685/springer-static/image/art%3A10.1038%2Fs41598-026-48501-7/MediaObjects/41598_2026_48501_Fig1_HTML.png",
@@ -408,32 +376,20 @@ const paperImages={
   "10.1109/ACCESS.2020.2990607": "https://ieeexplore.ieee.org/ielx7/6287639/8948470/9078797/graphical_abstract/access-gagraphic-2990607.jpg"
 }
 // Inline citations in Experience share the same figures and metadata as the paper list.
-document.querySelectorAll('.experience template').forEach(template=>{
- for(const link of template.content.querySelectorAll('a[href^="https://doi.org/"]')){
+for(const root of [$('#list'), ...$$('.experience template').map(t=>t.content)]){
+ for(const link of root.querySelectorAll('a[href^="https://doi.org/"]')){
   const work=works.find(item=>item[3]===link.pathname.slice(1))
   if(!work)continue
   const [title,venue,year,doi]=work
   Object.assign(link.dataset,{og:paperImages[doi] || 'paper',ogFit:'contain',ogTitle:title,ogSite:venue,ogYear:year})
+  if(root.id==='list')continue
   link.target='_blank'
   link.rel='noopener noreferrer'
  }
-})
-function paper(i,detail=false){
- const [title,venue,year,doi]=works[i]
- const tag=detail?'h4':'h5'
- return `<a class="paper" href="https://doi.org/${doi}" data-og="${paperImages[doi] || 'paper'}" data-og-fit="contain" data-og-title="${title}" data-og-site="${venue}" ${detail?'target="_blank" rel="noopener noreferrer"':''}><div><${tag}>${title}</${tag}><span class="byline">${works[i][6]}</span><small>${detail?'<em>'+venue+'</em>':venue}, ${year}</small></div><span class="arr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 15 14 4M4 4H14V14"/></svg></span></a>`
 }
-function filter(){
- areaPicker.set(topic)
- const selected=topic<0?featured:choices[topic]
- const ongoing=currentProjects(topic)
- const projects=ongoing.map(({title,description,credit})=>
-  `<li><h5>${title}</h5><p>${description}</p><small>${credit}</small></li>`).join('')
- const publications=selected.map(i=>paper(i)).join('')
- $('#list').innerHTML=
-  `<div class="currentWork" style="--rows:${ongoing.length+1}"><h4>Projects &amp; manuscripts</h4><ul>${projects}</ul></div>`+
-  (publications?`<div class="publishedWork" style="--rows:${selected.length+1}"><h4>Published papers</h4>${publications}</div>`:'')
- mark()
+function paper(i){
+ const [title,venue,year,doi]=works[i]
+ return `<a class="paper" href="https://doi.org/${doi}" data-og="${paperImages[doi] || 'paper'}" data-og-fit="contain" data-og-title="${title}" data-og-site="${venue}" target="_blank" rel="noopener noreferrer"><div><h4>${title}</h4><span class="byline">${works[i][6]}</span><small><em>${venue}</em>, ${year}</small></div><span class="arr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 15 14 4M4 4H14V14"/></svg></span></a>`
 }
 function display(title,html,kind='research',date='',issuer=''){
  sheet.dataset.kind=kind
@@ -447,11 +403,11 @@ function display(title,html,kind='research',date='',issuer=''){
 function showTopic(i){
  const panel=panels[i]
  const publications=overrides[i]?choices[i]:originalPapers[i]
- const projects=panel.projects.map(([name,info])=>
-  `<li><div class="projectName">${name}</div><small>${info}</small></li>`)
- const links=publications.map(j=>`<li>${paper(j,true)}</li>`)
+ const projects=panel.projects.map(([name,info,,description])=>
+  `<li><div class="projectName">${name}</div>${description?'<p>'+description+'</p>':''}<small>${info}</small></li>`)
+ const links=publications.map(j=>`<li>${paper(j)}</li>`)
  display(panel.title,panel.paragraphs.map(p=>`<p>${p}</p>`).join('')+
-  `<h3>Selected work</h3><ul class="workList">${projects.join('')}${links.join('')}</ul>`)
+  `<h3>Related work</h3><ul class="workList">${projects.join('')}${links.join('')}</ul>`)
  window.fzTrack('research_expand',{topic:topics[i].id})
 }
 $$('.job').forEach(button=>button.onclick=()=>{
@@ -489,11 +445,11 @@ sheet.addEventListener('click',e=>{
 function editPapers(){
  const draft=choices.map(x=>[...x])
  const useDraft=[...overrides]
- display('Choose papers by topic',`<p>Choose which publications appear alongside current projects. “All areas” includes every featured paper from 2021 onward. Choices are saved in this browser.</p>
+ display('Choose papers by topic',`<p>Choose which publications appear in each “Learn more” panel. Choices are saved in this browser.</p>
  <div class="topicPicker editorPicker"></div>
- <label class="matchPanel"><input id="matchPanel" type="checkbox">Use this selection in “Learn more” too</label><div id="options"></div><div class="actions"><button id="reset">Reset this topic</button><button id="save">Save choices</button></div><p id="status" role="status"></p>`)
- let editTopic=Math.max(topic,0)
- const picker=makePicker($('.editorPicker'),'editArea','Research area',false,value=>{
+ <label class="matchPanel"><input id="matchPanel" type="checkbox">Use this selection in “Learn more”</label><div id="options"></div><div class="actions"><button id="reset">Reset this topic</button><button id="save">Save choices</button></div><p id="status" role="status"></p>`)
+ let editTopic=0
+ const picker=makePicker($('.editorPicker'),'editArea','Research area',value=>{
   editTopic=value
   draw()
  })
@@ -510,12 +466,10 @@ function editPapers(){
  $('#save').onclick=async()=>{
   overrides=useDraft
   choices=draft
-  topic=editTopic
-  filter();update()
   try{localStorage.setItem(key,JSON.stringify(choices));localStorage.setItem(overrideKey,JSON.stringify(overrides))}
   catch{$('#status').textContent='Browser storage unavailable. Changes apply to this tab until reload.';return}
   await dismissSheet()
-  location.hash='papers';go('papers')
+  showTopic(editTopic)
  }
  draw()
 }

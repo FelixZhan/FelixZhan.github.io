@@ -59,9 +59,7 @@ const panels=[
     "projects": [
       [
         "Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa",
-        "Stanford, with Eric Stice · Submitted to <cite>Psychological Medicine</cite>",
-        "Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa",
-        "Do the same risk factors predict who develops atypical anorexia and whose symptoms persist?"
+        "Stanford, with Eric Stice · Submitted to <cite>Psychological Medicine</cite>"
       ]
     ],
     "dois": [
