@@ -22,6 +22,7 @@ const panels=[
         "With Hans Breiter"
       ]
     ],
+    "submissions": [],
     "dois": []
   },
   {
@@ -44,6 +45,7 @@ const panels=[
         "Do people revise their forecasts more after advice from AI, an expert or a novice?"
       ]
     ],
+    "submissions": [],
     "dois": [
       "10.1007/s00521-025-11220-7",
       "10.1109/ACCESS.2019.2943446",
@@ -56,11 +58,13 @@ const panels=[
       "I'm interested in the step after prediction. A model can tell us someone is at risk; it rarely tells us why, or what would help. For example, a model with 90% precision might flag a 15-year-old as high-risk for anorexia, and still leave their clinician with nothing to act on. And the reasons for that risk change as they grow: something that matters at 13 may no longer matter at 17.",
       "I want to build tools that learn when risk appears and why, with the limited data real clinics have, not the large datasets models usually need. In medicine, a decision should be defensible, not just accurate."
     ],
-    "projects": [
-      [
-        "Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa",
-        "Stanford, with Eric Stice · Submitted to <cite>Psychological Medicine</cite>"
-      ]
+    "projects": [],
+    "submissions": [
+      {
+        "title": "Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa",
+        "authors": "E. Stice, <strong>F. Zhan</strong>, S. J. Shah, Y. Yamamiya",
+        "venue": "<cite>Psychological Medicine</cite>"
+      }
     ],
     "dois": [
       "10.1038/s44184-026-00237-y",

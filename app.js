@@ -389,7 +389,7 @@ for(const root of [$('#list'), ...$$('.experience template').map(t=>t.content)])
 }
 function paper(i){
  const [title,venue,year,doi]=works[i]
- return `<a class="paper" href="https://doi.org/${doi}" data-og="${paperImages[doi] || 'paper'}" data-og-fit="contain" data-og-title="${title}" data-og-site="${venue}" target="_blank" rel="noopener noreferrer"><div><h4>${title}</h4><span class="byline">${works[i][6]}</span><small><em>${venue}</em>, ${year}</small></div><span class="arr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 15 14 4M4 4H14V14"/></svg></span></a>`
+ return `<a class="paper" href="https://doi.org/${doi}" data-og="${paperImages[doi] || 'paper'}" data-og-fit="contain" data-og-title="${title}" data-og-site="${venue}" target="_blank" rel="noopener noreferrer"><div><h4>${title}</h4><span class="byline">${works[i][6]}</span><small><cite>${venue}</cite>, ${year}</small></div><span class="arr" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 15 14 4M4 4H14V14"/></svg></span></a>`
 }
 function display(title,html,kind='research',date='',issuer=''){
  sheet.dataset.kind=kind
@@ -405,9 +405,11 @@ function showTopic(i){
  const publications=overrides[i]?choices[i]:originalPapers[i]
  const projects=panel.projects.map(([name,info,,description])=>
   `<li><div class="projectName">${name}</div>${description?'<p>'+description+'</p>':''}<small>${info}</small></li>`)
+ const submissions=panel.submissions.map(({title,authors,venue})=>
+  `<li><h4>${title}</h4><span class="byline">${authors}</span><small>Submitted to ${venue}</small></li>`)
  const links=publications.map(j=>`<li>${paper(j)}</li>`)
  display(panel.title,panel.paragraphs.map(p=>`<p>${p}</p>`).join('')+
-  `<h3>Related work</h3><ul class="workList">${projects.join('')}${links.join('')}</ul>`)
+  `<h3>Related work</h3><ul class="workList">${projects.join('')}${submissions.join('')}${links.join('')}</ul>`)
  window.fzTrack('research_expand',{topic:topics[i].id})
 }
 $$('.job').forEach(button=>button.onclick=()=>{

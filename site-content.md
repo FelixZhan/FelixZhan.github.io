@@ -64,7 +64,7 @@ I want to build tools that learn when risk appears and why, with the limited dat
 
 ### Work
 
-- Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa (Stanford, with Eric Stice · Submitted to *Psychological Medicine*)
+- Risk factors and prodromal symptoms that predict onset and persistence of atypical anorexia nervosa (E. Stice, F. Zhan, S. J. Shah, Y. Yamamiya · Submitted to *Psychological Medicine*)
 - [Social media use and depression across 11 years of U.S. adult data](https://doi.org/10.1038/s44184-026-00237-y) (*npj Mental Health Research*, 2026)
 - [Judgment behaviors differentiate depression from anxiety](https://doi.org/10.1038/s41598-026-48501-7) (*Scientific Reports*, 2026)
 - [Robust multimodal heartbeat detection using hybrid neural networks](https://doi.org/10.1109/ACCESS.2020.2990607) (*IEEE Access*, 2020)

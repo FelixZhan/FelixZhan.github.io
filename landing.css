@@ -849,7 +849,7 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  }
 }
 
-.paper .byline{display:block;margin-top:6px;color:var(--muted);font-size:var(--meta-size);line-height:1.45;text-wrap:pretty}
+.paper .byline,.workList .byline{display:block;margin-top:6px;color:var(--muted);font-size:var(--meta-size);line-height:1.45;text-wrap:pretty}
 .byline strong{font-weight:700;white-space:nowrap;color:var(--ink)}
 
 #sheet{overflow-y:auto}
@@ -871,11 +871,10 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  .credits,.credits a>div{min-width:0;overflow-wrap:anywhere}
  .dance{min-width:0;grid-template-columns:minmax(0,1fr) 32%}
  .dancer{min-width:0;overflow-wrap:anywhere}
- .dance .lead{justify-self:center;text-align:center}
- .dance .lead a{margin-inline:auto}
+ .dance .lead{display:grid;justify-items:start;align-content:center;text-align:left;gap:4px}
  .dance .lead .join{display:none}
- .dance .dance-intro{display:block;font-size:14px;color:var(--muted);margin-bottom:9px}
- .dance .lead a{display:table;font-size:clamp(17px,5vw,23px);margin-top:6px;text-underline-offset:4px}
+ .dance .dance-intro{font-size:14px;color:var(--muted);margin-bottom:4px}
+ .dance .lead a{display:flex;align-items:center;min-height:36px;font-size:clamp(18px,5.4vw,24px);line-height:1.2;text-underline-offset:4px}
  .copy-done{top:50%;left:calc(100% + 5px);translate:0 -50%;font-size:11px}
 }
 @media(max-width:355px){
