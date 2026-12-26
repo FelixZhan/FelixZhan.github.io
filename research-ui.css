@@ -268,9 +268,11 @@
  #papers .paperTop h3{font-size:clamp(22px,6.9vw,32px);white-space:nowrap}
  .career summary h3{min-width:0;overflow-wrap:anywhere}
  .credits,.credits a>div{min-width:0;overflow-wrap:anywhere}
- .dance{min-width:0;grid-template-columns:minmax(0,1fr) 32%}
- .dancer{min-width:0;overflow-wrap:anywhere}
- .dance .lead{margin-inline-start:.25em;font-size:clamp(18px,5.4vw,24px);line-height:1.34;text-align:left;text-wrap:pretty}
+ /* Let enlarged names and pose captions move onto separate rows before they overlap. */
+ .dance{min-width:0;display:flex;flex-wrap:wrap}
+ .dancer{flex:0 0 32%;min-width:min-content;max-width:none;overflow-wrap:break-word}
+ .dancer>*{max-width:145px;margin-inline:auto}
+ .dance .lead{flex:1 1 min-content;margin-inline-start:.25em;font-size:clamp(18px,5.4vw,24px);line-height:1.34;text-align:left;text-wrap:pretty}
  .dance .dance-intro{display:block}
  .dance .lead a{display:inline-block;text-underline-offset:3px}
  .copy-done{top:50%;left:calc(100% + 5px);translate:0 -50%;font-size:11px}
