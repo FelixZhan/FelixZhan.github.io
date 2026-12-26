@@ -18,8 +18,8 @@ main{--inset:clamp(13px,3.4vw,16px)}
 .links a:last-child .ico{width:21px;height:21px}
 footer{padding:0;margin-top:clamp(38px,7svh,64px)}
 footer a{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:16px var(--inset);color:var(--green)}
-footer span{font-size:clamp(27px,7vw,34px);line-height:1.1;letter-spacing:-.05em}
-footer svg{width:32px;fill:none;stroke:currentColor;stroke-width:1.6}
+footer span{font-size:clamp(27px,7vw,34px);line-height:1.1;letter-spacing:-.05em;overflow-wrap:anywhere}
+footer svg{width:32px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
 footer small{display:block;grid-column:1/-1;font-size:clamp(15px,4vw,17px);color:#454d47}
 footer a:hover{text-decoration:none}
 footer a:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -104,12 +104,13 @@ footer a{padding:18px 0}
 }
 .id h1{padding-right:0}
 .links{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
+ flex-wrap:wrap;
  gap:8px;
  padding:0;
 }
 .links a{
+ /* Keep each label with its icon. Let the whole button wrap at large text sizes. */
+ flex:1 0 5.6em;
  border:1px solid var(--green);
  min-height:50px;
  padding:8px 6px;
@@ -150,7 +151,6 @@ footer a{padding:18px 0}
   .id{gap:var(--portrait-gap)}
   .links a{
     display:inline-flex;
-    width:100%;
     align-items:center;
     justify-content:center;
     gap:6px;
@@ -185,7 +185,7 @@ footer a{padding:18px 0}
 <a class="row" id="phone" hidden><span></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h4l2 6-3 2q2 5 7 7l2-3 6 2v4q0 2-3 2C10 21 3 14 2 5q0-3 2-3Z"/></svg></a>
 <nav class="links" aria-label="Contact links"><a href="https://www.linkedin.com/in/felix-zhan/">LinkedIn<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://felixzhan.com/Felix_Zhan_CV.pdf">CV<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a><a aria-label="Email fzhan@mit.edu" title="fzhan@mit.edu" href="mailto:fzhan@mit.edu">Email<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg></a>
 </nav></div></section>
-</article><footer><a href="https://felixzhan.com/"><span>felixzhan.com</span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 12H30M20 2l10 10-10 10"/></svg></a></footer></main>
+</article><footer><a href="https://felixzhan.com/"><span>felixzhan<wbr>.com</span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 12H30M20 2l10 10-10 10"/></svg></a></footer></main>
 <script>
 (async()=>{
  const token=location.hash.slice(1)

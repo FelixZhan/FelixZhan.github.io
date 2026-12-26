@@ -54,11 +54,13 @@ h1, h2, h3, p, ul { margin: 0; }
   grid-area:1/1/2/2;
   inset:0;
   z-index:-1;
-  --fade:calc(50% + var(--contact-size) + 95px);
+  --fade:calc(50% + max(var(--contact-half,0px),var(--contact-size) + 95px));
   background:linear-gradient(#0f2a1d,#1e5a3a 45%,#286346 var(--fade),#78a76b calc(50% + var(--fade)/2),#eef5e9);
 }
+.contact-body{margin-block:32px}
+#contact .copy{--press-ink:white}
 .contact-note{
-  margin:44px auto 0;
+  margin:0 auto;
   font:italic 400 17px var(--sans);
   opacity:.95;
   line-height:1.35;
@@ -69,7 +71,6 @@ h1, h2, h3, p, ul { margin: 0; }
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:.7em;
   margin-top:18px;
   font-size:16px;
 }
@@ -80,15 +81,20 @@ h1, h2, h3, p, ul { margin: 0; }
 .copy{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:35px;height:35px;border:0;border-radius:8px;background:transparent;color:inherit;translate:-50% -50%;cursor:pointer}
 @media (pointer: coarse){.copy{width:44px;height:44px}}
 .copy svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-.copy-done{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0}
-.copy-done.is-copied{animation:copied 1s ease both}
+.contact-email{min-width:0;margin-inline-end:.7em;overflow-wrap:anywhere}
+.copy-control{flex:none}
+/* Use the space above the note for feedback. Longer instructions can wrap. */
+.copy-done{
+  display:grid;place-content:center;min-height:44px;padding-block:8px;
+  font-size:.875rem;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;
+}
+.copy-done.is-copied{animation:copied 1.6s ease both}
 @keyframes copied{0%,70%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.call:hover::after,.call:focus-visible::after,.copy-done.is-copied{animation:none}}
 
 #contact {min-height:max(630px,100svh) !important}#contact a{color:inherit}#contact button{font-size:inherit}
 #contact a:hover{color:inherit;text-decoration:underline}.links a{text-decoration:none}
 #contact a.call:hover{text-decoration:none}
-@media(prefers-reduced-motion:reduce){.copy-done.is-copied{opacity:1}}
 #contact footer{display:grid;position:relative;z-index:2;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 40px;gap:18px;padding:21px 0 23px;border-top:1px solid #1e5a3a4d;font:14px/1.45 var(--sans);color:#204e37}
 #contact footer small{font-size:inherit}
 #contact footer p{font-size:13px;color:#46634f;text-align:center}
@@ -104,7 +110,8 @@ h1, h2, h3, p, ul { margin: 0; }
  #contact>div:not(.grain){padding-inline:14px!important}
  #contact{--contact-size:min(14.5vw,6.5rem,20svh)}
  .contact-address{margin-top:16px;font-size:15px}
- .contact-note{margin-top:36px;font-size:16px}
+ .copy-done{min-height:36px}
+ .contact-note{font-size:16px}
  .contact-note span{display:block}
 }
 @media(max-width:380px){

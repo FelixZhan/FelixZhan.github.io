@@ -3,21 +3,58 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
   // ---------- Contact: copy the address ----------
-  const copyControl = document.querySelector(".copy-control");
-  if (copyControl) {
-    let timer = 0;
-    copyControl.querySelector(".copy").addEventListener("click", async () => {
+  const copyButton = document.querySelector(".copy");
+  if (copyButton) {
+    const address = document.querySelector("#contact-title .call").pathname;
+    const email = document.querySelector(".contact-email");
+    const label = email.textContent;
+    const status = document.querySelector(".copy-done");
+    let timer, lastAttempt = 0;
+
+    function copySelection() {
+      // Leave the real address selectable if the browser blocks both methods.
+      email.textContent = address;
       try {
-        await navigator.clipboard.writeText("fzhan@mit.edu");
-      } catch (e) {const span=document.querySelector('.contact-email');span.textContent='fzhan@mit.edu';window.getSelection().selectAllChildren(span);if (!document.execCommand('copy')) return;}
-      const done = copyControl.querySelector(".copy-done");
-      done.classList.remove("is-copied");
-      void done.offsetWidth;
-      done.classList.add("is-copied");
+        window.getSelection().selectAllChildren(email);
+        return document.execCommand("copy");
+      } catch {
+        return false;
+      }
+    }
+
+    copyButton.addEventListener("click", async () => {
+      const attempt = ++lastAttempt;
       clearTimeout(timer);
-      timer = setTimeout(() => done.classList.remove("is-copied"), 1100);
+      status.classList.remove("is-copied");
+      status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(address);
+      } catch {
+        if (attempt !== lastAttempt) return;
+        if (!copySelection()) {
+          status.textContent = "Couldn’t copy. Please copy the address manually.";
+          return;
+        }
+      }
+      if (attempt !== lastAttempt) return;
+      if (email.textContent !== label) email.textContent = label;
+      status.textContent = "Copied!";
+      status.classList.add("is-copied");
+      timer = setTimeout(() => {
+        status.classList.remove("is-copied");
+        status.textContent = "";
+      }, 1600);
       window.fzTrack?.("email_copy");
     });
+  }
+
+  // Keep the dark part of the gradient behind wrapped text and copy feedback.
+  const contact = document.getElementById("contact");
+  if ("ResizeObserver" in window) {
+    const content = contact.querySelector(".contact-body");
+    new ResizeObserver(() => {
+      contact.style.setProperty("--contact-half", (content.offsetHeight / 2) + "px");
+    }).observe(content);
   }
 
   // ---------- Contact: a stream of envelopes off the cursor ----------
@@ -28,7 +65,6 @@
   // kick of its own), then falls, fluttering from side to side, tilting
   // and turning over as paper does, and fades out within a second and a
   // half. The numbers are kept modest so it stays busy, not messy.
-  const contact = document.getElementById("contact");
   const canvas = contact.querySelector(".mail-fx");
   let ctx;
   const notes = [];
