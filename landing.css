@@ -871,10 +871,9 @@ body[data-view=swiss] *:where(:not(.byline strong)){font-weight:400!important}
  .credits,.credits a>div{min-width:0;overflow-wrap:anywhere}
  .dance{min-width:0;grid-template-columns:minmax(0,1fr) 32%}
  .dancer{min-width:0;overflow-wrap:anywhere}
- .dance .lead{display:grid;justify-items:start;align-content:center;text-align:left;gap:4px}
- .dance .lead .join{display:none}
- .dance .dance-intro{font-size:14px;color:var(--muted);margin-bottom:4px}
- .dance .lead a{display:flex;align-items:center;min-height:36px;font-size:clamp(18px,5.4vw,24px);line-height:1.2;text-underline-offset:4px}
+ .dance .lead{margin-inline-start:.25em;font-size:clamp(18px,5.4vw,24px);line-height:1.34;text-align:left;text-wrap:pretty}
+ .dance .dance-intro{display:block}
+ .dance .lead a{display:inline-block;text-underline-offset:3px}
  .copy-done{top:50%;left:calc(100% + 5px);translate:0 -50%;font-size:11px}
 }
 @media(max-width:355px){
