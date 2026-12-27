@@ -181,6 +181,11 @@ nav,.bio,.t-learn{
 }
 /* Only the text carries the stroke. */
 nav a{padding:9px 0;position:relative;--rule-offset:3px}
+/* Allow two rows in the fixed header when visitors enlarge desktop text. */
+@media(min-width:761px){
+ nav{flex-wrap:wrap;justify-content:flex-end;row-gap:0}
+ nav a{white-space:nowrap;padding-block:clamp(2px,20px - .5lh,9px)}
+}
 .profiles a{--rule-offset:calc(50% - .5lh - 3px)}
 .t-learn-label{position:relative;--rule-offset:-3px}
 :is(nav a,.profiles a,.t-learn-label)::after,nav a[aria-current]::before{
